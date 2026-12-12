@@ -1,20 +1,20 @@
 # Clavier
 
-Busca de partituras para piano organizadas por nível de dificuldade, a partir de arquivos MusicXML.
+Análise de partituras para piano: o usuário envia um arquivo MusicXML e o sistema identifica a tonalidade, o compasso, o andamento e o nível de dificuldade, com dicas de estudo.
 
 Este repositório reúne o código do **Trabalho de Conclusão de Curso (TCC)** da graduação de **Bacharelado em Sistemas de Informação da UFCI-RJ**, intitulado:
 
 > *software aplicado à pedagogia musical: automação da busca de partituras baseada em padronização*
 
-O foco inicial é o repertório para teclado de J. S. Bach.
+Numa segunda etapa, o sistema também vai aceitar partituras em PDF.
 
 ## 🧩 Estrutura do repositório
 
 ```
 clavier/
 ├── frontend/       → app PWA (Vite + React + Tailwind + shadcn/ui + Motion)
-├── backend/        → API REST (Node.js + Express, arquitetura em camadas)
-├── padronizacao/   → leitura do MusicXML e cálculo das métricas de cada peça (Python + music21)
+├── backend/        → API REST (Node.js + Express, arquitetura em camadas) que lê e analisa o MusicXML
+├── padronizacao/   → estudos de leitura do MusicXML em Python (music21)
 └── partituras/     → arquivos MusicXML de exemplo
 ```
 
@@ -23,14 +23,17 @@ clavier/
 API em camadas, cada uma com uma responsabilidade:
 
 - **Controller**: recebe a requisição HTTP e devolve a resposta
-- **Service**: regras de negócio (por exemplo, a busca por texto e por nível)
+- **Service**: regras de negócio (monta a análise da partitura)
 - **Repository**: acesso aos dados
-- **database/db.js**: banco em memória, até a padronização gerar os dados reais
+- **analise/**: leitura do MusicXML, tonalidade, compasso, andamento, dificuldade e dicas
+- **middlewares/**: recebimento do arquivo enviado
+- **database/db.js**: banco em memória com o histórico de análises
 
 | Método | Rota | Descrição |
 | --- | --- | --- |
-| GET | `/api/partituras?busca=&nivel=` | lista as partituras, com filtros opcionais |
-| GET | `/api/partituras/:id` | detalhes de uma partitura |
+| POST | `/api/analises` | recebe o arquivo no campo `partitura` e devolve a análise |
+| GET | `/api/analises` | lista as análises feitas |
+| GET | `/api/analises/:id` | detalhes de uma análise |
 
 ### 🌐 Frontend
 
