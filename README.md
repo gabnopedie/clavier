@@ -2,7 +2,11 @@
 
 Classificação de dificuldade de partituras para piano a partir de arquivos MusicXML.
 
-Este repositório reúne o código do **Trabalho de Conclusão de Curso (TCC)** da graduação de **Bacharelado em Sistemas de Informação da UFCI-RJ**. O foco inicial é o repertório para teclado de J. S. Bach.
+Este repositório reúne o código do **Trabalho de Conclusão de Curso (TCC)** da graduação de **Bacharelado em Sistemas de Informação da UFCI-RJ**, intitulado:
+
+> *software aplicado à pedagogia musical: automação da busca de partituras baseada em padronização*
+
+O foco inicial é o repertório para teclado de J. S. Bach.
 
 ## Sobre o projeto
 
