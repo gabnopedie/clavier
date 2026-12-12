@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">clavier</string>
+    <string name="title_activity_main">clavier</string>
+    <string name="package_name">br.ufcirj.clavier</string>
+    <string name="custom_url_scheme">br.ufcirj.clavier</string>
+</resources>
