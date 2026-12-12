@@ -29,7 +29,6 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // as respostas da API ficam guardadas para a busca abrir mesmo sem internet
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/api/'),

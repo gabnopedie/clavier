@@ -1,7 +1,6 @@
 import { motion } from "motion/react";
 
 const BRANCAS = 14;
-// numa oitava há tecla preta depois de dó, ré, fá, sol e lá (brancas 0, 1, 3, 4 e 5)
 const PRETAS = [0, 1, 3, 4, 5, 7, 8, 10, 11, 12];
 
 export function Teclado() {

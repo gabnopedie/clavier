@@ -6,7 +6,7 @@ export function Menu() {
       <Link to="/" className="font-heading text-xl italic text-ebano">
         clavier
       </Link>
-      <span>j. s. bach · teclado</span>
+      <span>análise de partituras</span>
     </nav>
   );
 }

@@ -2,14 +2,14 @@ import sys
 
 from music21 import converter
 
-MAOS = ["Mão direita", "Mão esquerda"]
+MAOS = ["mão direita", "mão esquerda"]
 
 
 def ler_maos(caminho):
     partitura = converter.parse(caminho)
     maos = {}
     for i, pauta in enumerate(partitura.parts):
-        nome = MAOS[i] if i < len(MAOS) else f"Pauta {i + 1}"
+        nome = MAOS[i] if i < len(MAOS) else f"pauta {i + 1}"
         eventos = []
         for elemento in pauta.recurse().notes:
             alturas = [p.nameWithOctave for p in elemento.pitches]
