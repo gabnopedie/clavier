@@ -1,10 +1,11 @@
 const express = require('express');
 const router = express.Router();
 
-const PartituraController = require('../controllers/PartituraController');
+const AnaliseController = require('../controllers/AnaliseController');
+const uploadMiddleware = require('../middlewares/uploadMiddleware');
 
-// --- PARTITURAS (rotas públicas) ---
-router.get('/partituras', (req, res) => PartituraController.getAll(req, res));
-router.get('/partituras/:id', (req, res) => PartituraController.getById(req, res));
+router.get('/analises', (req, res) => AnaliseController.getAll(req, res));
+router.get('/analises/:id', (req, res) => AnaliseController.getById(req, res));
+router.post('/analises', uploadMiddleware, (req, res) => AnaliseController.create(req, res));
 
 module.exports = router;
