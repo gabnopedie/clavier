@@ -12,7 +12,7 @@ O foco inicial é o repertório para teclado de J. S. Bach.
 
 ```
 clavier/
-├── frontend/       → app (Vite + React + Tailwind + shadcn/ui + Motion, empacotado com Capacitor)
+├── frontend/       → app PWA (Vite + React + Tailwind + shadcn/ui + Motion)
 ├── backend/        → API REST (Node.js + Express, arquitetura em camadas)
 ├── padronizacao/   → leitura do MusicXML e cálculo das métricas de cada peça (Python + music21)
 └── partituras/     → arquivos MusicXML de exemplo
@@ -68,17 +68,17 @@ pip install -r requirements.txt
 python -m clavier.leitura ../partituras/exemplo.musicxml
 ```
 
-### 📱 App Android (Capacitor)
+### 📱 Instalar no iPhone (PWA)
 
-Precisa do Android Studio instalado.
+O app é um PWA: no iPhone, abra o endereço publicado no Safari, toque em Compartilhar e depois em **Adicionar à Tela de Início**. Para testar a versão de produção no computador:
 
 ```
 cd frontend
-npm run android        # gera o build e copia para o projeto android/
-npm run android:abrir  # abre no Android Studio para rodar ou gerar o APK
+npm run build
+npm run preview
 ```
 
-No celular, o app não enxerga o `localhost` do computador. Crie `frontend/.env` a partir do `.env.example`, com o IP do computador na rede.
+O service worker, que permite instalar e abrir sem internet, só funciona em HTTPS ou em `localhost`. Para usar no iPhone, publique o front e a API com HTTPS e crie `frontend/.env` a partir do `.env.example` com o endereço da API.
 
 ## Status
 

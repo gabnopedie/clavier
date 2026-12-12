@@ -1,9 +1,0 @@
-{
-  "appId": "br.ufcirj.clavier",
-  "appName": "clavier",
-  "webDir": "dist",
-  "server": {
-    "androidScheme": "http",
-    "cleartext": true
-  }
-}
