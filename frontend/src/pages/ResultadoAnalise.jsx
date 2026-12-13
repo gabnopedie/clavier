@@ -2,45 +2,83 @@ import { Link, useParams } from "react-router-dom";
 import { motion } from "motion/react";
 import { MedidorNivel } from "@/components/MedidorNivel";
 import { CartaoInfo } from "@/components/CartaoInfo";
+import { CartaoCompositor } from "@/components/CartaoCompositor";
+import { EditarIdentificacao } from "@/components/EditarIdentificacao";
+import { EnviarParaAluno } from "@/components/EnviarParaAluno";
+import { Metronomo } from "@/components/Metronomo";
+import { SeloRelacao } from "@/components/SeloRelacao";
 import { useAnalise } from "@/dados/useAnalise";
+import { useAutenticacao } from "@/contexts/AutenticacaoContext";
+
+function Secao({ titulo, children, atraso = 0 }) {
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.6, delay: atraso }}
+      className="space-y-3"
+    >
+      {titulo && <h2 className="font-heading text-3xl text-ebano">{titulo}</h2>}
+      {children}
+    </motion.section>
+  );
+}
 
 export function ResultadoAnalise() {
   const { id } = useParams();
-  const { analise, carregando, erro } = useAnalise(id);
+  const { usuario } = useAutenticacao();
+  const { analise, setAnalise, carregando, erro } = useAnalise(id);
 
   if (carregando) return <p className="text-sm text-muted-foreground">carregando…</p>;
   if (erro) return <p className="text-sm text-destructive">{erro}</p>;
 
-  const { tonalidade, compasso, andamento, dificuldade, metricas, dicas } = analise;
+  const { tonalidade, compasso, andamento, dificuldade, metricas, dicas, expressao, paraVoce } = analise;
+  const ehProfessor = usuario.perfil === "professor";
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      className="space-y-6"
-    >
-      <Link to="/" className="inline-block text-sm text-muted-foreground hover:text-ebano">
-        ← analisar outra partitura
+    <motion.article initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-8">
+      <Link to={ehProfessor || analise.podeEditar ? "/" : "/repertorio"} className="inline-block text-sm text-muted-foreground hover:text-ebano">
+        ← {ehProfessor || analise.podeEditar ? "analisar outra partitura" : "meu repertório"}
       </Link>
 
-      <header className="space-y-1">
+      <header className="space-y-2">
         <p className="text-xs font-medium tracking-wide text-ouro">{analise.arquivo.toLowerCase()}</p>
         <h1 className="font-heading text-5xl leading-tight text-ebano">{analise.titulo.toLowerCase()}</h1>
         {analise.compositor && <p className="text-muted-foreground">{analise.compositor.toLowerCase()}</p>}
+        {analise.podeEditar && <EditarIdentificacao key={analise.compositor ?? "sem"} analise={analise} onSalvo={setAnalise} />}
       </header>
 
-      <section className="flex items-center gap-5 rounded-2xl bg-ebano p-5 text-marfim">
-        <MedidorNivel valor={dificuldade.valor} claro />
-        <div className="flex-1">
-          <p className="text-xs text-marfim/70">nível de dificuldade</p>
-          <p className="font-heading text-4xl leading-tight">{dificuldade.rotulo}</p>
+      <section className="space-y-3 rounded-2xl bg-ebano p-5 text-marfim">
+        <div className="flex items-center gap-5">
+          <MedidorNivel valor={dificuldade.valor} claro />
+          <div className="flex-1">
+            <p className="text-xs text-marfim/70">nível de dificuldade</p>
+            <p className="font-heading text-4xl leading-tight">{dificuldade.rotulo}</p>
+          </div>
+          <p className="text-right text-xs text-marfim/70">
+            <span className="block font-heading text-3xl text-marfim">{dificuldade.pontuacao}</span>
+            de 100
+          </p>
         </div>
-        <p className="text-right text-xs text-marfim/70">
-          <span className="block font-heading text-3xl text-marfim">{dificuldade.pontuacao}</span>
-          de 100
-        </p>
+        {paraVoce && (
+          <div className="space-y-1.5 border-t border-marfim/15 pt-3">
+            <SeloRelacao relacao={paraVoce} className="bg-marfim text-ebano" />
+            <p className="text-sm text-marfim/85">{paraVoce.descricao}</p>
+          </div>
+        )}
       </section>
+
+      {paraVoce && (
+        <motion.p
+          initial={{ opacity: 0, scale: 0.97 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.5, duration: 0.6 }}
+          className="rounded-2xl border border-ouro/40 bg-ouro/10 px-5 py-4 font-heading text-2xl leading-snug text-ebano italic"
+        >
+          “{paraVoce.motivacao}”
+        </motion.p>
+      )}
 
       <dl className="grid grid-cols-2 gap-3">
         <div className="col-span-2">
@@ -58,18 +96,36 @@ export function ResultadoAnalise() {
         />
       </dl>
 
-      <section className="space-y-3">
-        <h2 className="font-heading text-3xl text-ebano">como estudar</h2>
+      {ehProfessor && analise.podeEditar && <EnviarParaAluno analiseId={analise.id} />}
+
+      <Secao>
+        <CartaoCompositor compositor={analise.compositorInfo} />
+      </Secao>
+
+      <Secao titulo="como sentir a música">
         <ul className="space-y-2">
-          {dicas.map((dica) => (
-            <li key={dica} className="rounded-xl border border-border bg-papel px-4 py-3 text-sm text-ebano">
-              {dica}
-            </li>
+          {expressao.map((dica) => (
+            <li key={dica} className="rounded-xl border-l-2 border-ouro bg-papel px-4 py-3 text-sm text-ebano">{dica}</li>
           ))}
         </ul>
-      </section>
+      </Secao>
 
-      <section className="space-y-3">
+      <Secao titulo="como estudar">
+        <ul className="space-y-2">
+          {dicas.map((dica) => (
+            <li key={dica} className="rounded-xl border border-border bg-papel px-4 py-3 text-sm text-ebano">{dica}</li>
+          ))}
+        </ul>
+      </Secao>
+
+      <Secao>
+        <Metronomo
+          bpmInicial={Math.round((andamento.bpm ?? 80) * (paraVoce?.chave === "desafiadora" || paraVoce?.chave === "acima" ? 0.6 : 1))}
+          tempos={Number(compasso.formula.split("/")[0]) || 4}
+        />
+      </Secao>
+
+      <Secao titulo={null}>
         <h2 className="text-xs font-medium tracking-wide text-muted-foreground">o que a análise mediu</h2>
         <dl className="grid grid-cols-3 gap-2 text-center">
           <CartaoInfo titulo="notas" valor={metricas.totalNotas} />
@@ -79,7 +135,7 @@ export function ResultadoAnalise() {
           <CartaoInfo titulo="maior salto" valor={`${metricas.maiorSalto} st`} />
           <CartaoInfo titulo="acordes" valor={`${Math.round(metricas.acordes * 100)}%`} />
         </dl>
-      </section>
+      </Secao>
     </motion.article>
   );
 }

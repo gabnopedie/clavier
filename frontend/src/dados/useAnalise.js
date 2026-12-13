@@ -15,5 +15,5 @@ export function useAnalise(id) {
       .finally(() => setCarregando(false));
   }, [id]);
 
-  return { analise, carregando, erro };
+  return { analise, setAnalise, carregando, erro };
 }

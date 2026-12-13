@@ -16,3 +16,8 @@ export async function buscarAnalise(id) {
   const resposta = await api.get(`/analises/${id}`);
   return resposta.data;
 }
+
+export async function atualizarAnalise(id, dados) {
+  const resposta = await api.patch(`/analises/${id}`, dados);
+  return resposta.data;
+}

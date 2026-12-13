@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { MedidorNivel } from "@/components/MedidorNivel";
+import { SeloRelacao } from "@/components/SeloRelacao";
 
 export function ItemAnalise({ analise }) {
   return (
@@ -10,6 +11,7 @@ export function ItemAnalise({ analise }) {
       <div className="flex-1">
         <p className="font-heading text-xl leading-tight text-ebano">{analise.titulo.toLowerCase()}</p>
         <p className="text-xs text-muted-foreground">{analise.tonalidade}</p>
+        <SeloRelacao relacao={analise.paraVoce} className="mt-1.5" />
       </div>
       <div className="flex flex-col items-center gap-1">
         <MedidorNivel valor={analise.dificuldade.valor} />
