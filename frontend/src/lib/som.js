@@ -1,21 +1,114 @@
 let contexto = null;
+let saida = null;
 
-export function tocarNota(semitom, atraso = 0) {
-  contexto ??= new AudioContext();
+const INARMONICIDADE = 0.00035;
+const PARCIAIS = 9;
+
+function criarSala(ctx) {
+  const duracao = 2.6;
+  const amostras = Math.floor(ctx.sampleRate * duracao);
+  const resposta = ctx.createBuffer(2, amostras, ctx.sampleRate);
+  for (let canal = 0; canal < 2; canal++) {
+    const dados = resposta.getChannelData(canal);
+    let anterior = 0;
+    for (let i = 0; i < amostras; i++) {
+      const t = i / ctx.sampleRate;
+      const ruido = Math.random() * 2 - 1;
+      anterior = anterior * 0.6 + ruido * 0.4;
+      const entrada = t < 0.012 ? t / 0.012 : 1;
+      dados[i] = anterior * entrada * Math.exp(-t * 2.6);
+    }
+  }
+  const sala = ctx.createConvolver();
+  sala.buffer = resposta;
+  return sala;
+}
+
+function prepararAudio() {
+  if (contexto) return;
+  contexto = new AudioContext();
+
+  const compressor = contexto.createDynamicsCompressor();
+  compressor.threshold.value = -16;
+  compressor.ratio.value = 3;
+  compressor.connect(contexto.destination);
+
+  const seco = contexto.createGain();
+  seco.gain.value = 0.8;
+  seco.connect(compressor);
+
+  const sala = criarSala(contexto);
+  const molhado = contexto.createGain();
+  molhado.gain.value = 0.32;
+  sala.connect(molhado);
+  molhado.connect(compressor);
+
+  saida = contexto.createGain();
+  saida.connect(seco);
+  saida.connect(sala);
+}
+
+function martelo(inicio, frequencia, destino) {
+  const tamanho = Math.floor(contexto.sampleRate * 0.03);
+  const ruido = contexto.createBuffer(1, tamanho, contexto.sampleRate);
+  const dados = ruido.getChannelData(0);
+  for (let i = 0; i < tamanho; i++) dados[i] = (Math.random() * 2 - 1) * (1 - i / tamanho) ** 3;
+
+  const fonte = contexto.createBufferSource();
+  fonte.buffer = ruido;
+  const filtro = contexto.createBiquadFilter();
+  filtro.type = "bandpass";
+  filtro.frequency.value = Math.min(frequencia * 3, 5000);
+  filtro.Q.value = 1.2;
+  const volume = contexto.createGain();
+  volume.gain.value = 0.18;
+
+  fonte.connect(filtro);
+  filtro.connect(volume);
+  volume.connect(destino);
+  fonte.start(inicio);
+}
+
+export function tocarNota(semitom, atraso = 0, forca = 0.8) {
+  prepararAudio();
   if (contexto.state === "suspended") contexto.resume();
+
   const inicio = contexto.currentTime + atraso;
   const frequencia = 261.63 * 2 ** (semitom / 12);
-  const volume = contexto.createGain();
-  volume.gain.setValueAtTime(0.0001, inicio);
-  volume.gain.exponentialRampToValueAtTime(0.35, inicio + 0.01);
-  volume.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.9);
-  volume.connect(contexto.destination);
-  for (const [tipo, multiplo] of [["triangle", 1], ["sine", 2]]) {
-    const oscilador = contexto.createOscillator();
-    oscilador.type = tipo;
-    oscilador.frequency.value = frequencia * multiplo;
-    oscilador.connect(volume);
-    oscilador.start(inicio);
-    oscilador.stop(inicio + 1);
+  const sustentacao = 4.5 * Math.sqrt(261.63 / frequencia);
+  const fim = inicio + sustentacao + 0.2;
+
+  const brilho = contexto.createBiquadFilter();
+  brilho.type = "lowpass";
+  brilho.Q.value = 0.4;
+  brilho.frequency.setValueAtTime(Math.min(frequencia * (6 + forca * 8), 12000), inicio);
+  brilho.frequency.exponentialRampToValueAtTime(Math.max(frequencia * 2.2, 400), inicio + 0.9);
+  brilho.connect(saida);
+
+  for (let n = 1; n <= PARCIAIS; n++) {
+    const parcial = frequencia * n * Math.sqrt(1 + INARMONICIDADE * n * n);
+    if (parcial > 14000) break;
+    const amplitude = (forca * 0.16) / n ** 1.25;
+    const queda = sustentacao / n ** 0.6;
+
+    for (const desafinacao of [-0.7, 0.7]) {
+      const oscilador = contexto.createOscillator();
+      oscilador.type = "sine";
+      oscilador.frequency.value = parcial;
+      oscilador.detune.value = desafinacao;
+
+      const envelope = contexto.createGain();
+      envelope.gain.setValueAtTime(0.0001, inicio);
+      envelope.gain.exponentialRampToValueAtTime(amplitude, inicio + 0.005);
+      envelope.gain.exponentialRampToValueAtTime(amplitude * 0.35, inicio + 0.08 + 0.15 / n);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, inicio + queda);
+
+      oscilador.connect(envelope);
+      envelope.connect(brilho);
+      oscilador.start(inicio);
+      oscilador.stop(Math.min(fim, inicio + queda + 0.05));
+    }
   }
+
+  martelo(inicio, frequencia, brilho);
 }

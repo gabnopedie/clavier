@@ -32,6 +32,17 @@ export function BoasVindas() {
             </Link>
           </motion.div>
         ))}
+        <motion.a
+          href="https://github.com/gabnopedie"
+          target="_blank"
+          rel="noreferrer"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 2.6, duration: 1 }}
+          className="justify-self-end pt-1 font-heading text-sm text-muted-foreground italic transition hover:text-ouro sm:col-span-2 lg:col-span-1"
+        >
+          designed by <span className="text-ebano">@gabnopedie</span>
+        </motion.a>
       </div>
     </div>
   );
