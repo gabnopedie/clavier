@@ -1,5 +1,13 @@
 const PREFIXOS = /^(music|musique|musik|música|musica|composed|composição|composicao|composto|comp\.|by|por|de|von|par|attributed to|atribuído a)\b[\s:.-]*/i;
-const IGNORAR = /^(arr\.|arranjo|arranged|transcri|piano|tempo|moderato|allegro|andante|adagio|lento|largo|presto|copyright|©|\d)/i;
+const IGNORAR = /^(tom\b|key\b|arr\.|arranjo|arranged|transcri|piano|tempo|moderato|allegro|andante|adagio|lento|largo|presto|copyright|©|\d)/i;
+
+const NOTA_OU_CIFRA = /^[(]?(d[oó]|r[eé]|mi|f[aá]|sol|l[aá]|si|[a-g])[#♯b♭]?(m|maj|dim|sus|add|°|ø|\d|[()/+#♯b♭-])*[)]?[,.]?$/i;
+
+function soNotasOuCifras(texto) {
+    const palavras = texto.split(/\s+/);
+    const notas = palavras.filter((p) => NOTA_OU_CIFRA.test(p.replace(/[_\d]+$/, '')) || /^[a-g]?[#♯b♭]?[_\d]+$/i.test(p));
+    return notas.length / palavras.length >= 0.6;
+}
 
 function temLetras(texto) {
     return /\p{L}.*\p{L}/u.test(texto);
@@ -32,6 +40,20 @@ function juntarLinhas(itens) {
     });
 }
 
+function escolherTituloECompositor(linhas) {
+    const uteis = linhas.filter((l) => temLetras(l.texto) && !IGNORAR.test(l.texto) && !soNotasOuCifras(l.texto) && l.y < 0.4);
+    const ordenadas = [...uteis].sort((a, b) => b.tamanho - a.tamanho || a.y - b.y);
+    const principal = ordenadas[0];
+    const titulo = principal?.texto ?? null;
+    const candidatos = uteis
+        .filter((l) => principal && l !== principal && l.y > principal.y && l.y < 0.3 && (l.x > 0.45 || l.x > principal.x + 0.05))
+        .sort((a, b) => a.y - b.y)
+        .map((l) => limparNome(l.texto))
+        .filter(temLetras)
+        .slice(0, 3);
+    return { titulo, compositor: candidatos[0] ?? null, candidatos };
+}
+
 async function lerTextoDoPdf(buffer) {
     const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
     const documento = await getDocument({ data: new Uint8Array(buffer), verbosity: 0, isEvalSupported: false }).promise;
@@ -47,13 +69,7 @@ async function lerTextoDoPdf(buffer) {
             .filter((i) => i.texto && temLetras(i.texto) && i.y < 0.4);
         const linhas = juntarLinhas(itens).filter((l) => !IGNORAR.test(l.texto));
 
-        const ordenadas = [...linhas].sort((a, b) => b.tamanho - a.tamanho || a.y - b.y);
-        const titulo = ordenadas[0]?.texto ?? null;
-        const candidatos = linhas
-            .filter((l) => l.texto !== titulo && l.x > 0.45 && l.y < 0.3)
-            .sort((a, b) => a.y - b.y)
-            .map((l) => limparNome(l.texto))
-            .filter(temLetras);
+        const { titulo, compositor } = escolherTituloECompositor(linhas);
 
         const tituloMeta = temLetras(info.Title ?? '') && !/untitled|sem título/i.test(info.Title) ? info.Title.trim() : null;
         const autorMeta = temLetras(info.Author ?? '') ? limparNome(info.Author) : null;
@@ -61,11 +77,11 @@ async function lerTextoDoPdf(buffer) {
         return {
             letras,
             titulo: titulo ?? tituloMeta,
-            compositor: candidatos[0] ?? autorMeta,
+            compositor: compositor ?? autorMeta,
         };
     } finally {
         await documento.destroy();
     }
 }
 
-module.exports = { lerTextoDoPdf };
+module.exports = { lerTextoDoPdf, escolherTituloECompositor };
