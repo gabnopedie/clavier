@@ -1,24 +1,36 @@
 const AnaliseService = require('../services/AnaliseService');
+const { responderErro } = require('../utils/ErroApp');
 
 class AnaliseController {
-    getAll(req, res) {
-        res.status(200).json(AnaliseService.listarTodas());
+    async getAll(req, res) {
+        try {
+            res.status(200).json(await AnaliseService.listar(req.usuario));
+        } catch (erro) {
+            responderErro(res, erro);
+        }
     }
 
-    getById(req, res) {
-        const analise = AnaliseService.buscarPorId(req.params.id);
-        if (!analise) {
-            return res.status(404).json({ error: 'análise não encontrada.' });
+    async getById(req, res) {
+        try {
+            res.status(200).json(await AnaliseService.buscarPorId(Number(req.params.id), req.usuario));
+        } catch (erro) {
+            responderErro(res, erro);
         }
-        res.status(200).json(analise);
     }
 
     async create(req, res) {
         try {
-            const analise = await AnaliseService.analisar(req.file);
-            res.status(201).json(analise);
-        } catch (error) {
-            res.status(400).json({ error: error.message });
+            res.status(201).json(await AnaliseService.analisar(req.file, req.usuario));
+        } catch (erro) {
+            responderErro(res, erro);
+        }
+    }
+
+    async update(req, res) {
+        try {
+            res.status(200).json(await AnaliseService.atualizarIdentificacao(Number(req.params.id), req.usuario, req.body));
+        } catch (erro) {
+            responderErro(res, erro);
         }
     }
 }

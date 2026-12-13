@@ -1,11 +1,28 @@
 const express = require('express');
 const router = express.Router();
 
+const AutenticacaoController = require('../controllers/AutenticacaoController');
 const AnaliseController = require('../controllers/AnaliseController');
+const RepertorioController = require('../controllers/RepertorioController');
+const TurmaController = require('../controllers/TurmaController');
 const uploadMiddleware = require('../middlewares/uploadMiddleware');
+const { autenticar, exigirPerfil } = require('../middlewares/autenticacaoMiddleware');
 
-router.get('/analises', (req, res) => AnaliseController.getAll(req, res));
-router.get('/analises/:id', (req, res) => AnaliseController.getById(req, res));
-router.post('/analises', uploadMiddleware, (req, res) => AnaliseController.create(req, res));
+router.post('/autenticacao/cadastro', (req, res) => AutenticacaoController.cadastrar(req, res));
+router.post('/autenticacao/entrar', (req, res) => AutenticacaoController.entrar(req, res));
+router.get('/autenticacao/eu', autenticar, (req, res) => AutenticacaoController.eu(req, res));
+
+router.get('/analises', autenticar, (req, res) => AnaliseController.getAll(req, res));
+router.get('/analises/:id', autenticar, (req, res) => AnaliseController.getById(req, res));
+router.post('/analises', autenticar, uploadMiddleware, (req, res) => AnaliseController.create(req, res));
+router.patch('/analises/:id', autenticar, (req, res) => AnaliseController.update(req, res));
+
+router.get('/repertorio', autenticar, (req, res) => RepertorioController.getAll(req, res));
+router.post('/repertorio', autenticar, exigirPerfil('professor'), (req, res) => RepertorioController.create(req, res));
+router.patch('/repertorio/:id', autenticar, exigirPerfil('aluno'), (req, res) => RepertorioController.updateStatus(req, res));
+
+router.get('/turma', autenticar, exigirPerfil('professor'), (req, res) => TurmaController.get(req, res));
+router.patch('/turma/alunos/:id', autenticar, exigirPerfil('professor'), (req, res) => TurmaController.updateNivel(req, res));
+router.post('/turma/entrar', autenticar, exigirPerfil('aluno'), (req, res) => TurmaController.entrar(req, res));
 
 module.exports = router;

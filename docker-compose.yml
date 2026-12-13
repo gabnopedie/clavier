@@ -1,0 +1,18 @@
+services:
+  banco:
+    image: mysql:8.4
+    container_name: clavier-banco
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-clavier-root}
+      MYSQL_DATABASE: clavier
+      MYSQL_USER: clavier
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-clavier}
+    ports:
+      - "3307:3306"
+    volumes:
+      - dados-clavier:/var/lib/mysql
+      - ./backend/src/database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+
+volumes:
+  dados-clavier:
