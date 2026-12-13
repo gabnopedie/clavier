@@ -127,10 +127,7 @@ export function ResultadoAnalise() {
           </Secao>
 
           <Secao>
-            <Metronomo
-              bpmInicial={Math.round((andamento.bpm ?? 80) * (paraVoce?.chave === "desafiadora" || paraVoce?.chave === "acima" ? 0.6 : 1))}
-              tempos={Number(compasso.formula.split("/")[0]) || 4}
-            />
+            <Metronomo bpmInicial={Math.round((andamento.bpm ?? 80) * (paraVoce?.chave === "desafiadora" || paraVoce?.chave === "acima" ? 0.6 : 1))} compassoInicial={compasso.formula} />
           </Secao>
 
           <Secao titulo={null}>

@@ -1,5 +1,6 @@
 let contexto = null;
 let saida = null;
+let estalo = null;
 
 const INARMONICIDADE = 0.00035;
 const PARCIAIS = 9;
@@ -111,4 +112,73 @@ export function tocarNota(semitom, atraso = 0, forca = 0.8) {
   }
 
   martelo(inicio, frequencia, brilho);
+}
+
+export function relogioDoAudio() {
+  prepararAudio();
+  if (contexto.state === "suspended") contexto.resume();
+  return contexto.currentTime;
+}
+
+function batidaDeMadeira(inicio, frequencia, volume) {
+  if (!estalo) {
+    const tamanho = Math.floor(contexto.sampleRate * 0.04);
+    estalo = contexto.createBuffer(1, tamanho, contexto.sampleRate);
+    const dados = estalo.getChannelData(0);
+    let semente = 11;
+    for (let i = 0; i < tamanho; i++) {
+      semente = (semente * 9301 + 49297) % 233280;
+      dados[i] = ((semente / 233280) * 2 - 1) * Math.exp(-i / (contexto.sampleRate * 0.0025));
+    }
+  }
+
+  const fonte = contexto.createBufferSource();
+  fonte.buffer = estalo;
+
+  const corpo = contexto.createBiquadFilter();
+  corpo.type = "bandpass";
+  corpo.frequency.value = frequencia;
+  corpo.Q.value = 9;
+
+  const caixa = contexto.createBiquadFilter();
+  caixa.type = "bandpass";
+  caixa.frequency.value = frequencia * 0.38;
+  caixa.Q.value = 4;
+
+  const ganho = contexto.createGain();
+  ganho.gain.value = volume;
+
+  fonte.connect(corpo);
+  fonte.connect(caixa);
+  corpo.connect(ganho);
+  caixa.connect(ganho);
+  ganho.connect(saida);
+  fonte.start(inicio);
+}
+
+function sininho(inicio) {
+  for (const [frequencia, volume, queda] of [
+    [2637, 0.07, 0.9],
+    [2637 * 2.76, 0.025, 0.4],
+    [2637 * 5.4, 0.012, 0.2],
+  ]) {
+    const oscilador = contexto.createOscillator();
+    oscilador.frequency.value = frequencia;
+    const envelope = contexto.createGain();
+    envelope.gain.setValueAtTime(0.0001, inicio);
+    envelope.gain.exponentialRampToValueAtTime(volume, inicio + 0.003);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, inicio + queda);
+    oscilador.connect(envelope);
+    envelope.connect(saida);
+    oscilador.start(inicio);
+    oscilador.stop(inicio + queda + 0.05);
+  }
+}
+
+export function tocarEstalo(quando, acento, tic) {
+  prepararAudio();
+  const frequencia = tic ? 2450 : 2050;
+  const volume = acento === "forte" ? 7 : acento === "medio" ? 5 : 3.6;
+  batidaDeMadeira(quando, frequencia, volume);
+  if (acento === "forte") sininho(quando);
 }
