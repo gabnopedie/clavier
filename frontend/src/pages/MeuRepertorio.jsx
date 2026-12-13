@@ -46,7 +46,7 @@ export function MeuRepertorio() {
       </header>
 
       {!usuario.professorId && (
-        <form onSubmit={entrar} className="space-y-3 rounded-2xl bg-ouro/10 p-5">
+        <form onSubmit={entrar} className="max-w-xl space-y-3 rounded-2xl bg-ouro/10 p-5">
           <p className="text-sm text-ebano">entre na turma do seu professor para receber as peças que ele escolher para você.</p>
           <CampoTexto rotulo="código da turma" maxLength={6} value={codigo} onChange={(e) => setCodigo(e.target.value)} required />
           {erro && <p className="text-sm text-destructive">{erro}</p>}
@@ -58,7 +58,7 @@ export function MeuRepertorio() {
       {!carregando && repertorio.length === 0 && usuario.professorId && (
         <p className="text-sm text-muted-foreground">seu professor ainda não enviou nenhuma peça. enquanto isso, analise as suas!</p>
       )}
-      <div className="space-y-3">
+      <div className="grid gap-3 md:grid-cols-2 lg:gap-4">
         {repertorio.map((item) => (
           <ItemRepertorio key={item.id} item={item} visao="aluno" onStatus={mudarStatus} />
         ))}

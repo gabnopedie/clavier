@@ -31,38 +31,34 @@ export function EnviarPartitura() {
   }
 
   return (
-    <div className="space-y-6">
-      <Teclado />
+    <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+      <div className="space-y-6">
+        <Teclado />
 
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.2, duration: 1.2 }}
-      >
-        <h1 className="font-heading text-7xl leading-none text-ebano italic">
-          clavier<span className="text-ouro not-italic">.</span>
-        </h1>
-        <p className="mt-2 text-muted-foreground">
-          envie uma partitura e descubra a tonalidade, o compasso, o andamento e o nível de dificuldade
-        </p>
-      </motion.div>
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2, duration: 1.2 }}>
+          <h1 className="font-heading text-7xl leading-none text-ebano italic sm:text-8xl lg:text-9xl">
+            clavier<span className="text-ouro not-italic">.</span>
+          </h1>
+          <p className="mt-2 text-muted-foreground">envie uma partitura e descubra a tonalidade, o compasso, o andamento e o nível de dificuldade</p>
+        </motion.div>
 
-      <form onSubmit={analisar} className="space-y-3">
-        <AreaEnvio
-          arquivo={arquivo}
-          onSelecionar={(novo) => {
-            setArquivo(novo);
-            setErro("");
-          }}
-        />
-        {erro && <p className="text-sm text-destructive">{erro}</p>}
-        <Button type="submit" disabled={!arquivo || enviando} className="h-12 w-full rounded-xl text-base">
-          {enviando ? (/\.pdf$/i.test(arquivo.name) ? "lendo o pdf, pode levar um minuto…" : "analisando…") : "analisar partitura"}
-        </Button>
-      </form>
+        <form onSubmit={analisar} className="space-y-3">
+          <AreaEnvio
+            arquivo={arquivo}
+            onSelecionar={(novo) => {
+              setArquivo(novo);
+              setErro("");
+            }}
+          />
+          {erro && <p className="text-sm text-destructive">{erro}</p>}
+          <Button type="submit" disabled={!arquivo || enviando} className="h-12 w-full rounded-xl text-base">
+            {enviando ? (/\.pdf$/i.test(arquivo.name) ? "lendo o pdf, pode levar um minuto…" : "analisando…") : "analisar partitura"}
+          </Button>
+        </form>
+      </div>
 
       {analises.length > 0 && (
-        <section className="space-y-3">
+        <section className="space-y-3 lg:pt-2">
           <h2 className="text-xs font-medium tracking-wide text-muted-foreground">análises recentes</h2>
           {analises.map((analise) => (
             <ItemAnalise key={analise.id} analise={analise} />

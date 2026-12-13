@@ -36,7 +36,7 @@ export function Cadastrar() {
   }
 
   return (
-    <div className="space-y-6 pt-4">
+    <div className="mx-auto max-w-md space-y-6 pt-4 lg:pt-10">
       <Link to={`/entrar/${perfil}`} className="text-sm text-muted-foreground hover:text-ebano">← voltar</Link>
       <div>
         <p className="text-xs font-medium tracking-wide text-ouro">área do {perfil}</p>

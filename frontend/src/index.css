@@ -5,15 +5,17 @@
 @import "@fontsource/cormorant-garamond/500.css";
 @import "@fontsource/cormorant-garamond/500-italic.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (@media (prefers-color-scheme: dark));
 
 @theme inline {
     --font-heading: 'Cormorant Garamond', serif;
     --font-sans: 'Inter Variable', sans-serif;
-    --color-marfim: #F5F0E6;
-    --color-papel: #FFFDF8;
-    --color-ebano: #1B1A17;
-    --color-ouro: #A8843F;
+    --color-marfim: var(--marfim);
+    --color-papel: var(--papel);
+    --color-ebano: var(--ebano);
+    --color-ouro: var(--ouro);
+    --color-tecla-branca: var(--tecla-branca);
+    --color-tecla-preta: var(--tecla-preta);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -55,14 +57,21 @@
 }
 
 :root {
-    --background: #F5F0E6;
-    --foreground: #1B1A17;
-    --card: #FFFDF8;
-    --card-foreground: #1B1A17;
+    color-scheme: light dark;
+    --marfim: #F5F0E6;
+    --papel: #FFFDF8;
+    --ebano: #1B1A17;
+    --ouro: #A8843F;
+    --tecla-branca: #FFFDF8;
+    --tecla-preta: #1B1A17;
+    --background: var(--marfim);
+    --foreground: var(--ebano);
+    --card: var(--papel);
+    --card-foreground: var(--ebano);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.145 0 0);
-    --primary: #1B1A17;
-    --primary-foreground: #F5F0E6;
+    --primary: var(--ebano);
+    --primary-foreground: var(--marfim);
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
     --muted: oklch(0.97 0 0);
@@ -72,7 +81,7 @@
     --destructive: oklch(0.577 0.245 27.325);
     --border: #E4DCCB;
     --input: #E4DCCB;
-    --ring: #A8843F;
+    --ring: var(--ouro);
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -89,38 +98,26 @@
     --sidebar-ring: oklch(0.708 0 0);
 }
 
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+@media (prefers-color-scheme: dark) {
+    :root {
+        --marfim: #050505;
+        --papel: #111110;
+        --ebano: #ECE5D7;
+        --ouro: #C9A55C;
+        --tecla-branca: #E9E3D6;
+        --tecla-preta: #0A0A09;
+        --popover: #111110;
+        --popover-foreground: #ECE5D7;
+        --secondary: #1C1B19;
+        --secondary-foreground: #ECE5D7;
+        --muted: #1C1B19;
+        --muted-foreground: #9A9184;
+        --accent: #1C1B19;
+        --accent-foreground: #ECE5D7;
+        --destructive: oklch(0.704 0.191 22.216);
+        --border: #262420;
+        --input: #2E2B26;
+    }
 }
 
 @layer base {

@@ -57,16 +57,16 @@ export function EscalaTonalidade({ tonalidade }) {
         </button>
       </div>
 
-      <div className="relative flex h-28 overflow-hidden rounded-xl border border-border">
+      <div className="relative flex h-28 overflow-hidden rounded-xl sm:h-36 border border-border">
         {BRANCAS.map((semitom) => (
           <div
             key={semitom}
             className={cn(
-              "flex flex-1 items-end justify-center border-r border-border pb-1.5 transition-colors duration-150 last:border-r-0",
-              tocando === semitom ? "bg-ouro" : naEscala.has(semitom) ? "bg-ouro/20" : "bg-white"
+              "flex flex-1 items-end justify-center border-r border-black/10 pb-1.5 transition-colors duration-150 last:border-r-0",
+              tocando === semitom ? "bg-ouro" : naEscala.has(semitom) ? "bg-[#EBDDB8]" : "bg-tecla-branca"
             )}
           >
-            {naEscala.has(semitom) && <span className="text-[9px] font-medium text-ebano">{naEscala.get(semitom)}</span>}
+            {naEscala.has(semitom) && <span className="text-[9px] font-medium text-tecla-preta sm:text-[11px]">{naEscala.get(semitom)}</span>}
           </div>
         ))}
         {PRETAS.map(([semitom, depoisDe]) => (
@@ -75,11 +75,11 @@ export function EscalaTonalidade({ tonalidade }) {
             animate={{ y: tocando === semitom ? 2 : 0 }}
             className={cn(
               "absolute top-0 flex h-[58%] w-[4.6%] items-end justify-center rounded-b-sm pb-1",
-              tocando === semitom ? "bg-ouro" : naEscala.has(semitom) ? "bg-[#6b5426]" : "bg-ebano"
+              tocando === semitom ? "bg-ouro" : naEscala.has(semitom) ? "bg-[#6b5426]" : "bg-tecla-preta"
             )}
             style={{ left: `${((depoisDe + 1) * 100) / BRANCAS.length - 2.3}%` }}
           >
-            {naEscala.has(semitom) && <span className="text-[8px] text-marfim">{naEscala.get(semitom)}</span>}
+            {naEscala.has(semitom) && <span className="text-[8px] text-tecla-branca sm:text-[10px]">{naEscala.get(semitom)}</span>}
           </motion.div>
         ))}
       </div>

@@ -9,7 +9,7 @@ export default function App() {
     <AutenticacaoProvider>
       <BrowserRouter>
         <Menu />
-        <main className="mx-auto w-full max-w-2xl px-5 pt-6 pb-10">
+        <main className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-12 pt-6 pb-12 lg:pt-10">
           <AppRoutes />
         </main>
         <Aviso />

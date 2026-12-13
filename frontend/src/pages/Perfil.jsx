@@ -29,7 +29,7 @@ export function Perfil() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-md space-y-8">
       <div className="flex flex-col items-center gap-4 pt-4 text-center">
         <label className="group relative cursor-pointer">
           <Avatar nome={usuario.nome} foto={usuario.foto} className="size-32 text-5xl ring-4 ring-papel" />

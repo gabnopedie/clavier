@@ -1,4 +1,4 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAutenticacao } from "@/contexts/AutenticacaoContext";
 import { Avatar } from "@/components/Avatar";
@@ -7,14 +7,16 @@ const estilo = ({ isActive }) => cn("transition hover:text-ebano", isActive && "
 
 export function Menu() {
   const { usuario } = useAutenticacao();
+  const { pathname } = useLocation();
+  const marcaNaTela = pathname === "/boas-vindas" || (pathname === "/" && usuario);
 
   return (
-    <nav className="mx-auto flex w-full max-w-2xl items-center justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] text-sm text-muted-foreground">
-      <Link to="/" className="font-heading text-xl italic text-ebano">
+    <nav className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 sm:px-8 lg:px-12 pt-[max(1.25rem,env(safe-area-inset-top))] text-sm text-muted-foreground">
+      <Link to="/" className={cn("font-heading text-xl italic text-ebano", marcaNaTela && "invisible")} aria-hidden={marcaNaTela}>
         clavier<span className="text-ouro not-italic">.</span>
       </Link>
       {usuario ? (
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 sm:gap-6">
           <NavLink to="/" end className={estilo}>analisar</NavLink>
           {usuario.perfil === "professor" ? (
             <NavLink to="/turma" className={estilo}>turma</NavLink>
