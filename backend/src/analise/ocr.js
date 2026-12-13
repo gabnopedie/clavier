@@ -26,18 +26,39 @@ async function prepararIdiomas() {
     return pasta;
 }
 
-function recortarTopo(png) {
+const LIMIAR = 165;
+
+function cinzaEm(imagem, x, y) {
+    const i = (y * imagem.width + x) * 4;
+    return imagem.data[i] * 0.299 + imagem.data[i + 1] * 0.587 + imagem.data[i + 2] * 0.114;
+}
+
+function recortarTopo(png, tratar) {
     const imagem = PNG.sync.read(png);
-    const escala = Math.min(1, LARGURA_IDEAL / imagem.width);
+    const escala = tratar ? LARGURA_IDEAL / imagem.width : Math.min(1, LARGURA_IDEAL / imagem.width);
     const largura = Math.round(imagem.width * escala);
     const alturaTotal = Math.round(imagem.height * escala);
     const altura = Math.round(alturaTotal * FAIXA_DO_TOPO);
     const recorte = new PNG({ width: largura, height: altura });
     for (let y = 0; y < altura; y += 1) {
-        const origemY = Math.min(imagem.height - 1, Math.floor(y / escala));
+        const oy = Math.min(imagem.height - 1.001, y / escala);
+        const y0 = Math.floor(oy);
+        const fy = oy - y0;
         for (let x = 0; x < largura; x += 1) {
-            const origem = (origemY * imagem.width + Math.min(imagem.width - 1, Math.floor(x / escala))) * 4;
-            imagem.data.copy(recorte.data, (y * largura + x) * 4, origem, origem + 4);
+            const ox = Math.min(imagem.width - 1.001, x / escala);
+            const x0 = Math.floor(ox);
+            const fx = ox - x0;
+            const cinza =
+                cinzaEm(imagem, x0, y0) * (1 - fx) * (1 - fy) +
+                cinzaEm(imagem, x0 + 1, y0) * fx * (1 - fy) +
+                cinzaEm(imagem, x0, y0 + 1) * (1 - fx) * fy +
+                cinzaEm(imagem, x0 + 1, y0 + 1) * fx * fy;
+            const valor = tratar ? (cinza < LIMIAR ? 0 : 255) : cinzaEm(imagem, Math.round(ox), Math.round(oy));
+            const destino = (y * largura + x) * 4;
+            recorte.data[destino] = valor;
+            recorte.data[destino + 1] = valor;
+            recorte.data[destino + 2] = valor;
+            recorte.data[destino + 3] = 255;
         }
     }
     return { buffer: PNG.sync.write(recorte), largura, altura: alturaTotal };
@@ -75,9 +96,9 @@ function montarLinhas(palavras, largura, altura) {
     });
 }
 
-async function lerTopoDaPagina(png) {
+async function lerTopoDaPagina(png, { tratar = false } = {}) {
     const { createWorker } = require('tesseract.js');
-    const topo = recortarTopo(png);
+    const topo = recortarTopo(png, tratar);
     const trabalhador = await createWorker(IDIOMAS.join('+'), 1, { langPath: await prepararIdiomas(), cacheMethod: 'none', gzip: true });
     try {
         const { data } = await trabalhador.recognize(topo.buffer, {}, { blocks: true });

@@ -13,6 +13,7 @@ const { identificarObra, consertarAcentos, limparNomeDoArquivo } = require('../a
 const { descreverCarater } = require('../analise/carater');
 const { lerTextoDoPdf } = require('../analise/textoPdf');
 const { lerTopoDaPagina } = require('../analise/ocr');
+const { imagemDaPrimeiraPagina } = require('../analise/imagemPdf');
 
 const LETRAS_DE_DOCUMENTO = 2000;
 const MINIMO_DE_NOTAS = 8;
@@ -106,12 +107,19 @@ class AnaliseService {
         const obraPeloTexto = temTextoImpresso
             ? identificarObra({ titulo: impresso.titulo ?? null, compositor: impresso.compositor ?? null, arquivo: nomeDoArquivo }).catch(() => null)
             : null;
+        const imagem = ehPdf && !temTextoImpresso ? await imagemDaPrimeiraPagina(arquivo.buffer).catch(() => null) : null;
+        const obraPelaImagem = imagem
+            ? lerTopoDaPagina(imagem, { tratar: true })
+                  .then((lido) => this.identificarComCandidatos({ titulo: lido.titulo ?? null, compositor: null, arquivo: nomeDoArquivo, candidatos: lido.candidatos ?? [] }))
+                  .catch(() => null)
+            : null;
         let convertido = null;
         let dados;
         try {
             convertido = ehPdf ? await converterPdf(arquivo) : null;
             dados = lerPartitura(convertido ?? arquivo);
         } catch (erro) {
+            if (erro.deitada) throw new ErroApp(erro.message, 422, 'partitura-deitada');
             if (erro.naoEPartitura || !ehPdf) throw naoEPartitura(erro.message);
             throw new ErroApp(erro.message);
         }
@@ -119,12 +127,13 @@ class AnaliseService {
             throw naoEPartitura('encontrei pouquíssimas notas neste arquivo.');
         }
 
+        const obraDaImagem = obraPelaImagem ? await obraPelaImagem : null;
         let pistas = { titulo: dados.titulo, compositor: dados.compositor, arquivo: nomeDoArquivo };
-        if (ehPdf && !temTextoImpresso) {
+        if (ehPdf && !temTextoImpresso && !obraDaImagem?.titulo) {
             const lido = convertido?.pagina ? await lerTopoDaPagina(convertido.pagina).catch(() => ({})) : {};
             pistas = { titulo: lido.titulo ?? null, compositor: null, arquivo: nomeDoArquivo, candidatos: lido.candidatos ?? [] };
         }
-        const obra = obraPeloTexto ? await obraPeloTexto : await this.identificarComCandidatos(pistas);
+        const obra = obraPeloTexto ? await obraPeloTexto : obraDaImagem?.titulo ? obraDaImagem : await this.identificarComCandidatos(pistas);
 
         const tonalidade = identificarTonalidade(dados.armadura, dados.notas);
         const compasso = descreverCompasso(dados.compasso);
