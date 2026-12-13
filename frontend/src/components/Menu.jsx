@@ -1,11 +1,12 @@
 import { Link, NavLink } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAutenticacao } from "@/contexts/AutenticacaoContext";
+import { Avatar } from "@/components/Avatar";
 
 const estilo = ({ isActive }) => cn("transition hover:text-ebano", isActive && "text-ebano");
 
 export function Menu() {
-  const { usuario, sair } = useAutenticacao();
+  const { usuario } = useAutenticacao();
 
   return (
     <nav className="mx-auto flex w-full max-w-2xl items-center justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] text-sm text-muted-foreground">
@@ -20,7 +21,9 @@ export function Menu() {
           ) : (
             <NavLink to="/repertorio" className={estilo}>repertório</NavLink>
           )}
-          <button type="button" onClick={sair} className="transition hover:text-ebano">sair</button>
+          <Link to="/perfil" aria-label="meu perfil">
+            <Avatar nome={usuario.nome} foto={usuario.foto} className="size-8 text-sm" />
+          </Link>
         </div>
       ) : (
         <span>análise de partituras</span>

@@ -1,6 +1,6 @@
 const db = require('../database/db');
 
-const CAMPOS = 'id, nome, email, perfil, nivel, codigo_turma, professor_id, criado_em';
+const CAMPOS = 'id, nome, email, perfil, nivel, codigo_turma, professor_id, foto, criado_em';
 
 class UsuarioRepository {
     async findById(id) {
@@ -23,7 +23,7 @@ class UsuarioRepository {
 
     async findAlunosDoProfessor(professorId) {
         const [linhas] = await db.query(
-            `select u.id, u.nome, u.email, u.nivel, u.criado_em,
+            `select u.id, u.nome, u.email, u.nivel, u.foto, u.criado_em,
                 count(r.id) as pecas,
                 coalesce(sum(r.status = 'concluida'), 0) as concluidas
              from usuarios u
@@ -47,6 +47,11 @@ class UsuarioRepository {
 
     async updateNivel(id, nivel) {
         await db.query('update usuarios set nivel = ? where id = ?', [nivel, id]);
+        return this.findById(id);
+    }
+
+    async updateFoto(id, foto) {
+        await db.query('update usuarios set foto = ? where id = ?', [foto, id]);
         return this.findById(id);
     }
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { EscolhaNivel } from "@/components/EscolhaNivel";
+import { Avatar } from "@/components/Avatar";
 import { ItemRepertorio } from "@/components/ItemRepertorio";
 import { useTurma } from "@/dados/useTurma";
 import { useRepertorio } from "@/dados/useRepertorio";
@@ -45,9 +46,12 @@ export function PainelProfessor() {
         {turma.alunos.length === 0 && <p className="text-sm text-muted-foreground">nenhum aluno ainda. compartilhe o código acima.</p>}
         {turma.alunos.map((aluno) => (
           <article key={aluno.id} className="space-y-3 rounded-2xl border border-border bg-papel p-4">
-            <div className="flex items-baseline justify-between">
-              <p className="font-heading text-2xl text-ebano">{aluno.nome}</p>
-              <p className="text-xs text-muted-foreground">{aluno.concluidas} de {aluno.pecas} peças concluídas</p>
+            <div className="flex items-center gap-3">
+              <Avatar nome={aluno.nome} foto={aluno.foto} />
+              <div>
+                <p className="font-heading text-2xl leading-tight text-ebano">{aluno.nome}</p>
+                <p className="text-xs text-muted-foreground">{aluno.concluidas} de {aluno.pecas} peças concluídas</p>
+              </div>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-border">
               <div className="h-full rounded-full bg-ouro transition-all" style={{ width: `${aluno.pecas ? (aluno.concluidas / aluno.pecas) * 100 : 0}%` }} />

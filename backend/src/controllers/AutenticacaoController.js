@@ -18,6 +18,14 @@ class AutenticacaoController {
         }
     }
 
+    async trocarFoto(req, res) {
+        try {
+            res.status(200).json(await AutenticacaoService.trocarFoto(req.usuario, req.body.foto ?? null));
+        } catch (erro) {
+            responderErro(res, erro);
+        }
+    }
+
     eu(req, res) {
         res.status(200).json(req.usuario);
     }

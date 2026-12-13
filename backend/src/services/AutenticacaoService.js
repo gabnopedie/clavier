@@ -16,6 +16,7 @@ function publico(usuario) {
         nivel: usuario.nivel,
         codigoTurma: usuario.codigo_turma,
         professorId: usuario.professor_id,
+        foto: usuario.foto ?? null,
     };
 }
 
@@ -65,6 +66,14 @@ class AutenticacaoService {
     sessao(usuario) {
         const token = jwt.sign({ id: usuario.id, perfil: usuario.perfil }, SEGREDO(), { expiresIn: '7d' });
         return { token, usuario: publico(usuario) };
+    }
+
+    async trocarFoto(usuario, foto) {
+        if (foto !== null && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(foto ?? '')) {
+            throw new ErroApp('envie uma imagem jpg, png ou webp.');
+        }
+        if (foto && foto.length > 400 * 1024) throw new ErroApp('a foto ficou grande demais. tente outra imagem.');
+        return publico(await UsuarioRepository.updateFoto(usuario.id, foto));
     }
 
     async usuarioDoToken(token) {

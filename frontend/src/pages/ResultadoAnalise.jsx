@@ -6,6 +6,7 @@ import { CartaoCompositor } from "@/components/CartaoCompositor";
 import { EditarIdentificacao } from "@/components/EditarIdentificacao";
 import { EnviarParaAluno } from "@/components/EnviarParaAluno";
 import { Metronomo } from "@/components/Metronomo";
+import { EscalaTonalidade } from "@/components/EscalaTonalidade";
 import { SeloRelacao } from "@/components/SeloRelacao";
 import { useAnalise } from "@/dados/useAnalise";
 import { useAutenticacao } from "@/contexts/AutenticacaoContext";
@@ -100,6 +101,10 @@ export function ResultadoAnalise() {
 
       <Secao>
         <CartaoCompositor compositor={analise.compositorInfo} />
+      </Secao>
+
+      <Secao>
+        <EscalaTonalidade tonalidade={tonalidade} />
       </Secao>
 
       <Secao titulo="como sentir a música">

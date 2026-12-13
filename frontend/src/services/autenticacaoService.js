@@ -14,3 +14,8 @@ export async function buscarUsuarioAtual() {
   const resposta = await api.get("/autenticacao/eu");
   return resposta.data;
 }
+
+export async function trocarFoto(foto) {
+  const resposta = await api.patch("/autenticacao/eu/foto", { foto });
+  return resposta.data;
+}

@@ -8,6 +8,7 @@ import { ResultadoAnalise } from "@/pages/ResultadoAnalise";
 import { PainelProfessor } from "@/pages/PainelProfessor";
 import { MeuRepertorio } from "@/pages/MeuRepertorio";
 import { NaoEncontrada } from "@/pages/NaoEncontrada";
+import { Perfil } from "@/pages/Perfil";
 
 export function AppRoutes() {
   return (
@@ -19,6 +20,7 @@ export function AppRoutes() {
       <Route path="/analises/:id" element={<RotaProtegida><ResultadoAnalise /></RotaProtegida>} />
       <Route path="/turma" element={<RotaProtegida perfil="professor"><PainelProfessor /></RotaProtegida>} />
       <Route path="/repertorio" element={<RotaProtegida perfil="aluno"><MeuRepertorio /></RotaProtegida>} />
+      <Route path="/perfil" element={<RotaProtegida><Perfil /></RotaProtegida>} />
       <Route path="*" element={<NaoEncontrada />} />
     </Routes>
   );

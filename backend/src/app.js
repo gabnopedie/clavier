@@ -2,13 +2,27 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const routes = require('./routes/routes');
+const { prepararBanco } = require('./database/migracoes');
+
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+    console.error('defina a variável JWT_SECRET antes de subir em produção.');
+    process.exit(1);
+}
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 app.use('/api', routes);
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`servidor rodando em http://localhost:${PORT}`);
-});
+
+prepararBanco()
+    .then(() => {
+        app.listen(PORT, () => {
+            console.log(`servidor rodando na porta ${PORT}`);
+        });
+    })
+    .catch((erro) => {
+        console.error('não foi possível preparar o banco:', erro.message);
+        process.exit(1);
+    });

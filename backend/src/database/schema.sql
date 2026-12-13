@@ -7,6 +7,7 @@ create table if not exists usuarios (
     nivel enum('iniciante', 'intermediario', 'avancado') null,
     codigo_turma char(6) null unique,
     professor_id int null,
+    foto mediumtext null,
     criado_em timestamp not null default current_timestamp,
     foreign key (professor_id) references usuarios(id) on delete set null
 );

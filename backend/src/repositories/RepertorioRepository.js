@@ -2,7 +2,7 @@ const db = require('../database/db');
 
 const SELECAO = `
     select r.id, r.mensagem, r.status, r.criado_em, r.atualizado_em,
-        r.aluno_id, aluno.nome as aluno_nome, aluno.nivel as aluno_nivel,
+        r.aluno_id, aluno.nome as aluno_nome, aluno.nivel as aluno_nivel, aluno.foto as aluno_foto,
         r.professor_id, professor.nome as professor_nome,
         a.id as analise_id, a.titulo, a.compositor, a.nivel, a.pontuacao
     from repertorio r
@@ -17,7 +17,7 @@ function montar(l) {
         status: l.status,
         criadoEm: l.criado_em,
         atualizadoEm: l.atualizado_em,
-        aluno: { id: l.aluno_id, nome: l.aluno_nome, nivel: l.aluno_nivel },
+        aluno: { id: l.aluno_id, nome: l.aluno_nome, nivel: l.aluno_nivel, foto: l.aluno_foto },
         professor: { id: l.professor_id, nome: l.professor_nome },
         analise: { id: l.analise_id, titulo: l.titulo, compositor: l.compositor, nivel: l.nivel, pontuacao: l.pontuacao },
     };
