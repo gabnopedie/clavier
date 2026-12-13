@@ -49,7 +49,7 @@ export function Palco({ className }) {
 
   return (
     <div ref={caixa} className={cn("relative", className)}>
-      <div className="absolute inset-0">
+      <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,black_68%,transparent_100%)]">
         {usar3d ? (
           <ProtecaoDoPalco reserva={reserva}>
             <Suspense fallback={null}>
@@ -59,6 +59,7 @@ export function Palco({ className }) {
         ) : (
           reserva
         )}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_80%,rgb(42_33_24/0.38),rgb(42_33_24/0.12)_70%)]" />
       </div>
     </div>
   );

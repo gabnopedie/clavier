@@ -2,6 +2,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAutenticacao } from "@/contexts/AutenticacaoContext";
 import { Avatar } from "@/components/Avatar";
+import { Marca } from "@/components/Marca";
 
 const estilo = ({ isActive }) => cn("transition hover:text-ebano", isActive && "text-ebano");
 
@@ -15,7 +16,7 @@ export function Menu() {
   return (
     <nav className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 sm:px-8 lg:px-12 pt-[max(1.25rem,env(safe-area-inset-top))] text-sm text-muted-foreground">
       <Link to="/" className={cn("font-heading text-xl italic text-ebano", marcaNaTela && "invisible")} aria-hidden={marcaNaTela}>
-        clavier<span className="text-ouro not-italic">.</span>
+        <Marca />
       </Link>
       {usuario ? (
         <div className="flex items-center gap-4 sm:gap-6">

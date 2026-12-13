@@ -8,6 +8,7 @@ import { FolhaPartitura } from "@/components/FolhaPartitura";
 import { MiniAnalise } from "@/components/MiniAnalise";
 import { MiniRepertorio } from "@/components/MiniRepertorio";
 import { useAutenticacao } from "@/contexts/AutenticacaoContext";
+import { Marca } from "@/components/Marca";
 
 const PERFIS = [
   { perfil: "professor", titulo: "sou professor", texto: "analise partituras, conheça o nível de cada peça e monte o repertório da sua turma." },
@@ -23,7 +24,7 @@ export function BoasVindas() {
   return (
     <>
       <section className="relative left-1/2 -mt-6 h-[100svh] min-h-[560px] w-screen -translate-x-1/2 overflow-hidden lg:-mt-10">
-        <Palco className="absolute inset-0" />
+        <Palco className="absolute inset-x-0 top-0 h-[78%]" />
         <div className="absolute inset-x-0 bottom-0 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:pb-14">
           <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-12">
             <motion.h1
@@ -33,9 +34,9 @@ export function BoasVindas() {
               style={{ transformPerspective: 900 }}
               className="font-heading text-7xl leading-none gravado italic sm:text-8xl lg:text-[10rem]"
             >
-              clavier<span className="text-ouro not-italic">.</span>
+              <Marca />
             </motion.h1>
-            <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.2, duration: 1 }} className="mt-4 inline-block rounded-lg bg-[#fbf6ea]/85 px-3 py-1.5 text-[#2a2118] shadow-[0_8px_24px_-8px_rgb(42_33_24/0.5)] backdrop-blur-sm sm:text-lg">
+            <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.2, duration: 1 }} className="mt-5 max-w-xl text-ebano/80 sm:text-lg">
               a partitura explicada, para quem ensina e para quem aprende.
             </motion.p>
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.6, duration: 1 }} className="mt-8 flex flex-wrap gap-4">
