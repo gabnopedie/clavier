@@ -59,8 +59,8 @@
 :root {
     color-scheme: light dark;
     --marfim: #F5F0E6;
-    --papel: #FFFDF8;
-    --ebano: #1B1A17;
+    --papel: #FBF6EA;
+    --ebano: #2A2118;
     --ouro: #A8843F;
     --tecla-branca: #FFFDF8;
     --tecla-preta: #1B1A17;
@@ -153,6 +153,18 @@ body {
     0 1px 1px color-mix(in oklch, var(--ebano) 6%, transparent),
     0 6px 12px -4px color-mix(in oklch, var(--ebano) 10%, transparent),
     0 22px 40px -18px color-mix(in oklch, var(--ebano) 22%, transparent);
+}
+
+@utility rotulo {
+  font-size: 0.8rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.14em;
+  font-weight: 500;
+}
+
+@utility moldura {
+  outline: 1px solid color-mix(in oklch, var(--ouro) 35%, transparent);
+  outline-offset: -7px;
 }
 
 @utility tecla {

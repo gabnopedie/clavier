@@ -2,6 +2,7 @@ import { Link, Navigate } from "react-router-dom";
 import { motion } from "motion/react";
 import { Palco } from "@/components/Palco";
 import { Capitulo } from "@/components/Capitulo";
+import { Ornamento } from "@/components/Ornamento";
 import { Cartao3D } from "@/components/Cartao3D";
 import { FolhaPartitura } from "@/components/FolhaPartitura";
 import { MiniAnalise } from "@/components/MiniAnalise";
@@ -22,7 +23,7 @@ export function BoasVindas() {
   return (
     <>
       <section className="relative left-1/2 -mt-6 w-screen -translate-x-1/2 lg:-mt-10">
-        <Palco className="h-[50vh] min-h-[320px] max-h-[620px] sm:h-[58vh]" />
+        <Palco className="h-[50vh] min-h-[320px]" />
         <div className="relative mx-auto -mt-24 max-w-6xl px-5 sm:-mt-32 sm:px-8 lg:px-12">
           <motion.h1
             initial={{ opacity: 0, y: 30, rotateX: 50 }}
@@ -51,6 +52,7 @@ export function BoasVindas() {
         <Capitulo numero="i." titulo="envie a partitura" texto="musicxml ou pdf, até escaneado: o clavier lê a partitura nota por nota, compasso por compasso.">
           <FolhaPartitura />
         </Capitulo>
+        <Ornamento />
         <Capitulo
           invertido
           numero="ii."
@@ -59,12 +61,14 @@ export function BoasVindas() {
         >
           <MiniAnalise />
         </Capitulo>
+        <Ornamento />
         <Capitulo numero="iii." titulo="monte o repertório" texto="o professor envia a peça certa para cada aluno, e o aluno estuda com as dicas de expressão do período da obra.">
           <MiniRepertorio />
         </Capitulo>
       </div>
 
       <section className="py-14 lg:py-20">
+        <Ornamento className="mb-10" />
         <h2 className="text-center font-heading text-4xl text-ebano italic lg:text-5xl">por onde começar?</h2>
         <div className="mt-10 grid gap-6 sm:grid-cols-2">
           {PERFIS.map(({ perfil, titulo, texto }, i) => (
@@ -76,7 +80,7 @@ export function BoasVindas() {
               transition={{ delay: i * 0.15, duration: 0.9, ease: SUAVE }}
             >
               <Cartao3D className="h-full rounded-2xl">
-                <Link to={`/entrar/${perfil}`} className="superficie block h-full rounded-2xl p-7 lg:p-9">
+                <Link to={`/entrar/${perfil}`} className="superficie moldura block h-full rounded-2xl p-7 lg:p-9">
                   <p className="font-heading text-4xl text-ebano italic lg:text-5xl">{titulo}</p>
                   <p className="mt-2 text-muted-foreground">{texto}</p>
                   <p className="mt-6 font-heading text-lg text-ouro italic">entrar →</p>

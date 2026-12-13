@@ -28,7 +28,7 @@ export function EscalaTonalidade({ tonalidade }) {
   const naEscala = new Map(notas.map((n) => [n.semitom, n.nome]));
 
   return (
-    <div className="space-y-4 superficie rounded-2xl p-5">
+    <div className="space-y-4 superficie moldura rounded-2xl p-5">
       <div className="flex items-baseline justify-between gap-3">
         <div>
           <h2 className="font-heading text-3xl text-ebano">a escala da peça</h2>

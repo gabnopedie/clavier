@@ -59,7 +59,7 @@ export function EnviarPartitura() {
 
       {analises.length > 0 && (
         <section className="space-y-3 lg:pt-2">
-          <h2 className="text-xs font-medium tracking-wide text-muted-foreground">análises recentes</h2>
+          <h2 className="rotulo text-muted-foreground">análises recentes</h2>
           {analises.map((analise) => (
             <ItemAnalise key={analise.id} analise={analise} />
           ))}

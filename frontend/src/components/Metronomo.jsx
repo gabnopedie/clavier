@@ -49,7 +49,7 @@ export function Metronomo({ bpmInicial = 80, compassoInicial = "4/4" }) {
   }, [tocando, bpm, compasso]);
 
   return (
-    <div className="space-y-4 superficie rounded-2xl p-5">
+    <div className="space-y-4 superficie moldura rounded-2xl p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-heading text-3xl text-ebano">metrônomo</h2>
         <div className="flex items-center gap-1.5">

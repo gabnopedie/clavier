@@ -39,7 +39,7 @@ export function Cadastrar() {
     <div className="mx-auto max-w-md space-y-6 pt-4 lg:pt-10">
       <Link to={`/entrar/${perfil}`} className="text-sm text-muted-foreground hover:text-ebano">← voltar</Link>
       <div>
-        <p className="text-xs font-medium tracking-wide text-ouro">área do {perfil}</p>
+        <p className="rotulo text-ouro">área do {perfil}</p>
         <h1 className="font-heading text-5xl text-ebano">criar conta</h1>
       </div>
       <form onSubmit={enviar} className="space-y-3">

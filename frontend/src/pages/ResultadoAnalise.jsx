@@ -42,7 +42,7 @@ export function ResultadoAnalise() {
       </Link>
 
       <header className="space-y-2">
-        <p className="text-xs font-medium tracking-wide text-ouro">{analise.arquivo.toLowerCase()}</p>
+        <p className="rotulo text-ouro">{analise.arquivo.toLowerCase()}</p>
         <h1 className="font-heading text-5xl leading-tight text-ebano lg:text-6xl">{analise.titulo.toLowerCase()}</h1>
         {analise.compositor && <p className="text-muted-foreground">{analise.compositor.toLowerCase()}</p>}
         {analise.podeEditar && <EditarIdentificacao key={analise.compositor ?? "sem"} analise={analise} onSalvo={setAnalise} />}
@@ -131,7 +131,7 @@ export function ResultadoAnalise() {
           </Secao>
 
           <Secao titulo={null}>
-            <h2 className="text-xs font-medium tracking-wide text-muted-foreground">o que a análise mediu</h2>
+            <h2 className="rotulo text-muted-foreground">o que a análise mediu</h2>
             <dl className="grid grid-cols-3 gap-2 text-center">
               <CartaoInfo titulo="notas" valor={metricas.totalNotas} />
               <CartaoInfo titulo="compassos" valor={metricas.compassos} />

@@ -33,7 +33,7 @@ export function PainelProfessor() {
   return (
     <div className="space-y-8">
       <header>
-        <p className="text-xs font-medium tracking-wide text-ouro">professor(a) {usuario.nome}</p>
+        <p className="rotulo text-ouro">professor(a) {usuario.nome}</p>
         <h1 className="font-heading text-5xl text-ebano">minha turma</h1>
       </header>
 

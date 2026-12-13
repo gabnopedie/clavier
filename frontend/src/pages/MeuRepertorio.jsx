@@ -36,7 +36,7 @@ export function MeuRepertorio() {
   return (
     <div className="space-y-8">
       <header>
-        <p className="text-xs font-medium tracking-wide text-ouro">{usuario.nome} · nível {rotuloNivel(usuario.nivel)}</p>
+        <p className="rotulo text-ouro">{usuario.nome} · nível {rotuloNivel(usuario.nivel)}</p>
         <h1 className="font-heading text-5xl text-ebano">meu repertório</h1>
         {repertorio.length > 0 && (
           <p className="mt-1 text-sm text-muted-foreground">

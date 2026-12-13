@@ -1,9 +1,9 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { Teclado } from "@/components/Teclado";
 import { podeUsar3d } from "@/lib/aparelho";
+import pavane from "@/assets/pavane.webp";
 
-const PalcoPiano = lazy(() => import("@/components/PalcoPiano").then((m) => ({ default: m.PalcoPiano })));
+const FolhaDaPavane = lazy(() => import("@/components/FolhaDaPavane").then((m) => ({ default: m.FolhaDaPavane })));
 
 class ProtecaoDoPalco extends Component {
   state = { falhou: false };
@@ -22,7 +22,6 @@ export function Palco({ className }) {
   const rolagem = useRef(0);
   const [usar3d, setUsar3d] = useState(podeUsar3d);
   const [ativo, setAtivo] = useState(true);
-  const [dpr, setDpr] = useState([1, 1.5]);
 
   useEffect(() => {
     const elemento = caixa.current;
@@ -40,20 +39,21 @@ export function Palco({ className }) {
   }, []);
 
   const reserva = (
-    <div className="mx-auto flex h-full max-w-6xl items-center px-5 sm:px-8 lg:px-12">
-      <div className="w-full">
-        <Teclado />
-      </div>
-    </div>
+    <div
+      role="img"
+      aria-label="início da pavane pour une infante défunte, de maurice ravel, na edição de 1900"
+      className="h-full w-full bg-cover bg-top"
+      style={{ backgroundImage: `url(${pavane})` }}
+    />
   );
 
   return (
     <div ref={caixa} className={cn("relative", className)}>
-      <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,black_55%,transparent_96%)]">
+      <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,black_55%,transparent_100%)]">
         {usar3d ? (
           <ProtecaoDoPalco reserva={reserva}>
             <Suspense fallback={null}>
-              <PalcoPiano rolagem={rolagem} ativo={ativo} dpr={dpr} onLento={() => setDpr(1)} onPesado={() => setUsar3d(false)} />
+              <FolhaDaPavane rolagem={rolagem} ativo={ativo} onPesado={() => setUsar3d(false)} />
             </Suspense>
           </ProtecaoDoPalco>
         ) : (
