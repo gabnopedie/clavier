@@ -3,7 +3,7 @@ import pavane from "@/assets/pavane.webp";
 export function FundoPartitura() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div className="animate-[descer_160s_linear_infinite] opacity-[0.2] mix-blend-multiply motion-reduce:animate-none dark:opacity-[0.07] dark:mix-blend-screen dark:invert">
+      <div className="papel-envelhecido animate-[descer_160s_linear_infinite] opacity-[0.15] mix-blend-multiply motion-reduce:animate-none dark:opacity-[0.14] dark:mix-blend-screen">
         <img src={pavane} alt="" className="block w-full min-w-[720px]" />
         <img src={pavane} alt="" className="block w-full min-w-[720px]" />
       </div>

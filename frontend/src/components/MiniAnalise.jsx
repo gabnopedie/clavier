@@ -17,12 +17,12 @@ export function MiniAnalise() {
           <p className="text-[11px] opacity-70">nível de dificuldade</p>
           <p className="font-heading text-3xl leading-none italic">básico</p>
         </div>
-        <p className="font-heading text-4xl text-ouro">27</p>
+        <p className="font-heading text-4xl ouro-sobre-ebano">27</p>
       </div>
       <dl style={{ transform: "translateZ(2px)" }} className="grid grid-cols-3 gap-2">
         {DADOS.map(([titulo, valor]) => (
           <div key={titulo} className="superficie rounded-xl p-3">
-            <dt className="text-[10px] text-muted-foreground">{titulo}</dt>
+            <dt className="text-[11px] text-muted-foreground">{titulo}</dt>
             <dd className="font-heading text-lg leading-tight text-ebano">{valor}</dd>
           </div>
         ))}

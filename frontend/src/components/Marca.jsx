@@ -11,7 +11,7 @@ export function Marca({ className }) {
         er
         <span className="relative">
           <span className="invisible">.</span>
-          <span className="brasa absolute top-[0.835em] left-[0.02em] size-[0.1em] [animation-delay:1.3s]" />
+          <span className="brasa absolute top-[0.835em] left-[0.02em] size-[0.1em]" />
         </span>
       </span>
     </span>

@@ -50,16 +50,18 @@ export function Palco({ className }) {
   return (
     <div ref={caixa} className={cn("relative", className)}>
       <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,black_68%,transparent_100%)]">
-        {usar3d ? (
-          <ProtecaoDoPalco reserva={reserva}>
-            <Suspense fallback={null}>
-              <FolhaDaPavane rolagem={rolagem} ativo={ativo} onPesado={() => setUsar3d(false)} />
-            </Suspense>
-          </ProtecaoDoPalco>
-        ) : (
-          reserva
-        )}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_80%,rgb(42_33_24/0.38),rgb(42_33_24/0.12)_70%)]" />
+        <div className="papel-envelhecido absolute inset-0">
+          {usar3d ? (
+            <ProtecaoDoPalco reserva={reserva}>
+              <Suspense fallback={null}>
+                <FolhaDaPavane rolagem={rolagem} ativo={ativo} onPesado={() => setUsar3d(false)} />
+              </Suspense>
+            </ProtecaoDoPalco>
+          ) : (
+            reserva
+          )}
+        </div>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_45%_35%_at_22%_82%,rgb(42_33_24/0.3),transparent)] dark:bg-[radial-gradient(ellipse_45%_35%_at_22%_82%,rgb(0_0_0/0.45),transparent)]" />
       </div>
     </div>
   );

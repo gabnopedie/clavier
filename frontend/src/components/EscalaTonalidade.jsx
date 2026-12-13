@@ -61,7 +61,7 @@ export function EscalaTonalidade({ tonalidade }) {
             )}
             style={{ left: `${((depoisDe + 1) * 100) / BRANCAS.length - 2.3}%` }}
           >
-            {naEscala.has(semitom) && <span className="text-[8px] text-tecla-branca sm:text-[10px]">{naEscala.get(semitom)}</span>}
+            {naEscala.has(semitom) && <span className="text-[8px] text-tecla-branca sm:text-[11px]">{naEscala.get(semitom)}</span>}
           </motion.div>
         ))}
       </div>

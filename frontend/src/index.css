@@ -61,7 +61,7 @@
     --marfim: #F5F0E6;
     --papel: #FBF6EA;
     --ebano: #2A2118;
-    --ouro: #A8843F;
+    --ouro: #80602A;
     --tecla-branca: #FFFDF8;
     --tecla-preta: #1B1A17;
     --background: var(--marfim);
@@ -75,7 +75,7 @@
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
     --muted: oklch(0.97 0 0);
-    --muted-foreground: #8A8275;
+    --muted-foreground: #5F564A;
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
@@ -164,29 +164,31 @@ body {
   }
 }
 
-@keyframes acender {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0.04em #fff3c4,
-      0 0 0.18em rgb(255 196 84 / 0.9),
-      0 0 0.5em rgb(255 170 50 / 0.55),
-      0 0 1.1em rgb(255 150 40 / 0.3);
-  }
-  50% {
-    box-shadow:
-      0 0 0.05em #fff6d6,
-      0 0 0.24em rgb(255 204 96 / 1),
-      0 0 0.7em rgb(255 176 56 / 0.7),
-      0 0 1.5em rgb(255 150 40 / 0.4);
+@utility brasa {
+  border-radius: 9999px;
+  background: radial-gradient(circle at 42% 38%, #fffdf5 0%, #fbe7bb 30%, #f2cf85 68%, #dcae5c 100%);
+  box-shadow:
+    0 0 0 0.012em rgb(140 100 40 / 0.4),
+    0 0 0.06em #fff4d6,
+    0 0 0.2em rgb(255 226 160 / 0.95),
+    0 0 0.45em rgb(250 210 130 / 0.7),
+    0 0 0.95em rgb(240 190 110 / 0.45);
+}
+
+@utility papel-envelhecido {
+  filter: brightness(1.07) saturate(0.92);
+
+  @media (prefers-color-scheme: dark) {
+    filter: invert(1) hue-rotate(180deg) sepia(0.3) brightness(0.62) contrast(1.6);
   }
 }
 
-@utility brasa {
-  border-radius: 9999px;
-  background: radial-gradient(circle at 40% 38%, #fffbe8 0%, #ffe08a 35%, #f0b440 70%, #c98a22 100%);
-  animation: acender 3.2s ease-in-out infinite;
-  text-shadow: none;
+@utility ouro-sobre-ebano {
+  color: #c9a55c;
+
+  @media (prefers-color-scheme: dark) {
+    color: #80602a;
+  }
 }
 
 @utility gravado {
@@ -262,12 +264,6 @@ body {
   }
   .tecla-clara {
     box-shadow: inset 0 1px 0 color-mix(in oklch, white 8%, transparent), 0 4px 0 black, 0 10px 18px -6px black;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .brasa {
-    animation: none;
   }
 }
 

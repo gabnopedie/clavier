@@ -60,11 +60,11 @@ export function ResultadoAnalise() {
                 <div className="flex items-center gap-5">
                   <MedidorNivel valor={dificuldade.valor} claro />
                   <div className="flex-1">
-                    <p className="text-xs text-marfim/70">nível de dificuldade</p>
+                    <p className="text-xs text-marfim/85">nível de dificuldade</p>
                     <p className="font-heading text-4xl leading-tight">{dificuldade.rotulo}</p>
                   </div>
-                  <p className="text-right text-xs text-marfim/70" style={{ transform: "translateZ(40px)" }}>
-                    <span className="block font-heading text-5xl leading-none text-ouro">{dificuldade.pontuacao}</span>
+                  <p className="text-right text-xs text-marfim/85" style={{ transform: "translateZ(40px)" }}>
+                    <span className="block font-heading text-5xl leading-none ouro-sobre-ebano">{dificuldade.pontuacao}</span>
                     de 100
                   </p>
                 </div>
