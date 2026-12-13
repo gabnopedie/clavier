@@ -8,7 +8,9 @@ const { descreverCompasso, identificarAndamento } = require('../analise/ritmo');
 const { calcularMetricas, classificarDificuldade } = require('../analise/dificuldade');
 const { gerarDicas } = require('../analise/dicas');
 const { gerarExpressao } = require('../analise/expressao');
-const { identificarCompositor, buscarCompositor } = require('../analise/compositores');
+const { identificarCompositor } = require('../analise/compositores');
+const { identificarObra, consertarAcentos, limparNomeDoArquivo } = require('../analise/obra');
+const { descreverCarater } = require('../analise/carater');
 const { relacionarComAluno } = require('../analise/perfil');
 
 class AnaliseService {
@@ -33,14 +35,29 @@ class AnaliseService {
         const recebeu = !dono && usuario.perfil === 'aluno' && (await RepertorioRepository.alunoTemAnalise(usuario.id, analise.id));
         if (!dono && !recebeu) throw new ErroApp('análise não encontrada.', 404);
 
-        const compositor = await buscarCompositor(analise.compositor);
+        const completa = analise.obra ? analise : await this.completarObra(analise);
+        const compositor = completa.obra?.compositor ?? identificarCompositor(completa.compositor);
+        const carater = descreverCarater(completa);
         return {
-            ...analise,
+            ...completa,
             podeEditar: dono,
             compositorInfo: compositor,
-            expressao: gerarExpressao({ ...analise, periodo: compositor?.periodo }),
+            carater,
+            expressao: gerarExpressao({ ...completa, periodo: compositor?.periodo, carater }),
             paraVoce: usuario.perfil === 'aluno' ? relacionarComAluno(analise.dificuldade.pontuacao, usuario.nivel, analise.id) : null,
         };
+    }
+
+    async completarObra(analise) {
+        const arquivo = consertarAcentos(analise.arquivo);
+        const obra = await identificarObra({ titulo: consertarAcentos(analise.titulo), compositor: analise.compositor, arquivo }).catch(() => null);
+        if (!obra) return { ...analise, arquivo, titulo: limparNomeDoArquivo(consertarAcentos(analise.titulo)) };
+        return AnaliseRepository.updateIdentificacao(analise.id, {
+            titulo: obra.titulo,
+            compositor: obra.compositor?.nome ?? analise.compositor,
+            arquivo,
+            obra,
+        });
     }
 
     async analisar(arquivo, usuario) {
@@ -49,12 +66,17 @@ class AnaliseService {
         }
 
         const ehPdf = /\.pdf$/i.test(arquivo.originalname);
+        const nomeDoArquivo = consertarAcentos(arquivo.originalname);
+        const obraPeloNome = ehPdf ? identificarObra({ arquivo: nomeDoArquivo }).catch(() => null) : null;
         let dados;
         try {
             dados = lerPartitura(ehPdf ? await converterPdf(arquivo) : arquivo);
         } catch (erro) {
             throw new ErroApp(erro.message);
         }
+        const obra = ehPdf
+            ? await obraPeloNome
+            : await identificarObra({ titulo: dados.titulo, compositor: dados.compositor, arquivo: nomeDoArquivo }).catch(() => null);
 
         const tonalidade = identificarTonalidade(dados.armadura, dados.notas);
         const compasso = descreverCompasso(dados.compasso);
@@ -62,13 +84,15 @@ class AnaliseService {
         const metricas = calcularMetricas(dados, andamento);
         const dificuldade = classificarDificuldade(metricas, tonalidade);
         const dicas = gerarDicas({ metricas, tonalidade, compasso, andamento });
-        const compositor = identificarCompositor(dados.compositor);
+        const titulo = obra?.titulo ?? limparNomeDoArquivo((!ehPdf && dados.titulo) || nomeDoArquivo);
+        const compositor = obra?.compositor?.nome ?? (ehPdf ? null : identificarCompositor(dados.compositor)?.nome) ?? null;
 
         return AnaliseRepository.create(usuario.id, {
-            arquivo: arquivo.originalname,
+            arquivo: nomeDoArquivo,
             origem: ehPdf ? 'pdf' : 'musicxml',
-            titulo: dados.titulo ?? arquivo.originalname.replace(/\.(musicxml|xml|mxl|pdf)$/i, '').replace(/[-_]+/g, ' '),
-            compositor: compositor?.nome ?? null,
+            titulo: titulo.slice(0, 200),
+            compositor,
+            obra: obra ?? undefined,
             tonalidade,
             compasso,
             andamento,
@@ -84,9 +108,15 @@ class AnaliseService {
 
         const novoTitulo = String(titulo ?? analise.titulo).trim().slice(0, 200);
         if (!novoTitulo) throw new ErroApp('o título não pode ficar vazio.');
-        const novoCompositor = compositor?.trim() ? identificarCompositor(compositor.trim()).nome : null;
+        const nomeDado = compositor?.trim() || null;
+        const obra = await identificarObra({ titulo: novoTitulo, compositor: nomeDado, arquivo: analise.arquivo }).catch(() => null);
 
-        await AnaliseRepository.updateIdentificacao(id, { titulo: novoTitulo, compositor: novoCompositor });
+        await AnaliseRepository.updateIdentificacao(id, {
+            titulo: (obra?.titulo ?? novoTitulo).slice(0, 200),
+            compositor: obra?.compositor?.nome ?? (nomeDado ? identificarCompositor(nomeDado).nome : null),
+            arquivo: consertarAcentos(analise.arquivo),
+            obra,
+        });
         return this.buscarPorId(id, usuario);
     }
 }

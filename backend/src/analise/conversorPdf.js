@@ -5,6 +5,7 @@ const { execFile } = require('child_process');
 
 const AUDIVERIS = process.env.AUDIVERIS_PATH || '/Applications/Audiveris.app/Contents/MacOS/Audiveris';
 const LIMITE_MS = 3 * 60 * 1000;
+const RESOLUCOES = [200, 300];
 
 function executar(comando, argumentos) {
     return new Promise((resolve, reject) => {
@@ -26,15 +27,29 @@ async function converterPdf(arquivo) {
         const entrada = path.join(pasta, 'partitura.pdf');
         await fs.writeFile(entrada, arquivo.buffer);
 
-        try {
-            await executar(AUDIVERIS, ['-batch', '-export', '-output', pasta, '--', entrada]);
-        } catch (erro) {
-            if (erro.code === 'ENOENT') throw new Error('o leitor de pdf (audiveris) não está instalado no servidor.');
-            if (erro.killed) throw new Error('a leitura do pdf demorou demais. tente uma partitura menor.');
-            throw new Error('não foi possível ler as notas deste pdf.');
+        let encontrados = [];
+        for (const resolucao of RESOLUCOES) {
+            const saida = path.join(pasta, String(resolucao));
+            try {
+                await executar(AUDIVERIS, [
+                    '-batch',
+                    '-export',
+                    '-constant',
+                    `org.audiveris.omr.image.ImageLoading.pdfResolution=${resolucao}`,
+                    '-output',
+                    saida,
+                    '--',
+                    entrada,
+                ]);
+            } catch (erro) {
+                if (erro.code === 'ENOENT') throw new Error('o leitor de pdf (audiveris) não está instalado no servidor.');
+                if (erro.killed) throw new Error('a leitura do pdf demorou demais. tente uma partitura menor.');
+                continue;
+            }
+            encontrados = await procurarMxl(saida).catch(() => []);
+            if (encontrados.length > 0) break;
         }
 
-        const encontrados = await procurarMxl(pasta);
         if (encontrados.length === 0) {
             throw new Error('não encontrei notas neste pdf. ele precisa ser uma partitura nítida, de preferência digital.');
         }

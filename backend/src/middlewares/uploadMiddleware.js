@@ -4,6 +4,7 @@ const EXTENSOES = /\.(musicxml|xml|mxl|pdf)$/i;
 
 const upload = multer({
     storage: multer.memoryStorage(),
+    defParamCharset: 'utf8',
     limits: { fileSize: 20 * 1024 * 1024 },
     fileFilter: (req, arquivo, aceitar) => {
         if (EXTENSOES.test(arquivo.originalname)) return aceitar(null, true);

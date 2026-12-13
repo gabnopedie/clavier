@@ -45,8 +45,6 @@ const PERIODOS = {
     moderno: 'século xx',
 };
 
-const cache = new Map();
-
 function identificarCompositor(nomeLivre) {
     if (!nomeLivre) return null;
     const texto = nomeLivre.toLowerCase();
@@ -55,36 +53,4 @@ function identificarCompositor(nomeLivre) {
     return { nome: achado[1], periodo: achado[2], periodoNome: PERIODOS[achado[2]] };
 }
 
-async function consultarWikipedia(nome) {
-    const cabecalhos = { 'user-agent': 'clavier/1.0 (projeto academico)' };
-    const busca = await fetch(
-        `https://pt.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=1&srsearch=${encodeURIComponent(`${nome} compositor`)}`,
-        { headers: cabecalhos, signal: AbortSignal.timeout(5000) }
-    ).then((r) => r.json());
-    const titulo = busca?.query?.search?.[0]?.title;
-    if (!titulo) return null;
-
-    const resumo = await fetch(
-        `https://pt.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titulo.replace(/ /g, '_'))}`,
-        { headers: cabecalhos, signal: AbortSignal.timeout(5000) }
-    ).then((r) => r.json());
-
-    return {
-        resumo: resumo.extract ?? null,
-        foto: resumo.thumbnail?.source ?? null,
-        link: resumo.content_urls?.desktop?.page ?? null,
-    };
-}
-
-async function buscarCompositor(nomeLivre) {
-    const compositor = identificarCompositor(nomeLivre);
-    if (!compositor) return null;
-    if (!cache.has(compositor.nome)) {
-        const info = await consultarWikipedia(compositor.nome).catch(() => null);
-        if (!info) return { ...compositor, resumo: null, foto: null, link: null };
-        cache.set(compositor.nome, info);
-    }
-    return { ...compositor, ...cache.get(compositor.nome) };
-}
-
-module.exports = { identificarCompositor, buscarCompositor };
+module.exports = { identificarCompositor, PERIODOS };

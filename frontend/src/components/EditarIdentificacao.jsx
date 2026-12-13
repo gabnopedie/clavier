@@ -5,7 +5,7 @@ import { atualizarAnalise } from "@/services/analiseService";
 import { mensagemDeErro } from "@/services/api";
 
 export function EditarIdentificacao({ analise, onSalvo }) {
-  const [aberto, setAberto] = useState(!analise.compositor);
+  const [aberto, setAberto] = useState(false);
   const [titulo, setTitulo] = useState(analise.titulo);
   const [compositor, setCompositor] = useState(analise.compositor ?? "");
   const [salvando, setSalvando] = useState(false);
@@ -28,15 +28,15 @@ export function EditarIdentificacao({ analise, onSalvo }) {
   if (!aberto) {
     return (
       <button type="button" onClick={() => setAberto(true)} className="text-xs text-muted-foreground underline underline-offset-2 hover:text-ebano">
-        corrigir título ou compositor
+        a peça não é essa? corrigir
       </button>
     );
   }
 
   return (
-    <form onSubmit={salvar} className="space-y-3 rounded-2xl border border-dashed border-ouro/60 bg-papel p-4">
+    <form onSubmit={salvar} className="w-full space-y-3 rounded-2xl border border-dashed border-ouro/60 bg-papel p-4">
       <p className="text-sm text-ebano">
-        {analise.compositor ? "corrija os dados da peça" : "quem compôs esta peça? com o nome, eu trago a história e a foto do compositor."}
+        diga o título e o compositor, e eu procuro de novo a história e a foto.
       </p>
       <CampoTexto rotulo="título" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
       <CampoTexto rotulo="compositor" placeholder="ex.: bach, chopin, nazareth" value={compositor} onChange={(e) => setCompositor(e.target.value)} />

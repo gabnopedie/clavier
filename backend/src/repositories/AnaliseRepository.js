@@ -37,8 +37,11 @@ class AnaliseRepository {
         return this.findById(resultado.insertId);
     }
 
-    async updateIdentificacao(id, { titulo, compositor }) {
-        await db.query('update analises set titulo = ?, compositor = ? where id = ?', [titulo, compositor, id]);
+    async updateIdentificacao(id, { titulo, compositor, arquivo, obra }) {
+        await db.query(
+            "update analises set titulo = ?, compositor = ?, dados = json_set(dados, '$.arquivo', ?, '$.obra', cast(? as json)) where id = ?",
+            [titulo, compositor, arquivo, JSON.stringify(obra ?? null), id]
+        );
         return this.findById(id);
     }
 }

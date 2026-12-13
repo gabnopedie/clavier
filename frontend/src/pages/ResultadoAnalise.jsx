@@ -12,7 +12,14 @@ import { EscalaTonalidade } from "@/components/EscalaTonalidade";
 import { SeloRelacao } from "@/components/SeloRelacao";
 import { useAnalise } from "@/dados/useAnalise";
 import { useAutenticacao } from "@/contexts/AutenticacaoContext";
-import { Enfeite3D } from "@/components/Enfeite3D";
+import { RetratoCompositor } from "@/components/RetratoCompositor";
+
+function resumir(texto, limite = 650) {
+  if (texto.length <= limite) return texto;
+  const corte = texto.slice(0, limite);
+  const fim = corte.lastIndexOf(". ");
+  return fim > 200 ? corte.slice(0, fim + 1) : `${corte.trim()}…`;
+}
 
 function Secao({ titulo, children, atraso = 0 }) {
   return (
@@ -42,14 +49,28 @@ export function ResultadoAnalise() {
         ← {ehProfessor || analise.podeEditar ? "analisar outra partitura" : "meu repertório"}
       </Link>
 
-      <header className="flex items-center justify-between gap-4">
-        <div className="min-w-0 space-y-2">
-          <p className="rotulo text-ouro">{analise.arquivo.toLowerCase()}</p>
-          <h1 className="font-heading text-5xl leading-tight text-ebano lg:text-6xl">{analise.titulo.toLowerCase()}</h1>
-          {analise.compositor && <p className="text-muted-foreground">{analise.compositor.toLowerCase()}</p>}
-          {analise.podeEditar && <EditarIdentificacao key={analise.compositor ?? "sem"} analise={analise} onSalvo={setAnalise} />}
+      <header className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-x-14 lg:gap-y-5">
+        <div className="min-w-0 space-y-4">
+          <p className="rotulo text-ouro">{[analise.compositorInfo?.nome, analise.obra?.ano].filter(Boolean).join(" · ").toLowerCase() || "a peça"}</p>
+          <h1 className="font-heading text-5xl leading-[1.05] text-balance text-ebano italic lg:text-7xl">{analise.titulo.toLowerCase()}</h1>
         </div>
-        <Enfeite3D forma="colcheias" />
+        {analise.compositorInfo && (
+          <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <RetratoCompositor compositor={analise.compositorInfo} />
+          </div>
+        )}
+        <div className="min-w-0 space-y-5">
+          {analise.obra?.historia && <p className="max-w-2xl leading-relaxed text-ebano">{resumir(analise.obra.historia)}</p>}
+          <p className="max-w-2xl border-l-2 border-ouro pl-4 font-heading text-xl leading-snug text-ebano italic">{analise.carater.texto}</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            {analise.obra?.link && (
+              <a href={analise.obra.link} target="_blank" rel="noreferrer" className="text-xs text-muted-foreground underline underline-offset-2 hover:text-ebano">
+                ler mais na wikipédia
+              </a>
+            )}
+            {analise.podeEditar && <EditarIdentificacao key={`${analise.titulo}-${analise.compositor ?? ""}`} analise={analise} onSalvo={setAnalise} />}
+          </div>
+        </div>
       </header>
 
       <div className="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-10">

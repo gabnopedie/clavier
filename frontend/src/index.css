@@ -200,6 +200,14 @@ body {
   }
 }
 
+@utility retrato {
+  filter: grayscale(1) sepia(0.45) contrast(1.08) brightness(0.97);
+
+  @media (prefers-color-scheme: dark) {
+    filter: grayscale(1) sepia(0.5) contrast(1.05) brightness(0.88);
+  }
+}
+
 @utility ouro-sobre-ebano {
   color: #c9a55c;
 

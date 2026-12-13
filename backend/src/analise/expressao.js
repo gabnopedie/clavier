@@ -22,14 +22,15 @@ const POR_PERIODO = {
     ],
 };
 
-function gerarExpressao({ tonalidade, andamento, compasso, periodo }) {
-    const dicas = [...(POR_PERIODO[periodo] ?? [])];
+const POR_CARATER = {
+    introspectivo: 'o modo menor convida à introspecção: procure um som mais escuro e cantado, sem pressa.',
+    terno: 'maior não é sinônimo de alegria: procure um som macio e cantado, com rubato discreto, como quem se lembra de algo querido.',
+    luminoso: 'o modo maior e o andamento vivo trazem luz: busque um som aberto e brilhante.',
+    equilibrado: 'busque um som claro e cantado; deixe as nuances de dinâmica dizerem o que o modo sozinho não diz.',
+};
 
-    if (tonalidade.nome.includes('menor')) {
-        dicas.push('o modo menor convida à introspecção: procure um som mais escuro e cantado, sem pressa.');
-    } else {
-        dicas.push('o modo maior traz luz: busque um som aberto e brilhante, com alegria.');
-    }
+function gerarExpressao({ andamento, compasso, periodo, carater }) {
+    const dicas = [POR_CARATER[carater.chave], ...(POR_PERIODO[periodo] ?? [])];
 
     if (andamento.bpm && andamento.bpm >= 120) {
         dicas.push('mesmo no andamento rápido, mantenha a leveza: energia não é força.');
