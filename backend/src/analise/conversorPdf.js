@@ -2,6 +2,7 @@ const fs = require('fs/promises');
 const os = require('os');
 const path = require('path');
 const { execFile } = require('child_process');
+const AdmZip = require('adm-zip');
 
 const AUDIVERIS = process.env.AUDIVERIS_PATH || '/Applications/Audiveris.app/Contents/MacOS/Audiveris';
 const LIMITE_MS = 3 * 60 * 1000;
@@ -21,6 +22,13 @@ async function procurarMxl(pasta) {
         .sort();
 }
 
+async function imagemDaPrimeiraPagina(pasta) {
+    const entradas = await fs.readdir(pasta);
+    const livro = entradas.find((nome) => nome.endsWith('.omr'));
+    if (!livro) return null;
+    return new AdmZip(path.join(pasta, livro)).getEntry('sheet#1/BINARY.png')?.getData() ?? null;
+}
+
 async function converterPdf(arquivo) {
     const pasta = await fs.mkdtemp(path.join(os.tmpdir(), 'clavier-'));
     try {
@@ -28,6 +36,7 @@ async function converterPdf(arquivo) {
         await fs.writeFile(entrada, arquivo.buffer);
 
         let encontrados = [];
+        let saidaUsada = null;
         for (const resolucao of RESOLUCOES) {
             const saida = path.join(pasta, String(resolucao));
             try {
@@ -47,7 +56,10 @@ async function converterPdf(arquivo) {
                 continue;
             }
             encontrados = await procurarMxl(saida).catch(() => []);
-            if (encontrados.length > 0) break;
+            if (encontrados.length > 0) {
+                saidaUsada = saida;
+                break;
+            }
         }
 
         if (encontrados.length === 0) {
@@ -59,6 +71,7 @@ async function converterPdf(arquivo) {
         return {
             originalname: arquivo.originalname.replace(/\.pdf$/i, '.mxl'),
             buffer: await fs.readFile(encontrados[0]),
+            pagina: await imagemDaPrimeiraPagina(saidaUsada).catch(() => null),
         };
     } finally {
         await fs.rm(pasta, { recursive: true, force: true });

@@ -12,6 +12,7 @@ const { identificarCompositor } = require('../analise/compositores');
 const { identificarObra, consertarAcentos, limparNomeDoArquivo } = require('../analise/obra');
 const { descreverCarater } = require('../analise/carater');
 const { lerTextoDoPdf } = require('../analise/textoPdf');
+const { lerTopoDaPagina } = require('../analise/ocr');
 
 const LETRAS_DE_DOCUMENTO = 2000;
 const MINIMO_DE_NOTAS = 8;
@@ -78,6 +79,14 @@ class AnaliseService {
         });
     }
 
+    async identificarComCandidatos({ candidatos = [], ...pistas }) {
+        for (const compositor of candidatos) {
+            const obra = await identificarObra({ ...pistas, compositor }).catch(() => null);
+            if (obra?.compositor && (obra.ano || obra.historia)) return obra;
+        }
+        return identificarObra(pistas).catch(() => null);
+    }
+
     async analisar(arquivo, usuario) {
         if (!arquivo) {
             throw new ErroApp('envie um arquivo pdf ou musicxml no campo "partitura".');
@@ -93,12 +102,15 @@ class AnaliseService {
         if (impresso?.letras > LETRAS_DE_DOCUMENTO) {
             throw naoEPartitura('este pdf parece ser um documento de texto, não uma partitura.');
         }
-        const obraPeloNome = ehPdf
+        const temTextoImpresso = Boolean(impresso?.titulo || impresso?.compositor);
+        const obraPeloTexto = temTextoImpresso
             ? identificarObra({ titulo: impresso.titulo ?? null, compositor: impresso.compositor ?? null, arquivo: nomeDoArquivo }).catch(() => null)
             : null;
+        let convertido = null;
         let dados;
         try {
-            dados = lerPartitura(ehPdf ? await converterPdf(arquivo) : arquivo);
+            convertido = ehPdf ? await converterPdf(arquivo) : null;
+            dados = lerPartitura(convertido ?? arquivo);
         } catch (erro) {
             if (erro.naoEPartitura || !ehPdf) throw naoEPartitura(erro.message);
             throw new ErroApp(erro.message);
@@ -106,9 +118,13 @@ class AnaliseService {
         if (dados.notas.length < MINIMO_DE_NOTAS) {
             throw naoEPartitura('encontrei pouquíssimas notas neste arquivo.');
         }
-        const obra = ehPdf
-            ? await obraPeloNome
-            : await identificarObra({ titulo: dados.titulo, compositor: dados.compositor, arquivo: nomeDoArquivo }).catch(() => null);
+
+        let pistas = { titulo: dados.titulo, compositor: dados.compositor, arquivo: nomeDoArquivo };
+        if (ehPdf && !temTextoImpresso) {
+            const lido = convertido?.pagina ? await lerTopoDaPagina(convertido.pagina).catch(() => ({})) : {};
+            pistas = { titulo: lido.titulo ?? null, compositor: null, arquivo: nomeDoArquivo, candidatos: lido.candidatos ?? [] };
+        }
+        const obra = obraPeloTexto ? await obraPeloTexto : await this.identificarComCandidatos(pistas);
 
         const tonalidade = identificarTonalidade(dados.armadura, dados.notas);
         const compasso = descreverCompasso(dados.compasso);

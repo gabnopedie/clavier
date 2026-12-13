@@ -51,13 +51,13 @@ function ano(entidade, ...propriedades) {
 
 function rotulo(entidade) {
     const rotulos = entidade?.labels ?? {};
-    return rotulos.pt?.value ?? rotulos['pt-br']?.value ?? rotulos.en?.value ?? Object.values(rotulos)[0]?.value ?? null;
+    return rotulos.pt?.value ?? rotulos['pt-br']?.value ?? rotulos.en?.value ?? rotulos.mul?.value ?? Object.values(rotulos)[0]?.value ?? null;
 }
 
 async function entidades(ids) {
     if (ids.length === 0) return {};
     const resposta = await pedir(
-        `https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims|labels|sitelinks&languages=pt|pt-br|en|fr|de|it|es|ru|ja|zh|ko&ids=${ids.join('|')}`
+        `https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims|labels|sitelinks&languages=pt|pt-br|en|mul|fr|de|it|es|ru|ja|zh|ko&ids=${ids.join('|')}`
     );
     return resposta.entities ?? {};
 }
@@ -84,7 +84,8 @@ function periodoPorNascimento(nascimento) {
     if (nascimento < 1690) return 'barroco';
     if (nascimento < 1765) return 'classico';
     if (nascimento < 1855) return 'romantico';
-    return 'moderno';
+    if (nascimento < 1960) return 'moderno';
+    return 'contemporaneo';
 }
 
 async function fichaDoCompositor(id) {
@@ -162,6 +163,50 @@ async function acharObra(termos, titulo) {
     return null;
 }
 
+function distancia(a, b) {
+    const linha = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i += 1) {
+        let diagonal = linha[0];
+        linha[0] = i;
+        for (let j = 1; j <= b.length; j += 1) {
+            const acima = linha[j];
+            linha[j] = Math.min(linha[j] + 1, linha[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
+            diagonal = acima;
+        }
+    }
+    return linha[b.length];
+}
+
+function nomeParecido(lido, nome) {
+    const doNome = normalizar(nome).split(/[^\p{L}]+/u).filter(Boolean);
+    const lidas = normalizar(lido).split(/[^\p{L}]+/u).filter(Boolean);
+    if (lidas.length === 0) return false;
+    const batem = lidas.filter((p) => doNome.some((n) => (p.length <= 3 ? n.startsWith(p) : distancia(p, n) <= Math.max(1, Math.floor(p.length / 4)) || n.startsWith(p))));
+    return batem.length > 0 && batem.length / lidas.length >= 0.7;
+}
+
+async function acharAutorAproximado(nome) {
+    const termos = normalizar(nome)
+        .split(/[^\p{L}]+/u)
+        .filter((p) => p.length >= 3)
+        .map((p) => (p.length >= 4 ? `${p}~` : `${p}*`));
+    if (termos.length === 0) return null;
+    const oficios = [...OFICIOS].map((o) => `P106=${o}`).join('|');
+    const buscas = [...new Set([termos.join(' '), ...termos])].slice(0, 4);
+    for (const busca of buscas) {
+        const pessoas = await pesquisarWikidata(`${busca} haswbstatement:${oficios}`, 10);
+        const achada = pessoas.find((e) => Object.values(e.labels ?? {}).some((l) => nomeParecido(nome, l.value)));
+        if (achada) return achada.id;
+    }
+    return null;
+}
+
+async function acharObraDoAutor(titulo, idAutor) {
+    const nucleo = titulo.replace(/\(.*?\)/g, ' ').trim() || titulo;
+    const obras = await pesquisarWikidata(`${nucleo} haswbstatement:P86=${idAutor}|P175=${idAutor}|P676=${idAutor}`, 10);
+    return obras.find((e) => combina(e, null, titulo)) ?? null;
+}
+
 function ehPessoa(entidade) {
     return valores(entidade, 'P31').some((v) => v.id === 'Q5');
 }
@@ -176,6 +221,14 @@ function tituloOriginal(entidade, pagina) {
     const proprio = valores(entidade, 'P1476')[0]?.text;
     if (proprio) return proprio;
     return entidade.labels?.fr?.value ?? entidade.labels?.de?.value ?? entidade.labels?.en?.value ?? pagina.title;
+}
+
+function melhorTitulo(impresso, daObra) {
+    if (!impresso || !/\p{L}/u.test(impresso)) return daObra;
+    const doImpresso = new Set(palavras(impresso));
+    const completas = palavras(daObra);
+    const cobre = [...doImpresso].every((p) => completas.includes(p));
+    return cobre && new Set(completas).size > doImpresso.size ? daObra : impresso.trim();
 }
 
 async function montarObra({ titulo, compositor, arquivo }) {
@@ -194,7 +247,7 @@ async function montarObra({ titulo, compositor, arquivo }) {
         const autor = await fichaDoCompositor(valores(entidade, 'P86')[0].id);
         const resumo = idioma === 'pt' && pagina.extract ? { texto: pagina.extract, link: pagina.fullurl } : await resumoDaWikipedia(entidade).catch(() => ({}));
         return {
-            titulo: titulo && /\p{L}/u.test(titulo) ? titulo.trim() : tituloOriginal(entidade, pagina),
+            titulo: melhorTitulo(titulo, tituloOriginal(entidade, pagina)),
             ano: ano(entidade, 'P571', 'P577', 'P1191'),
             historia: resumo.texto || null,
             link: resumo.link ?? null,
@@ -202,7 +255,18 @@ async function montarObra({ titulo, compositor, arquivo }) {
         };
     }
 
-    const idCompositor = nomeDoAutor ? await acharCompositor(nomeDoAutor) : null;
+    const idCompositor = nomeDoAutor ? (await acharCompositor(nomeDoAutor)) ?? (await acharAutorAproximado(nomeDoAutor)) : null;
+    const obraDoAutor = idCompositor && tituloBuscado ? await acharObraDoAutor(tituloBuscado, idCompositor) : null;
+    if (obraDoAutor) {
+        const resumo = await resumoDaWikipedia(obraDoAutor).catch(() => ({}));
+        return {
+            titulo: melhorTitulo(tituloBuscado, tituloOriginal(obraDoAutor, { title: rotulo(obraDoAutor) })),
+            ano: ano(obraDoAutor, 'P577', 'P571', 'P1191'),
+            historia: resumo.texto || null,
+            link: resumo.link ?? null,
+            compositor: await fichaDoCompositor(idCompositor),
+        };
+    }
     return {
         titulo: /\p{L}/u.test(tituloBuscado) ? tituloBuscado : null,
         ano: null,

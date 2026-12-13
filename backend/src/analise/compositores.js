@@ -43,6 +43,7 @@ const PERIODOS = {
     impressionista: 'impressionista (fim do séc. xix e início do xx)',
     brasileiro: 'música brasileira',
     moderno: 'século xx',
+    contemporaneo: 'contemporâneo (séc. xxi)',
 };
 
 function identificarCompositor(nomeLivre) {
