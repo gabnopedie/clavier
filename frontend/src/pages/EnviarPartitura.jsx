@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
@@ -8,12 +8,17 @@ import { ItemAnalise } from "@/components/ItemAnalise";
 import { useAnalises } from "@/dados/useAnalises";
 import { enviarPartitura } from "@/services/analiseService";
 import { Marca } from "@/components/Marca";
+import { AvisoNaoPartitura } from "@/components/AvisoNaoPartitura";
+
+const FORMATOS_ACEITOS = /\.(pdf|musicxml|xml|mxl)$/i;
 
 export function EnviarPartitura() {
   const navigate = useNavigate();
   const [arquivo, setArquivo] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
+  const [aviso, setAviso] = useState(null);
+  const fecharAviso = useCallback(() => setAviso(null), []);
   const { analises } = useAnalises();
 
   async function analisar(e) {
@@ -25,7 +30,12 @@ export function EnviarPartitura() {
       const analise = await enviarPartitura(arquivo);
       navigate(`/analises/${analise.id}`);
     } catch (falha) {
-      setErro(falha.response?.data?.error ?? "não foi possível analisar a partitura");
+      if (falha.response?.data?.codigo === "nao-e-partitura") {
+        setArquivo(null);
+        setAviso(falha.response.data.error);
+      } else {
+        setErro(falha.response?.data?.error ?? "não foi possível analisar a partitura");
+      }
     } finally {
       setEnviando(false);
     }
@@ -33,6 +43,7 @@ export function EnviarPartitura() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+      <AvisoNaoPartitura detalhe={aviso} onFechar={fecharAviso} />
       <div className="space-y-6">
         <Teclado />
 
@@ -47,8 +58,13 @@ export function EnviarPartitura() {
           <AreaEnvio
             arquivo={arquivo}
             onSelecionar={(novo) => {
-              setArquivo(novo);
               setErro("");
+              if (!FORMATOS_ACEITOS.test(novo.name)) {
+                setArquivo(null);
+                setAviso("este formato não é de partitura.");
+                return;
+              }
+              setArquivo(novo);
             }}
           />
           {erro && <p className="text-sm text-destructive">{erro}</p>}
