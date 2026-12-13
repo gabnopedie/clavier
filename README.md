@@ -27,13 +27,24 @@ API em camadas, cada uma com uma responsabilidade:
 - **Repository**: acesso aos dados
 - **analise/**: leitura do MusicXML, tonalidade, compasso, andamento, dificuldade e dicas
 - **middlewares/**: recebimento do arquivo enviado
-- **database/db.js**: banco em memória com o histórico de análises
+- **database/**: conexão com o MySQL (`db.js`) e criação das tabelas (`schema.sql`): usuários, análises e repertório
+- **middlewares/**: recebimento do arquivo e verificação do login (professor ou aluno)
 
 | Método | Rota | Descrição |
 | --- | --- | --- |
+| POST | `/api/autenticacao/cadastro` | cria conta de professor ou aluno |
+| POST | `/api/autenticacao/entrar` | entra e recebe o token |
+| GET | `/api/autenticacao/eu` | dados de quem está logado |
 | POST | `/api/analises` | recebe o arquivo no campo `partitura` e devolve a análise |
-| GET | `/api/analises` | lista as análises feitas |
-| GET | `/api/analises/:id` | detalhes de uma análise |
+| GET | `/api/analises` | lista as análises do usuário |
+| GET | `/api/analises/:id` | análise completa, com compositor, expressão e nível para o aluno |
+| PATCH | `/api/analises/:id` | corrige título e compositor |
+| GET | `/api/repertorio` | peças enviadas (professor) ou recebidas (aluno) |
+| POST | `/api/repertorio` | professor envia uma peça para um aluno |
+| PATCH | `/api/repertorio/:id` | aluno marca a peça como nova, estudando ou concluída |
+| GET | `/api/turma` | código da turma e alunos do professor |
+| PATCH | `/api/turma/alunos/:id` | professor ajusta o nível do aluno |
+| POST | `/api/turma/entrar` | aluno entra na turma com o código |
 
 ### 🌐 Frontend
 
@@ -44,6 +55,16 @@ API em camadas, cada uma com uma responsabilidade:
 - `routes/`: rotas com React Router
 
 ## ▶️ Como rodar
+
+### 🗄️ Banco de dados
+
+Com o Docker Desktop aberto, na raiz do projeto:
+
+```bash
+docker compose up -d
+```
+
+O MySQL 8.4 sobe na porta 3307 e já cria as tabelas. Copie `backend/.env.example` para `backend/.env`.
 
 Backend (porta 3000):
 
