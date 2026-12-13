@@ -1,4 +1,4 @@
-# Clavier
+# clavier.
 
 Análise de partituras para piano: o usuário envia uma partitura em PDF ou MusicXML e o sistema identifica a tonalidade, o compasso, o andamento e o nível de dificuldade, com dicas de estudo.
 

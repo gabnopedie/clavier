@@ -16,7 +16,7 @@ export function Teclado() {
           style={{ left: `${((i + 1) * 100) / BRANCAS - 2.2}%` }}
           initial={{ y: "-100%" }}
           animate={{ y: 0 }}
-          transition={{ delay: 0.15 + ordem * 0.05, duration: 0.4, ease: "easeOut" }}
+          transition={{ delay: 0.4 + ordem * 0.22, duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
         />
       ))}
     </div>

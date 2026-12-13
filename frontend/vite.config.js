@@ -12,8 +12,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
       manifest: {
-        name: 'clavier',
-        short_name: 'clavier',
+        name: 'clavier.',
+        short_name: 'clavier.',
         description: 'partituras para piano, organizadas por nível',
         lang: 'pt-BR',
         start_url: '/',

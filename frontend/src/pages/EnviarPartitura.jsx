@@ -37,9 +37,11 @@ export function EnviarPartitura() {
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3, duration: 0.5 }}
+        transition={{ delay: 1.2, duration: 1.2 }}
       >
-        <h1 className="font-heading text-7xl leading-none text-ebano italic">clavier</h1>
+        <h1 className="font-heading text-7xl leading-none text-ebano italic">
+          clavier<span className="text-ouro not-italic">.</span>
+        </h1>
         <p className="mt-2 text-muted-foreground">
           envie uma partitura e descubra a tonalidade, o compasso, o andamento e o nível de dificuldade
         </p>
