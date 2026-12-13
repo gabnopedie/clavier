@@ -35,7 +35,7 @@ class AnaliseService {
         return AnaliseRepository.create({
             arquivo: arquivo.originalname,
             origem: ehPdf ? 'pdf' : 'musicxml',
-            titulo: dados.titulo ?? arquivo.originalname.replace(/\.(musicxml|xml|mxl|pdf)$/i, ''),
+            titulo: dados.titulo ?? arquivo.originalname.replace(/\.(musicxml|xml|mxl|pdf)$/i, '').replace(/[-_]+/g, ' '),
             compositor: dados.compositor,
             tonalidade,
             compasso,

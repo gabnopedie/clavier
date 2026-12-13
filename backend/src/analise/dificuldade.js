@@ -1,4 +1,4 @@
-const BPM_PADRAO = 100;
+const BPM_PADRAO = 80;
 
 function normalizar(valor, minimo, maximo) {
     return Math.min(1, Math.max(0, (valor - minimo) / (maximo - minimo)));
@@ -23,9 +23,16 @@ function calcularSaltos(notas) {
     };
 }
 
+function calcularExtensao(notas) {
+    const porPauta = {};
+    for (const nota of notas) {
+        (porPauta[nota.pauta] ??= []).push(nota.midi);
+    }
+    return Math.max(...Object.values(porPauta).map((alturas) => Math.max(...alturas) - Math.min(...alturas)));
+}
+
 function calcularMetricas(dados, andamento) {
     const { notas, compassos, compasso } = dados;
-    const alturas = notas.map((n) => n.midi);
     const seminimasPorCompasso = compasso ? compasso.tempos * (4 / compasso.unidade) : 4;
     const bpm = andamento.bpm ?? BPM_PADRAO;
     const segundos = (compassos * seminimasPorCompasso * 60) / bpm;
@@ -36,7 +43,7 @@ function calcularMetricas(dados, andamento) {
         totalNotas: notas.length,
         compassos,
         maos: new Set(notas.map((n) => n.pauta)).size,
-        extensao: Math.max(...alturas) - Math.min(...alturas),
+        extensao: calcularExtensao(notas),
         notasPorCompasso: arredondar(notas.length / compassos, 1),
         notasPorSegundo: arredondar(notas.length / segundos, 1),
         menorFigura: duracoes.length ? Math.min(...duracoes) : 1,
