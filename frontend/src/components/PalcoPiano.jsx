@@ -4,13 +4,14 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { tocarNota } from "@/lib/som";
 
-const PRIMEIRA = 36;
-const ULTIMA = 84;
+const PRIMEIRA = 21;
+const ULTIMA = 108;
+const CENTRO = 72;
 const PRETAS = new Set([1, 3, 6, 8, 10]);
 const BRANCA = { largura: 0.94, altura: 0.7, comprimento: 6 };
 const PRETA = { largura: 0.56, altura: 0.62, comprimento: 3.9 };
 const FUNDO = -3;
-const DESLOCAMENTO = -14;
+const LARGURA_TOTAL = 54;
 
 const MINUETO = [
   [74, 2],
@@ -58,28 +59,26 @@ const BAIXO = [
 ];
 const COLCHEIA = 0.3;
 const PAUSA = 2.4;
+const INICIO_MUSICA = 3.4;
 
 function montarTeclas() {
   const teclas = [];
   let brancas = 0;
   for (let midi = PRIMEIRA; midi <= ULTIMA; midi++) {
     const preta = PRETAS.has(midi % 12);
-    const x = preta ? brancas - 0.5 : brancas;
+    teclas.push({ midi, preta, x: preta ? brancas - 0.5 : brancas });
     if (!preta) brancas++;
-    teclas.push({ midi, preta, x: x + DESLOCAMENTO });
   }
-  return teclas;
+  const centro = teclas.find((t) => t.midi === CENTRO).x;
+  return teclas.map((t) => ({ ...t, x: t.x - centro }));
 }
 
 function montarPartitura() {
   const eventos = [];
-  for (const [vozes, volume] of [
-    [MINUETO, 0.75],
-    [BAIXO, 0.45],
-  ]) {
+  for (const voz of [MINUETO, BAIXO]) {
     let tempo = 0;
-    for (const [midi, colcheias] of vozes) {
-      eventos.push({ midi, inicio: tempo, fim: tempo + colcheias * COLCHEIA * 0.88, volume });
+    for (const [midi, colcheias] of voz) {
+      eventos.push({ midi, inicio: tempo, fim: tempo + colcheias * COLCHEIA * 0.88 });
       tempo += colcheias * COLCHEIA;
     }
   }
@@ -109,7 +108,7 @@ function geometriaDaTecla({ largura, altura, comprimento }, chanfro) {
 function prepararAmbiente({ gl, scene }) {
   const gerador = new THREE.PMREMGenerator(gl);
   scene.environment = gerador.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.3;
+  scene.environmentIntensity = 0.2;
   gerador.dispose();
 }
 
@@ -125,7 +124,7 @@ function Neblina() {
     esquema.addEventListener("change", trocar);
     return () => esquema.removeEventListener("change", trocar);
   }, []);
-  return <fog attach="fog" args={[cor, 20, 48]} />;
+  return <fog attach="fog" args={[cor, 18, 42]} />;
 }
 
 function Camera({ rolagem }) {
@@ -134,14 +133,14 @@ function Camera({ rolagem }) {
 
   useFrame(({ pointer }) => {
     const aspecto = size.width / size.height;
-    const recuo = aspecto < 1 ? 1.55 : aspecto < 1.6 ? 1.2 : 1;
+    const recuo = aspecto < 1 ? 1.5 : aspecto < 1.6 ? 1.18 : 1;
     const entrada = 1 - (1 - Math.min(clock.elapsedTime / 3.2, 1)) ** 3;
     const r = rolagem.current;
-    const x = THREE.MathUtils.lerp(-12, -5, entrada) + pointer.x * 0.6 + r * 3;
-    const y = THREE.MathUtils.lerp(14, 7.2, entrada) * recuo - pointer.y * 0.3 + r * 2.5;
-    const z = THREE.MathUtils.lerp(26, 15.5, entrada) * recuo - r * 2;
+    const x = THREE.MathUtils.lerp(-9, -1.5, entrada) + pointer.x * 0.8 + r * 2;
+    const y = THREE.MathUtils.lerp(13, 7.2, entrada) * recuo - pointer.y * 0.35 + r * 2.5;
+    const z = THREE.MathUtils.lerp(26, 14, entrada) * recuo - r * 2;
     camera.position.lerp(alvo.set(x, y, z), 0.08);
-    camera.lookAt(4 + r * 2, -0.6, -0.4);
+    camera.lookAt(1 + r, -0.2, -1.2);
   });
   return null;
 }
@@ -162,18 +161,13 @@ function Desempenho({ onLento, onPesado }) {
   return null;
 }
 
-function Teclas({ comSom }) {
+function Teclas() {
   const teclas = useMemo(() => montarTeclas(), []);
   const partitura = useMemo(() => montarPartitura(), []);
   const malhas = useRef([]);
-  const apertadas = useRef(new Map());
+  const apertadas = useRef(new Set());
   const tocadas = useRef(new Set());
   const ciclo = useRef(-1);
-  const somLigado = useRef(comSom);
-
-  useEffect(() => {
-    somLigado.current = comSom;
-  }, [comSom]);
 
   const geometrias = useMemo(() => ({ branca: geometriaDaTecla(BRANCA, 0.06), preta: geometriaDaTecla(PRETA, 0.05) }), []);
   const materiais = useMemo(
@@ -193,7 +187,7 @@ function Teclas({ comSom }) {
   );
 
   useFrame(({ clock }) => {
-    const agora = clock.elapsedTime - 3.4;
+    const agora = clock.elapsedTime - INICIO_MUSICA;
     const tocando = new Set();
     if (agora > 0) {
       const volta = Math.floor(agora / partitura.duracao);
@@ -207,7 +201,6 @@ function Teclas({ comSom }) {
         tocando.add(evento.midi);
         if (tocadas.current.has(i)) return;
         tocadas.current.add(i);
-        if (somLigado.current) tocarNota(evento.midi - 60, 0, evento.volume);
       });
     }
 
@@ -221,7 +214,7 @@ function Teclas({ comSom }) {
 
   function apertar(evento, tecla) {
     evento.stopPropagation();
-    apertadas.current.set(tecla.midi, true);
+    apertadas.current.add(tecla.midi);
     tocarNota(tecla.midi - 60, 0, 0.85);
   }
 
@@ -243,48 +236,84 @@ function Teclas({ comSom }) {
   ));
 }
 
-function Piano({ comSom }) {
-  const largura = 29.4;
-  const verniz = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#0a0908", roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.05 }), []);
+function criarMadeira() {
+  const tela = document.createElement("canvas");
+  tela.width = 1024;
+  tela.height = 128;
+  const ctx = tela.getContext("2d");
+  ctx.fillStyle = "#6b3d22";
+  ctx.fillRect(0, 0, tela.width, tela.height);
+  let semente = 7;
+  const sortear = () => {
+    semente = (semente * 9301 + 49297) % 233280;
+    return semente / 233280;
+  };
+  for (let i = 0; i < 90; i++) {
+    const y = sortear() * tela.height;
+    const onda = 2 + sortear() * 6;
+    ctx.strokeStyle = sortear() > 0.5 ? "rgba(40, 20, 10, 0.35)" : "rgba(150, 95, 55, 0.25)";
+    ctx.lineWidth = 0.6 + sortear() * 2.2;
+    ctx.beginPath();
+    for (let x = 0; x <= tela.width; x += 16) {
+      const desvio = Math.sin(x / (60 + i * 3) + i) * onda;
+      if (x === 0) ctx.moveTo(x, y + desvio);
+      else ctx.lineTo(x, y + desvio);
+    }
+    ctx.stroke();
+  }
+  const textura = new THREE.CanvasTexture(tela);
+  textura.colorSpace = THREE.SRGBColorSpace;
+  textura.wrapS = THREE.RepeatWrapping;
+  textura.wrapT = THREE.RepeatWrapping;
+  textura.repeat.set(4, 1);
+  textura.anisotropy = 4;
+  return new THREE.MeshPhysicalMaterial({ map: textura, roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.3 });
+}
+
+function Piano() {
+  const madeira = useMemo(() => criarMadeira(), []);
+
+  useEffect(
+    () => () => {
+      madeira.map.dispose();
+      madeira.dispose();
+    },
+    [madeira],
+  );
   const ouro = useMemo(() => new THREE.MeshStandardMaterial({ color: "#b8913f", roughness: 0.35, metalness: 0.85 }), []);
 
   return (
     <group onPointerOver={() => (document.body.style.cursor = "pointer")} onPointerLeave={() => (document.body.style.cursor = "")}>
-      <Teclas comSom={comSom} />
-      <mesh position={[0, -0.75, FUNDO + 3]} material={verniz}>
-        <boxGeometry args={[largura, 0.7, 7.4]} />
+      <Teclas />
+      <mesh position={[0, -0.75, FUNDO + 3]} material={madeira}>
+        <boxGeometry args={[LARGURA_TOTAL, 0.7, 7.4]} />
       </mesh>
-      <mesh position={[0, -0.2, FUNDO + BRANCA.comprimento + 0.35]} material={verniz}>
-        <boxGeometry args={[largura, 0.9, 0.5]} />
+      <mesh position={[0, -0.2, FUNDO + BRANCA.comprimento + 0.35]} material={madeira}>
+        <boxGeometry args={[LARGURA_TOTAL, 0.9, 0.5]} />
       </mesh>
       <mesh position={[0, 0.12, FUNDO + BRANCA.comprimento + 0.61]} material={ouro}>
-        <boxGeometry args={[largura, 0.025, 0.02]} />
+        <boxGeometry args={[LARGURA_TOTAL, 0.025, 0.02]} />
       </mesh>
       <mesh position={[0, 0.02, FUNDO - 0.12]}>
-        <boxGeometry args={[largura, 0.16, 0.22]} />
+        <boxGeometry args={[LARGURA_TOTAL, 0.16, 0.22]} />
         <meshStandardMaterial color="#5c1a1d" roughness={1} />
       </mesh>
-      <mesh position={[0, 1.15, FUNDO - 0.65]} rotation={[-0.32, 0, 0]} material={verniz}>
-        <boxGeometry args={[largura, 2.6, 0.18]} />
+      <mesh position={[0, 1.15, FUNDO - 0.65]} rotation={[-0.32, 0, 0]} material={madeira}>
+        <boxGeometry args={[LARGURA_TOTAL, 2.6, 0.18]} />
       </mesh>
       <mesh position={[0, 0.72, FUNDO - 0.44]} rotation={[-0.32, 0, 0]} material={ouro}>
-        <boxGeometry args={[largura, 0.03, 0.02]} />
+        <boxGeometry args={[LARGURA_TOTAL, 0.03, 0.02]} />
       </mesh>
-      {[-1, 1].map((lado) => (
-        <mesh key={lado} position={[lado * (largura / 2 + 0.4), 0.15, FUNDO + 3]} material={verniz}>
-          <boxGeometry args={[0.8, 1.8, 7.6]} />
-        </mesh>
-      ))}
     </group>
   );
 }
 
-export function PalcoPiano({ comSom, rolagem, ativo, dpr, onLento, onPesado }) {
+export function PalcoPiano({ rolagem, ativo, dpr, onLento, onPesado }) {
   return (
     <Canvas
       dpr={dpr}
       frameloop={ativo ? "always" : "never"}
-      camera={{ fov: 30, position: [-9, 11, 20], near: 0.5, far: 80 }}
+      camera={{ fov: 30, position: [-9, 13, 26], near: 0.5, far: 80 }}
       gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
       onCreated={prepararAmbiente}
       aria-label="piano em 3d tocando o minueto em sol maior: toque nas teclas para ouvir"
@@ -293,9 +322,10 @@ export function PalcoPiano({ comSom, rolagem, ativo, dpr, onLento, onPesado }) {
       <Camera rolagem={rolagem} />
       <Desempenho onLento={onLento} onPesado={onPesado} />
       <ambientLight intensity={0.12} />
-      <spotLight position={[-14, 9, 6]} angle={0.6} penumbra={0.8} intensity={380} color="#ffe2b0" />
+      <spotLight position={[-3, 16, 14]} angle={0.55} penumbra={0.9} intensity={520} color="#ffe6bd" />
+      <spotLight position={[-18, 6, 2]} angle={0.4} penumbra={1} intensity={90} color="#c9a55c" />
       <directionalLight position={[8, 6, -6]} intensity={0.9} color="#c9a55c" />
-      <Piano comSom={comSom} />
+      <Piano />
     </Canvas>
   );
 }

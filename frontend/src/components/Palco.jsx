@@ -1,5 +1,4 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState } from "react";
-import { Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Teclado } from "@/components/Teclado";
 import { podeUsar3d } from "@/lib/aparelho";
@@ -24,7 +23,6 @@ export function Palco({ className }) {
   const [usar3d, setUsar3d] = useState(podeUsar3d);
   const [ativo, setAtivo] = useState(true);
   const [dpr, setDpr] = useState([1, 1.5]);
-  const [comSom, setComSom] = useState(false);
 
   useEffect(() => {
     const elemento = caixa.current;
@@ -55,24 +53,13 @@ export function Palco({ className }) {
         {usar3d ? (
           <ProtecaoDoPalco reserva={reserva}>
             <Suspense fallback={null}>
-              <PalcoPiano comSom={comSom} rolagem={rolagem} ativo={ativo} dpr={dpr} onLento={() => setDpr(1)} onPesado={() => setUsar3d(false)} />
+              <PalcoPiano rolagem={rolagem} ativo={ativo} dpr={dpr} onLento={() => setDpr(1)} onPesado={() => setUsar3d(false)} />
             </Suspense>
           </ProtecaoDoPalco>
         ) : (
           reserva
         )}
       </div>
-      {usar3d && (
-        <button
-          type="button"
-          onClick={() => setComSom((atual) => !atual)}
-          aria-pressed={comSom}
-          className="tecla-clara absolute top-3 right-4 flex items-center gap-2 rounded-full border border-border bg-papel/90 px-3.5 py-1.5 font-heading text-sm text-ebano italic backdrop-blur sm:right-8 lg:right-12"
-        >
-          {comSom ? <Volume2 className="size-4 text-ouro" /> : <VolumeX className="size-4 text-muted-foreground" />}
-          {comSom ? "ouvindo o minueto" : "ouvir o minueto"}
-        </button>
-      )}
     </div>
   );
 }

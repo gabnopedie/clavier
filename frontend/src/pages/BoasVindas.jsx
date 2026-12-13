@@ -22,7 +22,7 @@ export function BoasVindas() {
   return (
     <>
       <section className="relative left-1/2 -mt-6 w-screen -translate-x-1/2 lg:-mt-10">
-        <Palco className="h-[52vh] min-h-[320px] max-h-[620px] sm:h-[60vh]" />
+        <Palco className="h-[50vh] min-h-[320px] max-h-[620px] sm:h-[58vh]" />
         <div className="relative mx-auto -mt-24 max-w-6xl px-5 sm:-mt-32 sm:px-8 lg:px-12">
           <motion.h1
             initial={{ opacity: 0, y: 30, rotateX: 50 }}

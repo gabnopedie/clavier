@@ -17,19 +17,23 @@ export function Menu() {
       </Link>
       {usuario ? (
         <div className="flex items-center gap-4 sm:gap-6">
-          <NavLink to="/" end className={estilo}>analisar</NavLink>
+          <NavLink to="/" end className={estilo}>
+            analisar
+          </NavLink>
           {usuario.perfil === "professor" ? (
-            <NavLink to="/turma" className={estilo}>turma</NavLink>
+            <NavLink to="/turma" className={estilo}>
+              turma
+            </NavLink>
           ) : (
-            <NavLink to="/repertorio" className={estilo}>repertório</NavLink>
+            <NavLink to="/repertorio" className={estilo}>
+              repertório
+            </NavLink>
           )}
           <Link to="/perfil" aria-label="meu perfil">
             <Avatar nome={usuario.nome} foto={usuario.foto} className="size-8 text-sm" />
           </Link>
         </div>
-      ) : (
-        <span>análise de partituras</span>
-      )}
+      ) : null}
     </nav>
   );
 }

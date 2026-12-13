@@ -1,6 +1,8 @@
 import { Link, useParams } from "react-router-dom";
 import { motion } from "motion/react";
 import { MedidorNivel } from "@/components/MedidorNivel";
+import { Cartao3D } from "@/components/Cartao3D";
+import { Surgir } from "@/components/Surgir";
 import { CartaoInfo } from "@/components/CartaoInfo";
 import { CartaoCompositor } from "@/components/CartaoCompositor";
 import { EditarIdentificacao } from "@/components/EditarIdentificacao";
@@ -13,10 +15,12 @@ import { useAutenticacao } from "@/contexts/AutenticacaoContext";
 
 function Secao({ titulo, children, atraso = 0 }) {
   return (
-    <motion.section initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.6, delay: atraso }} className="space-y-3">
-      {titulo && <h2 className="font-heading text-3xl text-ebano">{titulo}</h2>}
-      {children}
-    </motion.section>
+    <Surgir atraso={atraso}>
+      <section className="space-y-3">
+        {titulo && <h2 className="font-heading text-3xl text-ebano">{titulo}</h2>}
+        {children}
+      </section>
+    </Surgir>
   );
 }
 
@@ -46,25 +50,29 @@ export function ResultadoAnalise() {
 
       <div className="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-10">
         <div className="space-y-8">
-          <section className="space-y-3 rounded-2xl bg-ebano p-5 text-marfim">
-            <div className="flex items-center gap-5">
-              <MedidorNivel valor={dificuldade.valor} claro />
-              <div className="flex-1">
-                <p className="text-xs text-marfim/70">nível de dificuldade</p>
-                <p className="font-heading text-4xl leading-tight">{dificuldade.rotulo}</p>
-              </div>
-              <p className="text-right text-xs text-marfim/70">
-                <span className="block font-heading text-3xl text-marfim">{dificuldade.pontuacao}</span>
-                de 100
-              </p>
-            </div>
-            {paraVoce && (
-              <div className="space-y-1.5 border-t border-marfim/15 pt-3">
-                <SeloRelacao relacao={paraVoce} className="bg-marfim text-ebano" />
-                <p className="text-sm text-marfim/85">{paraVoce.descricao}</p>
-              </div>
-            )}
-          </section>
+          <Surgir>
+            <Cartao3D inclinacao={7} className="rounded-2xl">
+              <section className="space-y-3 rounded-2xl bg-ebano p-5 text-marfim shadow-[0_30px_60px_-25px_rgb(0_0_0/0.55)]">
+                <div className="flex items-center gap-5">
+                  <MedidorNivel valor={dificuldade.valor} claro />
+                  <div className="flex-1">
+                    <p className="text-xs text-marfim/70">nível de dificuldade</p>
+                    <p className="font-heading text-4xl leading-tight">{dificuldade.rotulo}</p>
+                  </div>
+                  <p className="text-right text-xs text-marfim/70" style={{ transform: "translateZ(40px)" }}>
+                    <span className="block font-heading text-5xl leading-none text-ouro">{dificuldade.pontuacao}</span>
+                    de 100
+                  </p>
+                </div>
+                {paraVoce && (
+                  <div className="space-y-1.5 border-t border-marfim/15 pt-3">
+                    <SeloRelacao relacao={paraVoce} className="bg-marfim text-ebano" />
+                    <p className="text-sm text-marfim/85">{paraVoce.descricao}</p>
+                  </div>
+                )}
+              </section>
+            </Cartao3D>
+          </Surgir>
 
           {paraVoce && (
             <motion.p
@@ -77,13 +85,15 @@ export function ResultadoAnalise() {
             </motion.p>
           )}
 
-          <dl className="grid grid-cols-2 gap-3">
-            <div className="col-span-2">
-              <CartaoInfo titulo="tonalidade" valor={tonalidade.nome} detalhe={`armadura: ${tonalidade.armadura}${tonalidade.modoDeduzido ? ", modo deduzido pela nota final do baixo" : ""}`} />
-            </div>
-            <CartaoInfo titulo="compasso" valor={compasso.formula} detalhe={compasso.tipo} />
-            <CartaoInfo titulo="andamento" valor={andamento.bpm ? `${andamento.bpm} bpm` : "livre"} detalhe={[andamento.indicacao, andamento.descricao].filter(Boolean).join(" · ")} />
-          </dl>
+          <Surgir atraso={0.1}>
+            <dl className="grid grid-cols-2 gap-3">
+              <div className="col-span-2">
+                <CartaoInfo titulo="tonalidade" valor={tonalidade.nome} detalhe={`armadura: ${tonalidade.armadura}${tonalidade.modoDeduzido ? ", modo deduzido pela nota final do baixo" : ""}`} />
+              </div>
+              <CartaoInfo titulo="compasso" valor={compasso.formula} detalhe={compasso.tipo} />
+              <CartaoInfo titulo="andamento" valor={andamento.bpm ? `${andamento.bpm} bpm` : "livre"} detalhe={[andamento.indicacao, andamento.descricao].filter(Boolean).join(" · ")} />
+            </dl>
+          </Surgir>
 
           {ehProfessor && analise.podeEditar && <EnviarParaAluno analiseId={analise.id} />}
 
@@ -99,7 +109,7 @@ export function ResultadoAnalise() {
           <Secao titulo="como sentir a música">
             <ul className="space-y-2">
               {expressao.map((dica) => (
-                <li key={dica} className="rounded-xl border-l-2 border-ouro bg-papel px-4 py-3 text-sm text-ebano">
+                <li key={dica} className="superficie rounded-xl border-l-2 border-l-ouro px-4 py-3 text-sm text-ebano">
                   {dica}
                 </li>
               ))}
@@ -109,7 +119,7 @@ export function ResultadoAnalise() {
           <Secao titulo="como estudar">
             <ul className="space-y-2">
               {dicas.map((dica) => (
-                <li key={dica} className="rounded-xl border border-border bg-papel px-4 py-3 text-sm text-ebano">
+                <li key={dica} className="superficie rounded-xl px-4 py-3 text-sm text-ebano">
                   {dica}
                 </li>
               ))}
