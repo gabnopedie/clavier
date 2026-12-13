@@ -51,7 +51,9 @@ async function converterPdf(arquivo) {
         }
 
         if (encontrados.length === 0) {
-            throw new Error('não encontrei notas neste pdf. ele precisa ser uma partitura nítida, de preferência digital.');
+            const erro = new Error('não encontrei pauta nem notas neste pdf.');
+            erro.naoEPartitura = true;
+            throw erro;
         }
 
         return {

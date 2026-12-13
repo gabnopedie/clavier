@@ -1,6 +1,6 @@
 const AnaliseRepository = require('../repositories/AnaliseRepository');
 const RepertorioRepository = require('../repositories/RepertorioRepository');
-const { ErroApp } = require('../utils/ErroApp');
+const { ErroApp, naoEPartitura } = require('../utils/ErroApp');
 const { lerPartitura } = require('../analise/leitorMusicXml');
 const { converterPdf } = require('../analise/conversorPdf');
 const { identificarTonalidade } = require('../analise/tonalidade');
@@ -11,6 +11,24 @@ const { gerarExpressao } = require('../analise/expressao');
 const { identificarCompositor } = require('../analise/compositores');
 const { identificarObra, consertarAcentos, limparNomeDoArquivo } = require('../analise/obra');
 const { descreverCarater } = require('../analise/carater');
+const { lerTextoDoPdf } = require('../analise/textoPdf');
+
+const LETRAS_DE_DOCUMENTO = 2000;
+const MINIMO_DE_NOTAS = 8;
+
+function conferirConteudo(arquivo) {
+    const nome = arquivo.originalname.toLowerCase();
+    const inicio = arquivo.buffer.subarray(0, 4).toString('latin1');
+    if (nome.endsWith('.pdf')) return inicio === '%PDF';
+    if (nome.endsWith('.mxl')) return inicio.startsWith('PK');
+    const texto = arquivo.buffer.subarray(0, 16384).toString('utf8');
+    return /<score-(partwise|timewise)\b/.test(texto);
+}
+
+function tituloLegivel(...opcoes) {
+    const achado = opcoes.map((o) => limparNomeDoArquivo(o ?? '')).find((o) => /\p{L}/u.test(o));
+    return achado ?? 'partitura sem título';
+}
 const { relacionarComAluno } = require('../analise/perfil');
 
 class AnaliseService {
@@ -51,7 +69,7 @@ class AnaliseService {
     async completarObra(analise) {
         const arquivo = consertarAcentos(analise.arquivo);
         const obra = await identificarObra({ titulo: consertarAcentos(analise.titulo), compositor: analise.compositor, arquivo }).catch(() => null);
-        if (!obra) return { ...analise, arquivo, titulo: limparNomeDoArquivo(consertarAcentos(analise.titulo)) };
+        if (!obra) return { ...analise, arquivo, titulo: tituloLegivel(consertarAcentos(analise.titulo)) };
         return AnaliseRepository.updateIdentificacao(analise.id, {
             titulo: obra.titulo,
             compositor: obra.compositor?.nome ?? analise.compositor,
@@ -65,14 +83,28 @@ class AnaliseService {
             throw new ErroApp('envie um arquivo pdf ou musicxml no campo "partitura".');
         }
 
+        if (!conferirConteudo(arquivo)) {
+            throw naoEPartitura('o conteúdo deste arquivo não é de uma partitura em pdf ou musicxml.');
+        }
+
         const ehPdf = /\.pdf$/i.test(arquivo.originalname);
         const nomeDoArquivo = consertarAcentos(arquivo.originalname);
-        const obraPeloNome = ehPdf ? identificarObra({ arquivo: nomeDoArquivo }).catch(() => null) : null;
+        const impresso = ehPdf ? await lerTextoDoPdf(arquivo.buffer).catch(() => ({})) : null;
+        if (impresso?.letras > LETRAS_DE_DOCUMENTO) {
+            throw naoEPartitura('este pdf parece ser um documento de texto, não uma partitura.');
+        }
+        const obraPeloNome = ehPdf
+            ? identificarObra({ titulo: impresso.titulo ?? null, compositor: impresso.compositor ?? null, arquivo: nomeDoArquivo }).catch(() => null)
+            : null;
         let dados;
         try {
             dados = lerPartitura(ehPdf ? await converterPdf(arquivo) : arquivo);
         } catch (erro) {
+            if (erro.naoEPartitura || !ehPdf) throw naoEPartitura(erro.message);
             throw new ErroApp(erro.message);
+        }
+        if (dados.notas.length < MINIMO_DE_NOTAS) {
+            throw naoEPartitura('encontrei pouquíssimas notas neste arquivo.');
         }
         const obra = ehPdf
             ? await obraPeloNome
@@ -84,7 +116,7 @@ class AnaliseService {
         const metricas = calcularMetricas(dados, andamento);
         const dificuldade = classificarDificuldade(metricas, tonalidade);
         const dicas = gerarDicas({ metricas, tonalidade, compasso, andamento });
-        const titulo = obra?.titulo ?? limparNomeDoArquivo((!ehPdf && dados.titulo) || nomeDoArquivo);
+        const titulo = obra?.titulo ?? tituloLegivel(!ehPdf && dados.titulo, nomeDoArquivo);
         const compositor = obra?.compositor?.nome ?? (ehPdf ? null : identificarCompositor(dados.compositor)?.nome) ?? null;
 
         return AnaliseRepository.create(usuario.id, {

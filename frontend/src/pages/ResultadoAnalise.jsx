@@ -60,11 +60,13 @@ export function ResultadoAnalise() {
           </div>
         )}
         <div className="min-w-0 space-y-5">
-          {analise.obra?.historia && <p className="max-w-2xl leading-relaxed text-ebano">{resumir(analise.obra.historia)}</p>}
+          {(analise.obra?.historia || analise.compositorInfo?.resumo) && (
+            <p className="max-w-2xl leading-relaxed text-ebano">{resumir(analise.obra?.historia || analise.compositorInfo.resumo)}</p>
+          )}
           <p className="max-w-2xl border-l-2 border-ouro pl-4 font-heading text-xl leading-snug text-ebano italic">{analise.carater.texto}</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            {analise.obra?.link && (
-              <a href={analise.obra.link} target="_blank" rel="noreferrer" className="text-xs text-muted-foreground underline underline-offset-2 hover:text-ebano">
+            {(analise.obra?.link || analise.compositorInfo?.link) && (
+              <a href={analise.obra?.link || analise.compositorInfo.link} target="_blank" rel="noreferrer" className="text-xs text-muted-foreground underline underline-offset-2 hover:text-ebano">
                 ler mais na wikipédia
               </a>
             )}
@@ -123,7 +125,7 @@ export function ResultadoAnalise() {
           {ehProfessor && analise.podeEditar && <EnviarParaAluno analiseId={analise.id} />}
 
           <Secao>
-            <CartaoCompositor compositor={analise.compositorInfo} />
+            {analise.obra?.historia && <CartaoCompositor compositor={analise.compositorInfo} />}
           </Secao>
         </div>
         <div className="space-y-8">
