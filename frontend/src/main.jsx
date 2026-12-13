@@ -13,6 +13,10 @@ createRoot(document.getElementById("root")).render(
 registerSW({
   immediate: true,
   onRegisteredSW(_, registro) {
-    if (registro) setInterval(() => registro.update(), 60 * 60 * 1000);
+    if (!registro) return;
+    setInterval(() => registro.update(), 60 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") registro.update();
+    });
   },
 });
