@@ -1,0 +1,6 @@
+backend
+padronizacao
+partituras
+**/node_modules
+**/.env
+**/.env.*

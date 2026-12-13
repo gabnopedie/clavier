@@ -5,9 +5,10 @@ ARG AUDIVERIS_VERSAO=5.11.0
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates curl \
+    && apt-get install -y --no-install-recommends ca-certificates curl libgtk-3-0t64 \
     && curl -fsSL -o /tmp/audiveris.deb "https://github.com/Audiveris/audiveris/releases/download/${AUDIVERIS_VERSAO}/Audiveris-${AUDIVERIS_VERSAO}-ubuntu24.04-x86_64.deb" \
-    && apt-get install -y --no-install-recommends /tmp/audiveris.deb \
+    && mkdir -p /usr/share/desktop-directories /usr/share/applications /etc/xdg/menus \
+    && (apt-get install -y --no-install-recommends /tmp/audiveris.deb || (rm -f /var/lib/dpkg/info/audiveris.postinst && dpkg --configure -a)) \
     && rm -rf /tmp/audiveris.deb /var/lib/apt/lists/* \
     && ln -sf "$(find /opt -type f -path '*bin/Audiveris' | head -1)" /usr/local/bin/audiveris
 
