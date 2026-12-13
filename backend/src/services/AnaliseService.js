@@ -33,6 +33,19 @@ function tituloLegivel(...opcoes) {
 }
 const { relacionarComAluno } = require('../analise/perfil');
 
+function separarAutores(nome) {
+    const partes = nome.split(/\s+(?:e|&|x|feat\.?|ft\.?)\s+|\s*[,/]\s*/i).map((p) => p.trim()).filter(Boolean);
+    return partes.length > 1 ? partes : [];
+}
+
+function nomeConfiavel(lido, achado) {
+    const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const doAchado = semAcento(achado).split(/[^\p{L}]+/u).filter(Boolean);
+    const lidas = semAcento(lido).split(/[^\p{L}]+/u).filter(Boolean);
+    if (lidas.join('').length < 6) return false;
+    return lidas.every((p) => doAchado.includes(p));
+}
+
 class AnaliseService {
     async listar(usuario) {
         const analises = await AnaliseRepository.findAllByUsuario(usuario.id);
@@ -81,11 +94,14 @@ class AnaliseService {
     }
 
     async identificarComCandidatos({ candidatos = [], ...pistas }) {
-        for (const compositor of candidatos) {
+        const nomes = [...new Set(candidatos.flatMap((c) => [c, ...separarAutores(c)]))];
+        const achadas = [];
+        for (const compositor of nomes) {
             const obra = await identificarObra({ ...pistas, compositor }).catch(() => null);
             if (obra?.compositor && (obra.ano || obra.historia)) return obra;
+            if (obra?.compositor && nomeConfiavel(compositor, obra.compositor.nome)) achadas.push(obra);
         }
-        return identificarObra(pistas).catch(() => null);
+        return achadas[0] ?? identificarObra(pistas).catch(() => null);
     }
 
     async analisar(arquivo, usuario) {
