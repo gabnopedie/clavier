@@ -13,9 +13,9 @@ class AnaliseController {
         res.status(200).json(analise);
     }
 
-    create(req, res) {
+    async create(req, res) {
         try {
-            const analise = AnaliseService.analisar(req.file);
+            const analise = await AnaliseService.analisar(req.file);
             res.status(201).json(analise);
         } catch (error) {
             res.status(400).json({ error: error.message });

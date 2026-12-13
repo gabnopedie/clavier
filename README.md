@@ -1,12 +1,12 @@
 # Clavier
 
-Análise de partituras para piano: o usuário envia um arquivo MusicXML e o sistema identifica a tonalidade, o compasso, o andamento e o nível de dificuldade, com dicas de estudo.
+Análise de partituras para piano: o usuário envia uma partitura em PDF ou MusicXML e o sistema identifica a tonalidade, o compasso, o andamento e o nível de dificuldade, com dicas de estudo.
 
 Este repositório reúne o código do **Trabalho de Conclusão de Curso (TCC)** da graduação de **Bacharelado em Sistemas de Informação da UFCI-RJ**, intitulado:
 
 > *software aplicado à pedagogia musical: automação da busca de partituras baseada em padronização*
 
-Numa segunda etapa, o sistema também vai aceitar partituras em PDF.
+Partituras em PDF são lidas pelo [Audiveris](https://github.com/Audiveris/audiveris), que transforma a imagem em MusicXML antes da análise.
 
 ## 🧩 Estrutura do repositório
 

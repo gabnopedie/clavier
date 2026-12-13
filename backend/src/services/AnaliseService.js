@@ -1,5 +1,6 @@
 const AnaliseRepository = require('../repositories/AnaliseRepository');
 const { lerPartitura } = require('../analise/leitorMusicXml');
+const { converterPdf } = require('../analise/conversorPdf');
 const { identificarTonalidade } = require('../analise/tonalidade');
 const { descreverCompasso, identificarAndamento } = require('../analise/ritmo');
 const { calcularMetricas, classificarDificuldade } = require('../analise/dificuldade');
@@ -16,12 +17,14 @@ class AnaliseService {
         return AnaliseRepository.findById(id);
     }
 
-    analisar(arquivo) {
+    async analisar(arquivo) {
         if (!arquivo) {
-            throw new Error('envie um arquivo musicxml no campo "partitura".');
+            throw new Error('envie um arquivo pdf ou musicxml no campo "partitura".');
         }
 
-        const dados = lerPartitura(arquivo);
+        const ehPdf = /\.pdf$/i.test(arquivo.originalname);
+        const partitura = ehPdf ? await converterPdf(arquivo) : arquivo;
+        const dados = lerPartitura(partitura);
         const tonalidade = identificarTonalidade(dados.armadura, dados.notas);
         const compasso = descreverCompasso(dados.compasso);
         const andamento = identificarAndamento(dados.bpm, dados.palavras);
@@ -31,7 +34,8 @@ class AnaliseService {
 
         return AnaliseRepository.create({
             arquivo: arquivo.originalname,
-            titulo: dados.titulo ?? arquivo.originalname.replace(/\.(musicxml|xml|mxl)$/i, ''),
+            origem: ehPdf ? 'pdf' : 'musicxml',
+            titulo: dados.titulo ?? arquivo.originalname.replace(/\.(musicxml|xml|mxl|pdf)$/i, ''),
             compositor: dados.compositor,
             tonalidade,
             compasso,

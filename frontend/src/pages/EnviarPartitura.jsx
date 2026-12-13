@@ -55,7 +55,7 @@ export function EnviarPartitura() {
         />
         {erro && <p className="text-sm text-destructive">{erro}</p>}
         <Button type="submit" disabled={!arquivo || enviando} className="h-12 w-full rounded-xl text-base">
-          {enviando ? "analisando…" : "analisar partitura"}
+          {enviando ? (/\.pdf$/i.test(arquivo.name) ? "lendo o pdf, pode levar um minuto…" : "analisando…") : "analisar partitura"}
         </Button>
       </form>
 

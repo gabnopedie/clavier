@@ -26,7 +26,7 @@ export function AreaEnvio({ arquivo, onSelecionar }) {
     >
       <input
         type="file"
-        accept=".musicxml,.xml,.mxl"
+        accept=".pdf,.musicxml,.xml,.mxl"
         className="sr-only"
         onChange={(e) => e.target.files?.[0] && onSelecionar(e.target.files[0])}
       />
@@ -38,7 +38,7 @@ export function AreaEnvio({ arquivo, onSelecionar }) {
       ) : (
         <>
           <span className="font-heading text-2xl text-ebano">escolha uma partitura</span>
-          <span className="text-sm text-muted-foreground">arquivos .musicxml, .xml ou .mxl, até 5 mb</span>
+          <span className="text-sm text-muted-foreground">pdf ou musicxml, até 20 mb</span>
         </>
       )}
     </label>
