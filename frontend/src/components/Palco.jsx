@@ -1,7 +1,8 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { podeUsar3d } from "@/lib/aparelho";
-import pavane from "@/assets/pavane.webp";
+import pavaneClara from "@/assets/pavane-clara.webp";
+import pavaneEscura from "@/assets/pavane-escura.webp";
 
 const FolhaDaPavane = lazy(() => import("@/components/FolhaDaPavane").then((m) => ({ default: m.FolhaDaPavane })));
 
@@ -41,8 +42,14 @@ export function Palco({ className }) {
   const reserva = (
     <div role="img" aria-label="início da pavane pour une infante défunte, de maurice ravel, na edição de 1900" className="h-full w-full overflow-hidden">
       <div className="animate-[descer_120s_linear_infinite] motion-reduce:animate-none">
-        <img src={pavane} alt="" className="block w-full min-w-[640px]" />
-        <img src={pavane} alt="" className="block w-full min-w-[640px]" />
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcSet={pavaneEscura} />
+          <img src={pavaneClara} alt="" className="block w-full min-w-[640px]" />
+        </picture>
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcSet={pavaneEscura} />
+          <img src={pavaneClara} alt="" className="block w-full min-w-[640px]" />
+        </picture>
       </div>
     </div>
   );
@@ -50,7 +57,7 @@ export function Palco({ className }) {
   return (
     <div ref={caixa} className={cn("relative", className)}>
       <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,black_68%,transparent_100%)]">
-        <div className="papel-envelhecido absolute inset-0">
+        <div className="absolute inset-0">
           {usar3d ? (
             <ProtecaoDoPalco reserva={reserva}>
               <Suspense fallback={null}>

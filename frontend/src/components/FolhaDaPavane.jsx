@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import pavane from "@/assets/pavane.webp";
+import pavaneClara from "@/assets/pavane-clara.webp";
+import pavaneEscura from "@/assets/pavane-escura.webp";
 
 const PROPORCAO = 1400 / 1244;
 const MARGEM = 1.12;
 
 function carregarPapel() {
-  const textura = new THREE.TextureLoader().load(pavane);
+  const textura = new THREE.TextureLoader().load(window.matchMedia("(prefers-color-scheme: dark)").matches ? pavaneEscura : pavaneClara);
   textura.colorSpace = THREE.SRGBColorSpace;
   textura.anisotropy = 8;
   textura.wrapT = THREE.RepeatWrapping;
