@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 const FORMATOS = [".pdf", ".musicxml", ".xml", ".mxl"];
 
-export function AvisoNaoPartitura({ detalhe, onFechar }) {
+export function AvisoNaoPartitura({ detalhe, titulo = "este arquivo não é uma partitura.", onFechar }) {
   const botao = useRef(null);
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export function AvisoNaoPartitura({ detalhe, onFechar }) {
             <div className="space-y-3">
               <p className="rotulo text-destructive">atenção!</p>
               <h2 id="aviso-titulo" className="font-heading text-4xl leading-tight text-ebano sm:text-5xl">
-                este arquivo não é uma partitura.
+                {titulo}
               </h2>
               <p id="aviso-detalhe" className="text-muted-foreground">
                 {detalhe}

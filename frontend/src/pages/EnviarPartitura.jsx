@@ -30,9 +30,10 @@ export function EnviarPartitura() {
       const analise = await enviarPartitura(arquivo);
       navigate(`/analises/${analise.id}`);
     } catch (falha) {
-      if (falha.response?.data?.codigo === "nao-e-partitura") {
+      const codigo = falha.response?.data?.codigo;
+      if (codigo === "nao-e-partitura" || codigo === "partitura-deitada") {
         setArquivo(null);
-        setAviso(falha.response.data.error);
+        setAviso({ detalhe: falha.response.data.error, titulo: codigo === "partitura-deitada" ? "esta partitura está deitada." : undefined });
       } else {
         setErro(falha.response?.data?.error ?? "não foi possível analisar a partitura");
       }
@@ -43,7 +44,7 @@ export function EnviarPartitura() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-      <AvisoNaoPartitura detalhe={aviso} onFechar={fecharAviso} />
+      <AvisoNaoPartitura detalhe={aviso?.detalhe} titulo={aviso?.titulo} onFechar={fecharAviso} />
       <div className="space-y-6">
         <Teclado />
 
@@ -61,7 +62,7 @@ export function EnviarPartitura() {
               setErro("");
               if (!FORMATOS_ACEITOS.test(novo.name)) {
                 setArquivo(null);
-                setAviso("este formato não é de partitura.");
+                setAviso({ detalhe: "este formato não é de partitura." });
                 return;
               }
               setArquivo(novo);
