@@ -41,7 +41,7 @@ export function Palco({ className }) {
 
   const reserva = (
     <div role="img" aria-label="início da pavane pour une infante défunte, de maurice ravel, na edição de 1900" className="h-full w-full overflow-hidden">
-      <div className="animate-[descer_120s_linear_infinite] motion-reduce:animate-none">
+      <div className="animate-[subir_120s_linear_infinite] motion-reduce:animate-none">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcSet={pavaneEscura} />
           <img src={pavaneClara} alt="" className="block w-full min-w-[640px]" />

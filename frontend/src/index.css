@@ -154,12 +154,12 @@ body {
     0 22px 40px -18px color-mix(in oklch, var(--ebano) 22%, transparent);
 }
 
-@keyframes descer {
+@keyframes subir {
   from {
-    transform: translateY(-50%);
+    transform: translateY(0);
   }
   to {
-    transform: translateY(0);
+    transform: translateY(-50%);
   }
 }
 
@@ -174,12 +174,12 @@ body {
     0 0 0.95em rgb(240 190 110 / 0.45);
 }
 
-@keyframes descer-ladrilho {
+@keyframes subir-ladrilho {
   from {
-    transform: translate3d(0, calc(-1 * var(--ladrilho)), 0);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, calc(-1 * var(--ladrilho)), 0);
   }
 }
 
@@ -189,7 +189,7 @@ body {
   height: calc(100cqh + var(--ladrilho));
   background: url("./assets/fundo-claro.webp") top left / 100% auto repeat-y;
   will-change: transform;
-  animation: descer-ladrilho 90s linear infinite;
+  animation: subir-ladrilho 90s linear infinite;
 
   @media (prefers-color-scheme: dark) {
     background-image: url("./assets/fundo-escuro.webp");
