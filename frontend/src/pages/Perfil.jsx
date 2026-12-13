@@ -51,11 +51,11 @@ export function Perfil() {
       </div>
 
       <dl className="grid grid-cols-2 gap-3 text-center">
-        <div className="rounded-2xl border border-border bg-papel p-4">
+        <div className="superficie rounded-2xl p-4">
           <dt className="text-xs text-muted-foreground">perfil</dt>
           <dd className="font-heading text-2xl text-ebano">{usuario.perfil}</dd>
         </div>
-        <div className="rounded-2xl border border-border bg-papel p-4">
+        <div className="superficie rounded-2xl p-4">
           <dt className="text-xs text-muted-foreground">{usuario.perfil === "professor" ? "código da turma" : "nível"}</dt>
           <dd className="font-heading text-2xl text-ebano">{usuario.perfil === "professor" ? usuario.codigoTurma : rotuloNivel(usuario.nivel)}</dd>
         </div>

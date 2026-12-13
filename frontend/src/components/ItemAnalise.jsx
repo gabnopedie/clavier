@@ -6,7 +6,7 @@ export function ItemAnalise({ analise }) {
   return (
     <Link
       to={`/analises/${analise.id}`}
-      className="flex items-center gap-4 rounded-2xl border border-border bg-papel px-4 py-3 transition hover:-translate-y-0.5 hover:shadow-md"
+      className="flex items-center gap-4 superficie rounded-2xl px-4 py-3 transition hover:-translate-y-0.5 hover:shadow-md"
     >
       <div className="flex-1">
         <p className="font-heading text-xl leading-tight text-ebano">{analise.titulo.toLowerCase()}</p>

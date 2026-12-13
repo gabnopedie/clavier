@@ -1,6 +1,11 @@
 import { Link, Navigate } from "react-router-dom";
 import { motion } from "motion/react";
-import { Teclado } from "@/components/Teclado";
+import { Palco } from "@/components/Palco";
+import { Capitulo } from "@/components/Capitulo";
+import { Cartao3D } from "@/components/Cartao3D";
+import { FolhaPartitura } from "@/components/FolhaPartitura";
+import { MiniAnalise } from "@/components/MiniAnalise";
+import { MiniRepertorio } from "@/components/MiniRepertorio";
 import { useAutenticacao } from "@/contexts/AutenticacaoContext";
 
 const PERFIS = [
@@ -8,42 +13,82 @@ const PERFIS = [
   { perfil: "aluno", titulo: "sou aluno", texto: "envie suas partituras, receba as peças do seu professor e descubra como estudá-las." },
 ];
 
+const SUAVE = [0.22, 1, 0.36, 1];
+
 export function BoasVindas() {
   const { usuario } = useAutenticacao();
   if (usuario) return <Navigate to="/" replace />;
 
   return (
-    <div className="grid gap-8 lg:min-h-[60vh] lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-16">
-      <div className="space-y-8">
-        <Teclado />
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2, duration: 1.2 }}>
-          <h1 className="font-heading text-7xl leading-none text-ebano italic sm:text-8xl lg:text-9xl">
+    <>
+      <section className="relative left-1/2 -mt-6 w-screen -translate-x-1/2 lg:-mt-10">
+        <Palco className="h-[52vh] min-h-[320px] max-h-[620px] sm:h-[60vh]" />
+        <div className="relative mx-auto -mt-24 max-w-6xl px-5 sm:-mt-32 sm:px-8 lg:px-12">
+          <motion.h1
+            initial={{ opacity: 0, y: 30, rotateX: 50 }}
+            animate={{ opacity: 1, y: 0, rotateX: 0 }}
+            transition={{ delay: 1.6, duration: 1.4, ease: SUAVE }}
+            style={{ transformPerspective: 900 }}
+            className="font-heading text-7xl leading-none text-ebano italic drop-shadow-[0_8px_24px_rgb(0_0_0/0.18)] sm:text-8xl lg:text-[10rem]"
+          >
             clavier<span className="text-ouro not-italic">.</span>
-          </h1>
-          <p className="mt-3 text-muted-foreground sm:text-lg">a partitura explicada, para quem ensina e para quem aprende.</p>
-        </motion.div>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 lg:gap-4">
-        {PERFIS.map(({ perfil, titulo, texto }, i) => (
-          <motion.div key={perfil} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.8 + i * 0.25, duration: 0.8 }}>
-            <Link to={`/entrar/${perfil}`} className="block h-full rounded-2xl border border-border bg-papel p-5 transition lg:p-7 hover:-translate-y-0.5 hover:border-ouro hover:shadow-md">
-              <p className="font-heading text-3xl text-ebano lg:text-4xl">{titulo}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{texto}</p>
+          </motion.h1>
+          <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.2, duration: 1 }} className="mt-3 max-w-xl text-muted-foreground sm:text-lg">
+            a partitura explicada, para quem ensina e para quem aprende.
+          </motion.p>
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.6, duration: 1 }} className="mt-8 flex flex-wrap gap-4">
+            <Link to="/entrar/professor" className="tecla rounded-xl bg-ebano px-6 py-3 font-heading text-xl text-marfim italic">
+              sou professor
+            </Link>
+            <Link to="/entrar/aluno" className="tecla-clara rounded-xl border border-border bg-papel px-6 py-3 font-heading text-xl text-ebano italic">
+              sou aluno
             </Link>
           </motion.div>
-        ))}
-        <motion.a
-          href="https://github.com/gabnopedie"
-          target="_blank"
-          rel="noreferrer"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 2.6, duration: 1 }}
-          className="justify-self-end pt-1 font-heading text-sm text-muted-foreground italic transition hover:text-ouro sm:col-span-2 lg:col-span-1"
+        </div>
+      </section>
+
+      <div className="mt-10 lg:mt-16">
+        <Capitulo numero="i." titulo="envie a partitura" texto="musicxml ou pdf, até escaneado: o clavier lê a partitura nota por nota, compasso por compasso.">
+          <FolhaPartitura />
+        </Capitulo>
+        <Capitulo
+          invertido
+          numero="ii."
+          titulo="entenda a peça"
+          texto="tonalidade, compasso, andamento e um dos quatro níveis de dificuldade, do preparatório ao avançado, com a escala para ouvir e o metrônomo."
         >
-          designed by <span className="text-ebano">@gabnopedie</span>
-        </motion.a>
+          <MiniAnalise />
+        </Capitulo>
+        <Capitulo numero="iii." titulo="monte o repertório" texto="o professor envia a peça certa para cada aluno, e o aluno estuda com as dicas de expressão do período da obra.">
+          <MiniRepertorio />
+        </Capitulo>
       </div>
-    </div>
+
+      <section className="py-14 lg:py-20">
+        <h2 className="text-center font-heading text-4xl text-ebano italic lg:text-5xl">por onde começar?</h2>
+        <div className="mt-10 grid gap-6 sm:grid-cols-2">
+          {PERFIS.map(({ perfil, titulo, texto }, i) => (
+            <motion.div
+              key={perfil}
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ delay: i * 0.15, duration: 0.9, ease: SUAVE }}
+            >
+              <Cartao3D className="h-full rounded-2xl">
+                <Link to={`/entrar/${perfil}`} className="superficie block h-full rounded-2xl p-7 lg:p-9">
+                  <p className="font-heading text-4xl text-ebano italic lg:text-5xl">{titulo}</p>
+                  <p className="mt-2 text-muted-foreground">{texto}</p>
+                  <p className="mt-6 font-heading text-lg text-ouro italic">entrar →</p>
+                </Link>
+              </Cartao3D>
+            </motion.div>
+          ))}
+        </div>
+        <a href="https://github.com/gabnopedie" target="_blank" rel="noreferrer" className="mt-10 block text-right font-heading text-sm text-muted-foreground italic transition hover:text-ouro">
+          designed by <span className="text-ebano">@gabnopedie</span>
+        </a>
+      </section>
+    </>
   );
 }

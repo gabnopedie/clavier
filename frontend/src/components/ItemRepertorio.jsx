@@ -7,7 +7,7 @@ export function ItemRepertorio({ item, visao, onStatus }) {
   const ehAluno = visao === "aluno";
 
   return (
-    <article className="space-y-3 rounded-2xl border border-border bg-papel p-4">
+    <article className="space-y-3 superficie rounded-2xl p-4">
       <div className="flex items-start justify-between gap-3">
         <Link to={`/analises/${item.analise.id}`} className="group">
           <p className="font-heading text-2xl leading-tight text-ebano group-hover:underline">{item.analise.titulo.toLowerCase()}</p>

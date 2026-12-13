@@ -46,7 +46,7 @@ export function PainelProfessor() {
           <h2 className="font-heading text-3xl text-ebano">alunos</h2>
           {turma.alunos.length === 0 && <p className="text-sm text-muted-foreground">nenhum aluno ainda. compartilhe o código acima.</p>}
           {turma.alunos.map((aluno) => (
-            <article key={aluno.id} className="space-y-3 rounded-2xl border border-border bg-papel p-4">
+            <article key={aluno.id} className="space-y-3 superficie rounded-2xl p-4">
               <div className="flex items-center gap-3">
                 <Avatar nome={aluno.nome} foto={aluno.foto} />
                 <div>

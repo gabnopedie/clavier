@@ -3,7 +3,7 @@ export function CartaoCompositor({ compositor }) {
   const resumo = compositor.resumo?.length > 420 ? `${compositor.resumo.slice(0, 420).trim()}…` : compositor.resumo;
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-border bg-papel">
+    <section className="overflow-hidden superficie rounded-2xl">
       <div className="flex gap-4 p-5">
         {compositor.foto ? (
           <img src={compositor.foto} alt={compositor.nome} className="h-28 w-24 shrink-0 rounded-xl object-cover grayscale-[30%] sepia-[20%]" />
