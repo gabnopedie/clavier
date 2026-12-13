@@ -3,13 +3,14 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import pavane from "@/assets/pavane.webp";
 
-const PROPORCAO = 1400 / 1292;
+const PROPORCAO = 1400 / 1244;
 const MARGEM = 1.12;
 
 function carregarPapel() {
   const textura = new THREE.TextureLoader().load(pavane);
   textura.colorSpace = THREE.SRGBColorSpace;
   textura.anisotropy = 8;
+  textura.wrapT = THREE.RepeatWrapping;
   return textura;
 }
 
@@ -29,7 +30,7 @@ function Folha({ rolagem }) {
     [geometria, material, textura],
   );
 
-  useFrame(({ pointer }) => {
+  useFrame(({ pointer }, delta) => {
     if (!malha.current) return;
     const t = clock.elapsedTime;
     const entrada = 1 - (1 - Math.min(t / 1.8, 1)) ** 3;
@@ -43,6 +44,7 @@ function Folha({ rolagem }) {
     folha.rotation.x = pointer.y * 0.03;
     folha.rotation.y = pointer.x * 0.04;
     folha.material.opacity = entrada;
+    folha.material.map.offset.y = (folha.material.map.offset.y + delta * 0.008) % 1;
 
     const posicoes = folha.geometry.attributes.position;
     for (let i = 0; i < posicoes.count; i++) {

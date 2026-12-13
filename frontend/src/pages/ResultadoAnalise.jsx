@@ -12,6 +12,7 @@ import { EscalaTonalidade } from "@/components/EscalaTonalidade";
 import { SeloRelacao } from "@/components/SeloRelacao";
 import { useAnalise } from "@/dados/useAnalise";
 import { useAutenticacao } from "@/contexts/AutenticacaoContext";
+import { Enfeite3D } from "@/components/Enfeite3D";
 
 function Secao({ titulo, children, atraso = 0 }) {
   return (
@@ -41,11 +42,14 @@ export function ResultadoAnalise() {
         ← {ehProfessor || analise.podeEditar ? "analisar outra partitura" : "meu repertório"}
       </Link>
 
-      <header className="space-y-2">
-        <p className="rotulo text-ouro">{analise.arquivo.toLowerCase()}</p>
-        <h1 className="font-heading text-5xl leading-tight text-ebano lg:text-6xl">{analise.titulo.toLowerCase()}</h1>
-        {analise.compositor && <p className="text-muted-foreground">{analise.compositor.toLowerCase()}</p>}
-        {analise.podeEditar && <EditarIdentificacao key={analise.compositor ?? "sem"} analise={analise} onSalvo={setAnalise} />}
+      <header className="flex items-center justify-between gap-4">
+        <div className="min-w-0 space-y-2">
+          <p className="rotulo text-ouro">{analise.arquivo.toLowerCase()}</p>
+          <h1 className="font-heading text-5xl leading-tight text-ebano lg:text-6xl">{analise.titulo.toLowerCase()}</h1>
+          {analise.compositor && <p className="text-muted-foreground">{analise.compositor.toLowerCase()}</p>}
+          {analise.podeEditar && <EditarIdentificacao key={analise.compositor ?? "sem"} analise={analise} onSalvo={setAnalise} />}
+        </div>
+        <Enfeite3D forma="colcheias" />
       </header>
 
       <div className="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-10">

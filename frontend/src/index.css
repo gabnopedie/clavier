@@ -155,6 +155,23 @@ body {
     0 22px 40px -18px color-mix(in oklch, var(--ebano) 22%, transparent);
 }
 
+@utility halo {
+  text-shadow:
+    0 0 2px var(--marfim),
+    0 0 10px var(--marfim),
+    0 0 28px var(--marfim),
+    0 0 60px var(--marfim);
+}
+
+@keyframes descer {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
 @utility rotulo {
   font-size: 0.8rem;
   font-variant-caps: all-small-caps;

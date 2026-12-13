@@ -25,16 +25,20 @@ export function BoasVindas() {
       <section className="relative left-1/2 -mt-6 w-screen -translate-x-1/2 lg:-mt-10">
         <Palco className="h-[50vh] min-h-[320px]" />
         <div className="relative mx-auto -mt-24 max-w-6xl px-5 sm:-mt-32 sm:px-8 lg:px-12">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-x-10 -top-16 -bottom-6 -z-10 bg-[radial-gradient(ellipse_55%_60%_at_30%_45%,var(--marfim)_35%,transparent_75%)] blur-xl"
+          />
           <motion.h1
             initial={{ opacity: 0, y: 30, rotateX: 50 }}
             animate={{ opacity: 1, y: 0, rotateX: 0 }}
             transition={{ delay: 1.6, duration: 1.4, ease: SUAVE }}
             style={{ transformPerspective: 900 }}
-            className="font-heading text-7xl leading-none text-ebano italic drop-shadow-[0_8px_24px_rgb(0_0_0/0.18)] sm:text-8xl lg:text-[10rem]"
+            className="font-heading text-7xl leading-none halo text-ebano italic sm:text-8xl lg:text-[10rem]"
           >
             clavier<span className="text-ouro not-italic">.</span>
           </motion.h1>
-          <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.2, duration: 1 }} className="mt-3 max-w-xl text-muted-foreground sm:text-lg">
+          <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.2, duration: 1 }} className="halo mt-3 max-w-xl text-ebano/80 sm:text-lg">
             a partitura explicada, para quem ensina e para quem aprende.
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.6, duration: 1 }} className="mt-8 flex flex-wrap gap-4">

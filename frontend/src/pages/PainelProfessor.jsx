@@ -9,6 +9,7 @@ import { useTurma } from "@/dados/useTurma";
 import { useRepertorio } from "@/dados/useRepertorio";
 import { useAutenticacao } from "@/contexts/AutenticacaoContext";
 import { alterarNivelAluno } from "@/services/turmaService";
+import { Enfeite3D } from "@/components/Enfeite3D";
 
 export function PainelProfessor() {
   const { usuario } = useAutenticacao();
@@ -32,9 +33,12 @@ export function PainelProfessor() {
 
   return (
     <div className="space-y-8">
-      <header>
-        <p className="rotulo text-ouro">professor(a) {usuario.nome}</p>
-        <h1 className="font-heading text-5xl text-ebano">minha turma</h1>
+      <header className="flex items-center justify-between gap-4">
+        <div>
+          <p className="rotulo text-ouro">professor(a) {usuario.nome}</p>
+          <h1 className="font-heading text-5xl text-ebano">minha turma</h1>
+        </div>
+        <Enfeite3D forma="diapasao" />
       </header>
 
       <Surgir>
