@@ -1,5 +1,6 @@
 export const NIVEIS = [
-  { valor: "iniciante", rotulo: "iniciante" },
+  { valor: "preparatorio", rotulo: "preparatório" },
+  { valor: "basico", rotulo: "básico" },
   { valor: "intermediario", rotulo: "intermediário" },
   { valor: "avancado", rotulo: "avançado" },
 ];

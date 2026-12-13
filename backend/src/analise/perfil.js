@@ -1,4 +1,4 @@
-const CENTROS = { iniciante: 18, intermediario: 50, avancado: 80 };
+const CENTROS = { preparatorio: 10, basico: 30, intermediario: 52, avancado: 80 };
 
 const MOTIVACOES = {
     tranquila: [

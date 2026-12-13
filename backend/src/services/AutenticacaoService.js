@@ -4,7 +4,7 @@ const jwt = require('jsonwebtoken');
 const UsuarioRepository = require('../repositories/UsuarioRepository');
 const { ErroApp } = require('../utils/ErroApp');
 
-const NIVEIS = ['iniciante', 'intermediario', 'avancado'];
+const NIVEIS = ['preparatorio', 'basico', 'intermediario', 'avancado'];
 const SEGREDO = () => process.env.JWT_SECRET || 'clavier-desenvolvimento';
 
 function publico(usuario) {

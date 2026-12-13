@@ -65,9 +65,14 @@ function classificarDificuldade(metricas, tonalidade) {
         0.05 * (metricas.maos > 1 ? 1 : 0)
     ));
 
-    if (pontuacao < 35) return { nivel: 'iniciante', rotulo: 'iniciante', valor: 1, pontuacao };
-    if (pontuacao < 65) return { nivel: 'intermediario', rotulo: 'intermediário', valor: 2, pontuacao };
-    return { nivel: 'avancado', rotulo: 'avançado', valor: 3, pontuacao };
+    return classificarPontuacao(pontuacao);
 }
 
-module.exports = { calcularMetricas, classificarDificuldade };
+function classificarPontuacao(pontuacao) {
+    if (pontuacao < 20) return { nivel: 'preparatorio', rotulo: 'preparatório', valor: 1, pontuacao };
+    if (pontuacao < 40) return { nivel: 'basico', rotulo: 'básico', valor: 2, pontuacao };
+    if (pontuacao < 65) return { nivel: 'intermediario', rotulo: 'intermediário', valor: 3, pontuacao };
+    return { nivel: 'avancado', rotulo: 'avançado', valor: 4, pontuacao };
+}
+
+module.exports = { calcularMetricas, classificarDificuldade, classificarPontuacao };

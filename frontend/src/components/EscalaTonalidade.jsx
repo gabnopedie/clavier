@@ -2,42 +2,24 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { montarEscala } from "@/lib/escala";
+import { tocarNota } from "@/lib/som";
 
 const BRANCAS = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23];
 const PRETAS = [[1, 0], [3, 1], [6, 3], [8, 4], [10, 5], [13, 7], [15, 8], [18, 10], [20, 11], [22, 12]];
 
-function tocarNota(contexto, semitom, inicio) {
-  const frequencia = 261.63 * 2 ** (semitom / 12);
-  const volume = contexto.createGain();
-  volume.gain.setValueAtTime(0.0001, inicio);
-  volume.gain.exponentialRampToValueAtTime(0.35, inicio + 0.01);
-  volume.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.9);
-  volume.connect(contexto.destination);
-  for (const [tipo, multiplo] of [["triangle", 1], ["sine", 2]]) {
-    const oscilador = contexto.createOscillator();
-    oscilador.type = tipo;
-    oscilador.frequency.value = frequencia * multiplo;
-    oscilador.connect(volume);
-    oscilador.start(inicio);
-    oscilador.stop(inicio + 1);
-  }
-}
-
 export function EscalaTonalidade({ tonalidade }) {
   const { notas, tipo } = montarEscala(tonalidade);
   const [tocando, setTocando] = useState(null);
-  const audio = useRef(null);
   const temporizadores = useRef([]);
 
   useEffect(() => () => temporizadores.current.forEach(clearTimeout), []);
 
   function ouvir() {
-    audio.current ??= new AudioContext();
     temporizadores.current.forEach(clearTimeout);
     const sequencia = [...notas, ...notas.slice(0, -1).reverse()];
     const passo = 0.32;
     sequencia.forEach((nota, i) => {
-      tocarNota(audio.current, nota.semitom, audio.current.currentTime + i * passo);
+      tocarNota(nota.semitom, i * passo);
       temporizadores.current.push(setTimeout(() => setTocando(nota.semitom), i * passo * 1000));
     });
     temporizadores.current.push(setTimeout(() => setTocando(null), sequencia.length * passo * 1000 + 200));

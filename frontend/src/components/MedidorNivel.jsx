@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-const ALTURAS = ["h-2.5", "h-4", "h-5.5"];
+const ALTURAS = ["h-2", "h-3", "h-4.5", "h-6"];
 
 export function MedidorNivel({ valor, claro = false }) {
   const cheia = claro ? "bg-marfim" : "bg-ebano";
