@@ -155,14 +155,6 @@ body {
     0 22px 40px -18px color-mix(in oklch, var(--ebano) 22%, transparent);
 }
 
-@utility halo {
-  text-shadow:
-    0 0 2px var(--marfim),
-    0 0 10px var(--marfim),
-    0 0 28px var(--marfim),
-    0 0 60px var(--marfim);
-}
-
 @keyframes descer {
   from {
     transform: translateY(-50%);
@@ -170,6 +162,15 @@ body {
   to {
     transform: translateY(0);
   }
+}
+
+@utility gravado {
+  color: #fbf6ea;
+  text-shadow:
+    0 1px 0 #2a2118,
+    0 2px 0 #2a2118,
+    0 4px 10px rgb(42 33 24 / 0.55),
+    0 12px 40px rgb(42 33 24 / 0.45);
 }
 
 @utility rotulo {

@@ -22,33 +22,31 @@ export function BoasVindas() {
 
   return (
     <>
-      <section className="relative left-1/2 -mt-6 w-screen -translate-x-1/2 lg:-mt-10">
-        <Palco className="h-[50vh] min-h-[320px]" />
-        <div className="relative mx-auto -mt-24 max-w-6xl px-5 sm:-mt-32 sm:px-8 lg:px-12">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-x-10 -top-16 -bottom-6 -z-10 bg-[radial-gradient(ellipse_55%_60%_at_30%_45%,var(--marfim)_35%,transparent_75%)] blur-xl"
-          />
-          <motion.h1
-            initial={{ opacity: 0, y: 30, rotateX: 50 }}
-            animate={{ opacity: 1, y: 0, rotateX: 0 }}
-            transition={{ delay: 1.6, duration: 1.4, ease: SUAVE }}
-            style={{ transformPerspective: 900 }}
-            className="font-heading text-7xl leading-none halo text-ebano italic sm:text-8xl lg:text-[10rem]"
-          >
-            clavier<span className="text-ouro not-italic">.</span>
-          </motion.h1>
-          <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.2, duration: 1 }} className="halo mt-3 max-w-xl text-ebano/80 sm:text-lg">
-            a partitura explicada, para quem ensina e para quem aprende.
-          </motion.p>
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.6, duration: 1 }} className="mt-8 flex flex-wrap gap-4">
-            <Link to="/entrar/professor" className="tecla rounded-xl bg-ebano px-6 py-3 font-heading text-xl text-marfim italic">
-              sou professor
-            </Link>
-            <Link to="/entrar/aluno" className="tecla-clara rounded-xl border border-border bg-papel px-6 py-3 font-heading text-xl text-ebano italic">
-              sou aluno
-            </Link>
-          </motion.div>
+      <section className="relative left-1/2 -mt-6 h-[100svh] min-h-[560px] w-screen -translate-x-1/2 overflow-hidden lg:-mt-10">
+        <Palco className="absolute inset-0" />
+        <div className="absolute inset-x-0 bottom-0 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:pb-14">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-12">
+            <motion.h1
+              initial={{ opacity: 0, y: 30, rotateX: 50 }}
+              animate={{ opacity: 1, y: 0, rotateX: 0 }}
+              transition={{ delay: 1.6, duration: 1.4, ease: SUAVE }}
+              style={{ transformPerspective: 900 }}
+              className="font-heading text-7xl leading-none gravado italic sm:text-8xl lg:text-[10rem]"
+            >
+              clavier<span className="text-ouro not-italic">.</span>
+            </motion.h1>
+            <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.2, duration: 1 }} className="mt-4 inline-block rounded-lg bg-[#fbf6ea]/85 px-3 py-1.5 text-[#2a2118] shadow-[0_8px_24px_-8px_rgb(42_33_24/0.5)] backdrop-blur-sm sm:text-lg">
+              a partitura explicada, para quem ensina e para quem aprende.
+            </motion.p>
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.6, duration: 1 }} className="mt-8 flex flex-wrap gap-4">
+              <Link to="/entrar/professor" className="tecla rounded-xl bg-ebano px-6 py-3 font-heading text-xl text-marfim italic">
+                sou professor
+              </Link>
+              <Link to="/entrar/aluno" className="tecla-clara rounded-xl border border-border bg-papel px-6 py-3 font-heading text-xl text-ebano italic">
+                sou aluno
+              </Link>
+            </motion.div>
+          </div>
         </div>
       </section>
 

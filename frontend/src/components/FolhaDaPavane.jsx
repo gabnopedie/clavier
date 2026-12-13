@@ -40,7 +40,7 @@ function Folha({ rolagem }) {
 
     folha.scale.set(largura, altura, 1);
     folha.position.x = (largura - viewport.width) / 2 - viewport.width * 0.04;
-    folha.position.y = viewport.height / 2 - altura / 2 + viewport.height * 0.05 + (1 - entrada) * 0.6 + rolagem.current * 1.5;
+    folha.position.y = viewport.height / 2 - altura / 2 + viewport.height * 0.05 + (1 - entrada) * 0.6 + rolagem.current * 0.3;
     folha.rotation.x = pointer.y * 0.03;
     folha.rotation.y = pointer.x * 0.04;
     folha.material.opacity = entrada;
