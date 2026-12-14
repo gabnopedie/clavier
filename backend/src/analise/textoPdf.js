@@ -54,6 +54,24 @@ function escolherTituloECompositor(linhas) {
     return { titulo, compositor: candidatos[0] ?? null, candidatos };
 }
 
+function acharBpm(texto) {
+    const achado = texto.match(/=\s*[cс]?\.?\s*(\d{2,3})\b/);
+    const bpm = achado ? Number(achado[1]) : null;
+    return bpm >= 30 && bpm <= 240 ? bpm : null;
+}
+
+const EXTENSAO_DE_ARQUIVO = /\.(musx|mus|sib|mscz|mscx|mus|enc|ly|doc|docx|pdf|xml|musicxml|mxl)$/i;
+
+function lerTituloInterno(bruto) {
+    const texto = (bruto ?? '').trim();
+    if (!temLetras(texto) || /untitled|sem título/i.test(texto)) return { titulo: null, compositor: null };
+    if (!EXTENSAO_DE_ARQUIVO.test(texto)) return { titulo: texto, compositor: null };
+    const semExtensao = texto.replace(EXTENSAO_DE_ARQUIVO, '').replace(/_+/g, ' ').trim();
+    const [titulo, ...resto] = semExtensao.split(/\s+[-–—]\s+/);
+    const autores = resto.join(' - ').trim();
+    return { titulo: titulo.trim() || null, compositor: temLetras(autores) ? limparNome(autores) : null };
+}
+
 async function lerTextoDoPdf(buffer) {
     const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
     const documento = await getDocument({ data: new Uint8Array(buffer), verbosity: 0, isEvalSupported: false }).promise;
@@ -71,12 +89,13 @@ async function lerTextoDoPdf(buffer) {
 
         const { titulo, compositor } = escolherTituloECompositor(linhas);
 
-        const tituloMeta = temLetras(info.Title ?? '') && !/untitled|sem título/i.test(info.Title) ? info.Title.trim() : null;
-        const autorMeta = temLetras(info.Author ?? '') ? limparNome(info.Author) : null;
+        const meta = lerTituloInterno(info.Title);
+        const autorMeta = temLetras(info.Author ?? '') ? limparNome(info.Author) : meta.compositor;
 
         return {
             letras,
-            titulo: titulo ?? tituloMeta,
+            bpm: acharBpm(conteudo.items.map((i) => i.str).join(' ')),
+            titulo: titulo ?? meta.titulo,
             compositor: compositor ?? autorMeta,
         };
     } finally {
@@ -84,4 +103,4 @@ async function lerTextoDoPdf(buffer) {
     }
 }
 
-module.exports = { lerTextoDoPdf, escolherTituloECompositor };
+module.exports = { lerTextoDoPdf, escolherTituloECompositor, acharBpm };

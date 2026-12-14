@@ -2,7 +2,7 @@ const fs = require('fs/promises');
 const os = require('os');
 const path = require('path');
 const { PNG } = require('pngjs');
-const { escolherTituloECompositor } = require('./textoPdf');
+const { escolherTituloECompositor, acharBpm } = require('./textoPdf');
 
 const IDIOMAS = ['eng', 'por', 'fra', 'deu', 'ita'];
 const FAIXA_DO_TOPO = 0.35;
@@ -109,7 +109,7 @@ async function lerTopoDaPagina(png, { tratar = false } = {}) {
             .filter((w) => w.confidence >= CONFIANCA_MINIMA && /\p{L}/u.test(w.text))
             .map((w) => ({ texto: w.text.trim(), ...w.bbox }));
         const linhas = montarLinhas(palavras, topo.largura, topo.altura).filter((l) => (l.texto.match(/\p{L}/gu)?.length ?? 0) >= 3);
-        return escolherTituloECompositor(linhas);
+        return { ...escolherTituloECompositor(linhas), bpm: acharBpm(data.text ?? '') };
     } finally {
         await trabalhador.terminate();
     }

@@ -13,7 +13,7 @@ function limparNomeDoArquivo(nome) {
     return consertarAcentos(nome ?? '')
         .replace(/\.(musicxml|xml|mxl|pdf)$/i, '')
         .replace(/\b(imslp|pmlp)\d+\b/gi, ' ')
-        .replace(/[-_]+/g, ' ')
+        .replace(/\s/.test((nome ?? '').trim()) ? /_+|\s+-+\s+/g : /[-_]+/g, ' ')
         .replace(/\bop\.?\s*(\d+)/gi, 'op. $1')
         .replace(/\bno\.?\s*(\d+)/gi, 'no. $1')
         .replace(/\s+/g, ' ')

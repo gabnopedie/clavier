@@ -126,7 +126,10 @@ class AnaliseService {
         const imagem = ehPdf && !temTextoImpresso ? await imagemDaPrimeiraPagina(arquivo.buffer).catch(() => null) : null;
         const obraPelaImagem = imagem
             ? lerTopoDaPagina(imagem, { tratar: true })
-                  .then((lido) => this.identificarComCandidatos({ titulo: lido.titulo ?? null, compositor: null, arquivo: nomeDoArquivo, candidatos: lido.candidatos ?? [] }))
+                  .then(async (lido) => ({
+                      obra: await this.identificarComCandidatos({ titulo: lido.titulo ?? null, compositor: null, arquivo: nomeDoArquivo, candidatos: lido.candidatos ?? [] }),
+                      bpm: lido.bpm,
+                  }))
                   .catch(() => null)
             : null;
         let convertido = null;
@@ -143,22 +146,25 @@ class AnaliseService {
             throw naoEPartitura('encontrei pouquíssimas notas neste arquivo.');
         }
 
-        const obraDaImagem = obraPelaImagem ? await obraPelaImagem : null;
+        const daImagem = obraPelaImagem ? await obraPelaImagem : null;
+        const obraDaImagem = daImagem?.obra ?? null;
+        let bpmImpresso = impresso?.bpm ?? daImagem?.bpm ?? null;
         let pistas = { titulo: dados.titulo, compositor: dados.compositor, arquivo: nomeDoArquivo };
         if (ehPdf && !temTextoImpresso && !obraDaImagem?.titulo) {
             const lido = convertido?.pagina ? await lerTopoDaPagina(convertido.pagina).catch(() => ({})) : {};
             pistas = { titulo: lido.titulo ?? null, compositor: null, arquivo: nomeDoArquivo, candidatos: lido.candidatos ?? [] };
+            bpmImpresso ??= lido.bpm ?? null;
         }
         const obra = obraPeloTexto ? await obraPeloTexto : obraDaImagem?.titulo ? obraDaImagem : await this.identificarComCandidatos(pistas);
 
         const tonalidade = identificarTonalidade(dados.armadura, dados.notas);
         const compasso = descreverCompasso(dados.compasso);
-        const andamento = identificarAndamento(dados.bpm, dados.palavras);
+        const andamento = identificarAndamento(dados.bpm ?? bpmImpresso, dados.palavras);
         const metricas = calcularMetricas(dados, andamento);
         const dificuldade = classificarDificuldade(metricas, tonalidade);
         const dicas = gerarDicas({ metricas, tonalidade, compasso, andamento });
         const titulo = obra?.titulo ?? tituloLegivel(!ehPdf && dados.titulo, nomeDoArquivo);
-        const compositor = obra?.compositor?.nome ?? (ehPdf ? null : identificarCompositor(dados.compositor)?.nome) ?? null;
+        const compositor = obra?.compositor?.nome ?? (ehPdf ? impresso?.compositor : identificarCompositor(dados.compositor)?.nome) ?? null;
 
         return AnaliseRepository.create(usuario.id, {
             arquivo: nomeDoArquivo,
