@@ -1,7 +1,9 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const swaggerUi = require('swagger-ui-express');
 const routes = require('./routes/routes');
+const { swagger } = require('./docs/swagger');
 const { prepararBanco } = require('./database/migracoes');
 
 if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
@@ -12,6 +14,7 @@ if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: '1mb' }));
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swagger, { customSiteTitle: 'api do clavier' }));
 app.use('/api', routes);
 
 const PORT = process.env.PORT || 3000;

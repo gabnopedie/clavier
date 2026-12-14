@@ -1,0 +1,178 @@
+const erro = { $ref: '#/components/schemas/Erro' };
+const json = (schema) => ({ 'application/json': { schema } });
+const resposta = (descricao, schema) => ({ description: descricao, ...(schema && { content: json(schema) }) });
+const comToken = [{ bearer: [] }];
+const id = { name: 'id', in: 'path', required: true, schema: { type: 'integer' } };
+
+const swagger = {
+    openapi: '3.0.3',
+    info: {
+        title: 'api do clavier',
+        version: '1.0.0',
+        description: 'análise de partituras para piano: tonalidade, compasso, andamento, dificuldade e dicas de estudo, com turma e repertório entre professor e aluno.',
+    },
+    servers: [{ url: '/api' }],
+    tags: [
+        { name: 'autenticação', description: 'cadastro, entrada e dados do usuário' },
+        { name: 'análises', description: 'envio e leitura das partituras' },
+        { name: 'repertório', description: 'peças enviadas do professor para o aluno' },
+        { name: 'turma', description: 'alunos do professor' },
+    ],
+    components: {
+        securitySchemes: { bearer: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' } },
+        schemas: {
+            Erro: { type: 'object', properties: { error: { type: 'string' }, codigo: { type: 'string' } } },
+            Cadastro: {
+                type: 'object',
+                required: ['nome', 'email', 'senha', 'perfil'],
+                properties: {
+                    nome: { type: 'string', example: 'Ana Souza' },
+                    email: { type: 'string', example: 'ana@exemplo.com' },
+                    senha: { type: 'string', minLength: 6, example: '123456' },
+                    perfil: { type: 'string', enum: ['professor', 'aluno'] },
+                    nivel: { type: 'string', enum: ['preparatorio', 'basico', 'intermediario', 'avancado'] },
+                    codigoTurma: { type: 'string', example: 'ab12cd' },
+                },
+            },
+            Entrada: { type: 'object', required: ['email', 'senha'], properties: { email: { type: 'string' }, senha: { type: 'string' } } },
+            Usuario: {
+                type: 'object',
+                properties: {
+                    id: { type: 'integer' },
+                    nome: { type: 'string' },
+                    email: { type: 'string' },
+                    perfil: { type: 'string' },
+                    nivel: { type: 'string', nullable: true },
+                    codigoTurma: { type: 'string', nullable: true },
+                    professorId: { type: 'integer', nullable: true },
+                    foto: { type: 'string', nullable: true },
+                },
+            },
+            Sessao: { type: 'object', properties: { token: { type: 'string' }, usuario: { $ref: '#/components/schemas/Usuario' } } },
+            Analise: {
+                type: 'object',
+                properties: {
+                    id: { type: 'integer' },
+                    titulo: { type: 'string' },
+                    compositor: { type: 'string', nullable: true },
+                    tonalidade: { type: 'object' },
+                    compasso: { type: 'object' },
+                    andamento: { type: 'object' },
+                    dificuldade: { type: 'object' },
+                    dicas: { type: 'array', items: { type: 'object' } },
+                    obra: { type: 'object', nullable: true },
+                },
+            },
+            Repertorio: {
+                type: 'object',
+                properties: {
+                    id: { type: 'integer' },
+                    mensagem: { type: 'string', nullable: true },
+                    status: { type: 'string', enum: ['enviada', 'estudando', 'concluida'] },
+                    aluno: { type: 'object' },
+                    professor: { type: 'object' },
+                    analise: { type: 'object' },
+                },
+            },
+        },
+    },
+    paths: {
+        '/autenticacao/cadastro': {
+            post: {
+                tags: ['autenticação'],
+                summary: 'cria uma conta de professor ou de aluno',
+                requestBody: { required: true, content: json({ $ref: '#/components/schemas/Cadastro' }) },
+                responses: { 201: resposta('conta criada', { $ref: '#/components/schemas/Sessao' }), 400: resposta('dados inválidos', erro), 409: resposta('e-mail já cadastrado', erro) },
+            },
+        },
+        '/autenticacao/entrar': {
+            post: {
+                tags: ['autenticação'],
+                summary: 'entra com e-mail e senha',
+                requestBody: { required: true, content: json({ $ref: '#/components/schemas/Entrada' }) },
+                responses: { 200: resposta('sessão aberta', { $ref: '#/components/schemas/Sessao' }), 401: resposta('e-mail ou senha incorretos', erro) },
+            },
+        },
+        '/autenticacao/eu': {
+            get: { tags: ['autenticação'], summary: 'dados do usuário logado', security: comToken, responses: { 200: resposta('usuário', { $ref: '#/components/schemas/Usuario' }), 401: resposta('sem token', erro) } },
+        },
+        '/autenticacao/eu/foto': {
+            patch: {
+                tags: ['autenticação'],
+                summary: 'troca a foto do perfil',
+                security: comToken,
+                requestBody: { required: true, content: json({ type: 'object', properties: { foto: { type: 'string', nullable: true, example: 'data:image/png;base64,...' } } }) },
+                responses: { 200: resposta('foto trocada', { $ref: '#/components/schemas/Usuario' }), 400: resposta('imagem inválida', erro) },
+            },
+        },
+        '/analises': {
+            get: { tags: ['análises'], summary: 'lista as análises do usuário', security: comToken, responses: { 200: resposta('análises', { type: 'array', items: { $ref: '#/components/schemas/Analise' } }) } },
+            post: {
+                tags: ['análises'],
+                summary: 'envia uma partitura (pdf, musicxml, xml ou mxl) para análise',
+                security: comToken,
+                requestBody: { required: true, content: { 'multipart/form-data': { schema: { type: 'object', properties: { partitura: { type: 'string', format: 'binary' } } } } } },
+                responses: {
+                    201: resposta('análise criada', { $ref: '#/components/schemas/Analise' }),
+                    400: resposta('arquivo ausente', erro),
+                    422: resposta('não é partitura ou partitura deitada', erro),
+                },
+            },
+        },
+        '/analises/{id}': {
+            get: { tags: ['análises'], summary: 'mostra uma análise', security: comToken, parameters: [id], responses: { 200: resposta('análise', { $ref: '#/components/schemas/Analise' }), 404: resposta('não encontrada', erro) } },
+            patch: {
+                tags: ['análises'],
+                summary: 'corrige o título e o compositor da peça',
+                security: comToken,
+                parameters: [id],
+                requestBody: { required: true, content: json({ type: 'object', properties: { titulo: { type: 'string' }, compositor: { type: 'string' } } }) },
+                responses: { 200: resposta('análise atualizada', { $ref: '#/components/schemas/Analise' }), 400: resposta('título vazio', erro), 404: resposta('não encontrada', erro) },
+            },
+        },
+        '/repertorio': {
+            get: { tags: ['repertório'], summary: 'peças enviadas (professor) ou recebidas (aluno)', security: comToken, responses: { 200: resposta('repertório', { type: 'array', items: { $ref: '#/components/schemas/Repertorio' } }) } },
+            post: {
+                tags: ['repertório'],
+                summary: 'professor envia uma peça para um aluno',
+                security: comToken,
+                requestBody: { required: true, content: json({ type: 'object', required: ['alunoId', 'analiseId'], properties: { alunoId: { type: 'integer' }, analiseId: { type: 'integer' }, mensagem: { type: 'string' } } }) },
+                responses: { 201: resposta('peça enviada', { $ref: '#/components/schemas/Repertorio' }), 404: resposta('aluno ou partitura não encontrados', erro), 409: resposta('aluno já recebeu a peça', erro) },
+            },
+        },
+        '/repertorio/{id}': {
+            patch: {
+                tags: ['repertório'],
+                summary: 'aluno muda o status da peça',
+                security: comToken,
+                parameters: [id],
+                requestBody: { required: true, content: json({ type: 'object', properties: { status: { type: 'string', enum: ['enviada', 'estudando', 'concluida'] } } }) },
+                responses: { 200: resposta('status atualizado', { $ref: '#/components/schemas/Repertorio' }), 400: resposta('status inválido', erro) },
+            },
+        },
+        '/turma': {
+            get: { tags: ['turma'], summary: 'código da turma e alunos do professor', security: comToken, responses: { 200: resposta('turma') } },
+        },
+        '/turma/alunos/{id}': {
+            patch: {
+                tags: ['turma'],
+                summary: 'professor ajusta o nível de um aluno',
+                security: comToken,
+                parameters: [id],
+                requestBody: { required: true, content: json({ type: 'object', properties: { nivel: { type: 'string', enum: ['preparatorio', 'basico', 'intermediario', 'avancado'] } } }) },
+                responses: { 200: resposta('nível atualizado', { $ref: '#/components/schemas/Usuario' }), 404: resposta('aluno fora da turma', erro) },
+            },
+        },
+        '/turma/entrar': {
+            post: {
+                tags: ['turma'],
+                summary: 'aluno entra numa turma pelo código',
+                security: comToken,
+                requestBody: { required: true, content: json({ type: 'object', properties: { codigo: { type: 'string' } } }) },
+                responses: { 200: resposta('entrou na turma'), 404: resposta('código não encontrado', erro) },
+            },
+        },
+    },
+};
+
+module.exports = { swagger };

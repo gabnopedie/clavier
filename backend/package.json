@@ -25,6 +25,7 @@
     "pdfjs-dist": "^4.10.38",
     "pngjs": "^7.0.0",
     "sequelize": "^6.37.8",
+    "swagger-ui-express": "^5.0.1",
     "tesseract.js": "^7.0.0"
   }
 }
