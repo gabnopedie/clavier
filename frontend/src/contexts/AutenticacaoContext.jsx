@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { CHAVE_TOKEN } from "@/services/api";
 import { buscarUsuarioAtual } from "@/services/autenticacaoService";
+import { consultas } from "@/lib/consultas";
 
 const AutenticacaoContext = createContext(null);
 
@@ -18,11 +19,13 @@ export function AutenticacaoProvider({ children }) {
 
   function iniciarSessao({ token, usuario: novo }) {
     localStorage.setItem(CHAVE_TOKEN, token);
+    consultas.clear();
     setUsuario(novo);
   }
 
   function sair() {
     localStorage.removeItem(CHAVE_TOKEN);
+    consultas.clear();
     setUsuario(null);
   }
 

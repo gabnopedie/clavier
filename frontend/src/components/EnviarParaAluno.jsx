@@ -5,6 +5,7 @@ import { SeloRelacao } from "@/components/SeloRelacao";
 import { useTurma } from "@/dados/useTurma";
 import { relacaoParaProfessor, rotuloNivel } from "@/lib/niveis";
 import { enviarRepertorio } from "@/services/repertorioService";
+import { consultas } from "@/lib/consultas";
 import { mensagemDeErro } from "@/services/api";
 
 export function EnviarParaAluno({ analiseId }) {
@@ -21,6 +22,8 @@ export function EnviarParaAluno({ analiseId }) {
     setErro("");
     try {
       setResultado(await enviarRepertorio({ alunoId: Number(alunoId), analiseId, mensagem }));
+      consultas.invalidateQueries({ queryKey: ["repertorio"] });
+      consultas.invalidateQueries({ queryKey: ["turma"] });
       setMensagem("");
     } catch (falha) {
       setErro(mensagemDeErro(falha));

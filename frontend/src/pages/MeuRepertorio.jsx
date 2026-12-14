@@ -7,6 +7,7 @@ import { useAutenticacao } from "@/contexts/AutenticacaoContext";
 import { rotuloNivel } from "@/lib/niveis";
 import { atualizarStatus } from "@/services/repertorioService";
 import { entrarNaTurma } from "@/services/turmaService";
+import { consultas } from "@/lib/consultas";
 import { mensagemDeErro } from "@/services/api";
 import { Enfeite3D } from "@/components/Enfeite3D";
 
@@ -26,6 +27,7 @@ export function MeuRepertorio() {
     setErro("");
     try {
       const { usuario: novo } = await entrarNaTurma(codigo);
+      consultas.invalidateQueries({ queryKey: ["repertorio"] });
       atualizarUsuario(novo);
     } catch (falha) {
       setErro(mensagemDeErro(falha));

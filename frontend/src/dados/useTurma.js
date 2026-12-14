@@ -1,19 +1,17 @@
-import { useCallback, useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { buscarTurma } from "@/services/turmaService";
 
+const CHAVE = ["turma"];
+
 export function useTurma() {
-  const [turma, setTurma] = useState({ codigo: "", alunos: [] });
-  const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState("");
+  const cliente = useQueryClient();
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: CHAVE, queryFn: buscarTurma });
 
-  const recarregar = useCallback(() => {
-    buscarTurma()
-      .then(setTurma)
-      .catch(() => setErro("não foi possível carregar a turma"))
-      .finally(() => setCarregando(false));
-  }, []);
-
-  useEffect(recarregar, [recarregar]);
-
-  return { turma, setTurma, carregando, erro, recarregar };
+  return {
+    turma: data ?? { codigo: "", alunos: [] },
+    setTurma: (nova) => cliente.setQueryData(CHAVE, nova),
+    carregando: isLoading,
+    erro: isError ? "não foi possível carregar a turma" : "",
+    recarregar: refetch,
+  };
 }

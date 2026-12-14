@@ -1,19 +1,18 @@
-import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { buscarAnalise } from "@/services/analiseService";
 
 export function useAnalise(id) {
-  const [analise, setAnalise] = useState(null);
-  const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState("");
+  const cliente = useQueryClient();
+  const chave = ["analise", id];
+  const { data, isLoading, isError } = useQuery({ queryKey: chave, queryFn: () => buscarAnalise(id), retry: false });
 
-  useEffect(() => {
-    setCarregando(true);
-    setErro("");
-    buscarAnalise(id)
-      .then(setAnalise)
-      .catch(() => setErro("análise não encontrada"))
-      .finally(() => setCarregando(false));
-  }, [id]);
-
-  return { analise, setAnalise, carregando, erro };
+  return {
+    analise: data ?? null,
+    setAnalise: (nova) => {
+      cliente.setQueryData(chave, nova);
+      cliente.invalidateQueries({ queryKey: ["analises"] });
+    },
+    carregando: isLoading,
+    erro: isError ? "análise não encontrada" : "",
+  };
 }

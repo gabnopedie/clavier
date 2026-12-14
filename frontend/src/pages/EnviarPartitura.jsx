@@ -7,6 +7,7 @@ import { AreaEnvio } from "@/components/AreaEnvio";
 import { ItemAnalise } from "@/components/ItemAnalise";
 import { useAnalises } from "@/dados/useAnalises";
 import { enviarPartitura } from "@/services/analiseService";
+import { consultas } from "@/lib/consultas";
 import { Marca } from "@/components/Marca";
 import { AvisoNaoPartitura } from "@/components/AvisoNaoPartitura";
 
@@ -28,6 +29,7 @@ export function EnviarPartitura() {
     setErro("");
     try {
       const analise = await enviarPartitura(arquivo);
+      consultas.invalidateQueries({ queryKey: ["analises"] });
       navigate(`/analises/${analise.id}`);
     } catch (falha) {
       const codigo = falha.response?.data?.codigo;
