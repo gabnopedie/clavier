@@ -1,62 +1,65 @@
-const db = require('../database/db');
-
-const CAMPOS = 'id, nome, email, perfil, nivel, codigo_turma, professor_id, foto, criado_em';
+const { fn, col, literal } = require('sequelize');
+const { Usuario, Repertorio } = require('../entities');
 
 class UsuarioRepository {
     async findById(id) {
-        const [linhas] = await db.query(`select ${CAMPOS} from usuarios where id = ?`, [id]);
-        return linhas[0];
+        return Usuario.findByPk(id, { raw: true });
     }
 
     async findByEmailComSenha(email) {
-        const [linhas] = await db.query('select * from usuarios where email = ?', [email]);
-        return linhas[0];
+        return Usuario.scope('comSenha').findOne({ where: { email }, raw: true });
     }
 
     async findProfessorPorCodigo(codigo) {
-        const [linhas] = await db.query(
-            `select ${CAMPOS} from usuarios where codigo_turma = ? and perfil = 'professor'`,
-            [codigo]
-        );
-        return linhas[0];
+        return Usuario.findOne({ where: { codigo_turma: codigo, perfil: 'professor' }, raw: true });
     }
 
     async findAlunosDoProfessor(professorId) {
-        const [linhas] = await db.query(
-            `select u.id, u.nome, u.email, u.nivel, u.foto, u.criado_em,
-                count(r.id) as pecas,
-                coalesce(sum(r.status = 'concluida'), 0) as concluidas
-             from usuarios u
-             left join repertorio r on r.aluno_id = u.id
-             where u.professor_id = ? and u.perfil = 'aluno'
-             group by u.id
-             order by u.nome`,
-            [professorId]
-        );
+        const linhas = await Usuario.findAll({
+            attributes: [
+                'id',
+                'nome',
+                'email',
+                'nivel',
+                'foto',
+                'criado_em',
+                [fn('count', col('repertorioDoAluno.id')), 'pecas'],
+                [literal("coalesce(sum(`repertorioDoAluno`.`status` = 'concluida'), 0)"), 'concluidas'],
+            ],
+            include: [{ model: Repertorio, as: 'repertorioDoAluno', attributes: [] }],
+            where: { professor_id: professorId, perfil: 'aluno' },
+            group: ['Usuario.id'],
+            order: [['nome', 'ASC']],
+            raw: true,
+        });
         return linhas.map((l) => ({ ...l, pecas: Number(l.pecas), concluidas: Number(l.concluidas) }));
     }
 
     async create({ nome, email, senhaHash, perfil, nivel, codigoTurma, professorId }) {
-        const [resultado] = await db.query(
-            `insert into usuarios (nome, email, senha_hash, perfil, nivel, codigo_turma, professor_id)
-             values (?, ?, ?, ?, ?, ?, ?)`,
-            [nome, email, senhaHash, perfil, nivel, codigoTurma, professorId]
-        );
-        return this.findById(resultado.insertId);
+        const usuario = await Usuario.create({
+            nome,
+            email,
+            senha_hash: senhaHash,
+            perfil,
+            nivel,
+            codigo_turma: codigoTurma,
+            professor_id: professorId,
+        });
+        return this.findById(usuario.id);
     }
 
     async updateNivel(id, nivel) {
-        await db.query('update usuarios set nivel = ? where id = ?', [nivel, id]);
+        await Usuario.update({ nivel }, { where: { id } });
         return this.findById(id);
     }
 
     async updateFoto(id, foto) {
-        await db.query('update usuarios set foto = ? where id = ?', [foto, id]);
+        await Usuario.update({ foto }, { where: { id } });
         return this.findById(id);
     }
 
     async updateProfessor(id, professorId) {
-        await db.query('update usuarios set professor_id = ? where id = ?', [professorId, id]);
+        await Usuario.update({ professor_id: professorId }, { where: { id } });
         return this.findById(id);
     }
 }

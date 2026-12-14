@@ -1,6 +1,6 @@
 const fs = require('fs/promises');
 const path = require('path');
-const db = require('./db');
+const { sequelize: db } = require('./sequelize');
 
 const COLUNAS_NOVAS = [
     { tabela: 'usuarios', coluna: 'foto', definicao: 'mediumtext null' },
@@ -38,7 +38,7 @@ async function prepararBanco() {
     for (const { tabela, coluna, definicao } of COLUNAS_NOVAS) {
         const [existe] = await db.query(
             'select 1 from information_schema.columns where table_schema = database() and table_name = ? and column_name = ?',
-            [tabela, coluna]
+            { replacements: [tabela, coluna] }
         );
         if (existe.length === 0) {
             await db.query(`alter table ${tabela} add column ${coluna} ${definicao}`);

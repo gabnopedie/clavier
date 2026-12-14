@@ -1,7 +1,8 @@
-const db = require('../database/db');
+const { Analise } = require('../entities');
 
-function montar(linha) {
-    if (!linha) return undefined;
+function montar(analise) {
+    if (!analise) return undefined;
+    const linha = analise.get({ plain: true });
     const dados = typeof linha.dados === 'string' ? JSON.parse(linha.dados) : linha.dados;
     return {
         ...dados,
@@ -15,33 +16,38 @@ function montar(linha) {
 
 class AnaliseRepository {
     async findAllByUsuario(usuarioId) {
-        const [linhas] = await db.query(
-            'select * from analises where usuario_id = ? order by criada_em desc, id desc',
-            [usuarioId]
-        );
-        return linhas.map(montar);
+        const analises = await Analise.findAll({
+            where: { usuario_id: usuarioId },
+            order: [
+                ['criada_em', 'DESC'],
+                ['id', 'DESC'],
+            ],
+        });
+        return analises.map(montar);
     }
 
     async findById(id) {
-        const [linhas] = await db.query('select * from analises where id = ?', [id]);
-        return montar(linhas[0]);
+        return montar(await Analise.findByPk(id));
     }
 
     async create(usuarioId, analise) {
         const { titulo, compositor, dificuldade, ...resto } = analise;
-        const [resultado] = await db.query(
-            `insert into analises (usuario_id, titulo, compositor, nivel, pontuacao, dados)
-             values (?, ?, ?, ?, ?, ?)`,
-            [usuarioId, titulo, compositor, dificuldade.nivel, dificuldade.pontuacao, JSON.stringify({ ...resto, dificuldade })]
-        );
-        return this.findById(resultado.insertId);
+        const criada = await Analise.create({
+            usuario_id: usuarioId,
+            titulo,
+            compositor,
+            nivel: dificuldade.nivel,
+            pontuacao: dificuldade.pontuacao,
+            dados: { ...resto, dificuldade },
+        });
+        return this.findById(criada.id);
     }
 
     async updateIdentificacao(id, { titulo, compositor, arquivo, obra }) {
-        await db.query(
-            "update analises set titulo = ?, compositor = ?, dados = json_set(dados, '$.arquivo', ?, '$.obra', cast(? as json)) where id = ?",
-            [titulo, compositor, arquivo, JSON.stringify(obra ?? null), id]
-        );
+        const analise = await Analise.findByPk(id);
+        if (!analise) return undefined;
+        const dados = typeof analise.dados === 'string' ? JSON.parse(analise.dados) : analise.dados;
+        await analise.update({ titulo, compositor, dados: { ...dados, arquivo, obra: obra ?? null } });
         return this.findById(id);
     }
 }
