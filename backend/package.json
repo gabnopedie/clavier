@@ -24,6 +24,7 @@
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.10.38",
     "pngjs": "^7.0.0",
+    "sequelize": "^6.37.8",
     "tesseract.js": "^7.0.0"
   }
 }
