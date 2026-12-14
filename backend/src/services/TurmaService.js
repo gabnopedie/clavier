@@ -10,15 +10,14 @@ class TurmaService {
         };
     }
 
-    async alterarNivel(professor, alunoId, nivel) {
-        if (!AutenticacaoService.NIVEIS.includes(nivel)) throw new ErroApp('nível inválido.');
+    async alterarNivel(professor, alunoId, { nivel }) {
         const aluno = await UsuarioRepository.findById(alunoId);
         if (!aluno || aluno.professor_id !== professor.id) throw new ErroApp('aluno não encontrado na sua turma.', 404);
         return AutenticacaoService.publico(await UsuarioRepository.updateNivel(aluno.id, nivel));
     }
 
-    async entrarNaTurma(aluno, codigo) {
-        const professor = await UsuarioRepository.findProfessorPorCodigo(codigo?.trim().toLowerCase() ?? '');
+    async entrarNaTurma(aluno, { codigo }) {
+        const professor = await UsuarioRepository.findProfessorPorCodigo(codigo);
         if (!professor) throw new ErroApp('código de turma não encontrado. confira com seu professor.', 404);
         const atualizado = await UsuarioRepository.updateProfessor(aluno.id, professor.id);
         return { usuario: AutenticacaoService.publico(atualizado), professor: { id: professor.id, nome: professor.nome } };

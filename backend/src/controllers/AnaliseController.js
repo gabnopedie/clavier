@@ -1,5 +1,6 @@
 const AnaliseService = require('../services/AnaliseService');
 const { responderErro } = require('../utils/ErroApp');
+const { IdentificacaoDTO } = require('../dtos/IdentificacaoDTO');
 
 class AnaliseController {
     async getAll(req, res) {
@@ -28,7 +29,7 @@ class AnaliseController {
 
     async update(req, res) {
         try {
-            res.status(200).json(await AnaliseService.atualizarIdentificacao(Number(req.params.id), req.usuario, req.body));
+            res.status(200).json(await AnaliseService.atualizarIdentificacao(Number(req.params.id), req.usuario, IdentificacaoDTO.validar(req.body)));
         } catch (erro) {
             responderErro(res, erro);
         }

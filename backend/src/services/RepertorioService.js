@@ -4,8 +4,6 @@ const UsuarioRepository = require('../repositories/UsuarioRepository');
 const { ErroApp } = require('../utils/ErroApp');
 const { relacionarComAluno } = require('../analise/perfil');
 
-const STATUS = ['enviada', 'estudando', 'concluida'];
-
 function comRelacao(item) {
     return { ...item, paraOAluno: relacionarComAluno(item.analise.pontuacao, item.aluno.nivel, item.analise.id) };
 }
@@ -33,13 +31,12 @@ class RepertorioService {
             professorId: professor.id,
             alunoId: aluno.id,
             analiseId: analise.id,
-            mensagem: mensagem?.trim().slice(0, 500) || null,
+            mensagem,
         });
         return comRelacao(item);
     }
 
-    async atualizarStatus(aluno, id, status) {
-        if (!STATUS.includes(status)) throw new ErroApp('status inválido.');
+    async atualizarStatus(aluno, id, { status }) {
         const item = await RepertorioRepository.findById(id);
         if (!item || item.aluno.id !== aluno.id) throw new ErroApp('peça não encontrada no seu repertório.', 404);
         return comRelacao(await RepertorioRepository.updateStatus(id, status));

@@ -185,9 +185,8 @@ class AnaliseService {
         const analise = await AnaliseRepository.findById(id);
         if (!analise || analise.usuarioId !== usuario.id) throw new ErroApp('análise não encontrada.', 404);
 
-        const novoTitulo = String(titulo ?? analise.titulo).trim().slice(0, 200);
-        if (!novoTitulo) throw new ErroApp('o título não pode ficar vazio.');
-        const nomeDado = compositor?.trim() || null;
+        const novoTitulo = titulo ?? analise.titulo;
+        const nomeDado = compositor;
         const obra = await identificarObra({ titulo: novoTitulo, compositor: nomeDado, arquivo: analise.arquivo }).catch(() => null);
 
         await AnaliseRepository.updateIdentificacao(id, {
