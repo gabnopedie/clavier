@@ -14,7 +14,6 @@
     --color-papel: var(--papel);
     --color-ebano: var(--ebano);
     --color-ouro: var(--ouro);
-    --color-vinho: var(--vinho);
     --color-tecla-branca: var(--tecla-branca);
     --color-tecla-preta: var(--tecla-preta);
     --color-sidebar-ring: var(--sidebar-ring);
@@ -63,7 +62,6 @@
     --papel: #FBF6EA;
     --ebano: #2A2118;
     --ouro: #80602A;
-    --vinho: #7A2E3B;
     --tecla-branca: #FFFDF8;
     --tecla-preta: #1B1A17;
     --background: var(--marfim);
@@ -106,7 +104,6 @@
         --papel: #111110;
         --ebano: #ECE5D7;
         --ouro: #C9A55C;
-        --vinho: #B05A6A;
         --tecla-branca: #E9E3D6;
         --tecla-preta: #0A0A09;
         --popover: #111110;
@@ -255,6 +252,29 @@ body {
       inset 0 1px 0 color-mix(in oklch, white 15%, transparent),
       0 1px 0 color-mix(in oklch, var(--ebano) 70%, black),
       0 3px 6px -2px color-mix(in oklch, var(--ebano) 30%, transparent);
+  }
+}
+
+@utility luminoso {
+  background-color: #f2cf85;
+  color: #2a2118;
+  box-shadow:
+    0 0 0.6rem rgb(255 226 160 / 0.7),
+    0 0 1.6rem rgb(250 210 130 / 0.45),
+    0 8px 18px -6px rgb(140 100 40 / 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 0 0.8rem rgb(255 226 160 / 0.85),
+      0 0 2.2rem rgb(250 210 130 / 0.6),
+      0 12px 22px -6px rgb(140 100 40 / 0.5);
+  }
+  &:active {
+    transform: translateY(0);
+    box-shadow:
+      inset 3px 3px 8px rgb(140 100 40 / 0.35),
+      0 0 0.6rem rgb(255 226 160 / 0.6);
   }
 }
 
