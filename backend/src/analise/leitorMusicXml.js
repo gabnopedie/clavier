@@ -25,6 +25,37 @@ function textoDoArquivo(arquivo) {
     return zip.readAsText(entrada);
 }
 
+function lista(valor) {
+    if (valor === undefined || valor === null) return [];
+    return Array.isArray(valor) ? valor : [valor];
+}
+
+function quantos(valor, tipo) {
+    const itens = lista(valor);
+    if (!tipo) return itens.length;
+    return itens.filter((item) => item['@_type'] === tipo).length;
+}
+
+function contarNotacoes(nota, somar) {
+    for (const notacao of lista(nota.notations)) {
+        somar('ligaduras', quantos(notacao.slur, 'start'));
+        somar('prolongamentos', quantos(notacao.tied, 'start'));
+        somar('fermatas', quantos(notacao.fermata));
+        somar('arpejos', quantos(notacao.arpeggiate));
+        somar('quialteras', quantos(notacao.tuplet, 'start'));
+        for (const articulacao of lista(notacao.articulations)) {
+            somar('staccatos', quantos(articulacao.staccato) + quantos(articulacao.staccatissimo));
+            somar('tenutos', quantos(articulacao.tenuto));
+            somar('acentos', quantos(articulacao.accent) + quantos(articulacao['strong-accent']));
+        }
+        for (const ornamento of lista(notacao.ornaments)) {
+            somar('trinados', quantos(ornamento['trill-mark']));
+            somar('mordentes', quantos(ornamento.mordent) + quantos(ornamento['inverted-mordent']));
+            somar('grupetos', quantos(ornamento.turn) + quantos(ornamento['inverted-turn']));
+        }
+    }
+}
+
 function texto(valor) {
     if (valor === undefined || valor === null) return null;
     if (typeof valor === 'object') return valor['#text'] ?? null;
@@ -52,6 +83,14 @@ function extrairDados(xml) {
         compassos: 0,
         notas: [],
         partes: [],
+        simbolos: {},
+        dinamicas: {},
+        figuras: {},
+        pausas: 0,
+    };
+
+    const somar = (chave, quantidade) => {
+        if (quantidade > 0) dados.simbolos[chave] = (dados.simbolos[chave] ?? 0) + quantidade;
     };
 
     const nomes = {};
@@ -87,11 +126,32 @@ function extrairDados(xml) {
                 }
             }
 
+            for (const barra of lista(compasso.barline)) {
+                for (const repeticao of lista(barra.repeat)) {
+                    if (repeticao['@_direction'] === 'backward') somar('ritornelos', 1);
+                }
+                somar('casas', quantos(barra.ending, 'start'));
+                somar('segnos', quantos(barra.segno));
+                somar('codas', quantos(barra.coda));
+            }
+
             for (const direcao of compasso.direction ?? []) {
                 for (const som of direcao.sound ?? []) {
                     if (som['@_tempo'] && !dados.bpm) dados.bpm = Number(som['@_tempo']);
                 }
                 for (const tipo of direcao['direction-type'] ?? []) {
+                    somar('pedais', quantos(tipo.pedal, 'start'));
+                    somar('crescendos', quantos(tipo.wedge, 'crescendo'));
+                    somar('diminuendos', quantos(tipo.wedge, 'diminuendo'));
+                    somar('segnos', quantos(tipo.segno));
+                    somar('codas', quantos(tipo.coda));
+                    for (const dinamica of lista(tipo.dynamics)) {
+                        for (const sinal of Object.keys(dinamica)) {
+                            if (!sinal.startsWith('@_') && sinal !== '#text' && sinal !== 'other-dynamics') {
+                                dados.dinamicas[sinal] = (dados.dinamicas[sinal] ?? 0) + 1;
+                            }
+                        }
+                    }
                     if (tipo.metronome?.['per-minute'] && !dados.bpm) dados.bpm = Number(tipo.metronome['per-minute']);
                     for (const palavra of tipo.words ?? []) {
                         const conteudo = texto(palavra);
@@ -106,6 +166,13 @@ function extrairDados(xml) {
                 const acorde = nota.chord !== undefined;
                 if (nota.lyric !== undefined) infoDaParte.letra = true;
                 if (nota.unpitched !== undefined) infoDaParte.percussao = true;
+                contarNotacoes(nota, somar);
+                if (!acorde) {
+                    somar('pontos', quantos(nota.dot));
+                    const figura = texto(nota.type);
+                    if (nota.rest !== undefined) dados.pausas += 1;
+                    else if (figura) dados.figuras[figura] = (dados.figuras[figura] ?? 0) + 1;
+                }
                 if (nota.pitch) {
                     const midi = paraMidi(nota.pitch);
                     infoDaParte.grave = Math.min(infoDaParte.grave ?? midi, midi);

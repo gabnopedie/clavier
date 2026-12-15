@@ -16,6 +16,9 @@ import { RetratoCompositor } from "@/components/RetratoCompositor";
 import { RetratoHinario } from "@/components/RetratoHinario";
 import { BiografiaDoProfessor } from "@/components/BiografiaDoProfessor";
 import { CartaoInstrumento } from "@/components/CartaoInstrumento";
+import { CartaoGenero } from "@/components/CartaoGenero";
+import { FigurasRitmicas } from "@/components/FigurasRitmicas";
+import { Glossario } from "@/components/Glossario";
 
 function resumir(texto, limite = 650) {
   if (texto.length <= limite) return texto;
@@ -136,6 +139,12 @@ export function ResultadoAnalise() {
             </Surgir>
           )}
 
+          {analise.genero && (
+            <Surgir atraso={0.2}>
+              <CartaoGenero genero={analise.genero} />
+            </Surgir>
+          )}
+
           {ehProfessor && analise.podeEditar && <EnviarParaAluno analiseId={analise.id} />}
 
           <Secao>
@@ -166,6 +175,18 @@ export function ResultadoAnalise() {
               ))}
             </ul>
           </Secao>
+
+          {analise.figuras && Object.keys(analise.figuras).length > 0 && (
+            <Secao titulo="figuras rítmicas">
+              <FigurasRitmicas figuras={analise.figuras} pausas={analise.pausas} />
+            </Secao>
+          )}
+
+          {analise.glossario?.length > 0 && (
+            <Secao titulo="glossário da partitura">
+              <Glossario itens={analise.glossario} />
+            </Secao>
+          )}
 
           <Secao>
             <Metronomo bpmInicial={andamento.bpm ?? 80} compassoInicial={compasso.formula} />
