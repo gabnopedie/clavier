@@ -60,11 +60,13 @@ function acharBpm(texto) {
     return bpm >= 30 && bpm <= 240 ? bpm : null;
 }
 
+const NOME_GENERICO = /screenshot|screen shot|captura de tela|img[_-]?\d|^imagem|^foto|^photo|whatsapp|camscanner|scan|digitaliza|untitled|sem t[íi]tulo|^documento|^document\b|microsoft word|^\d+$/i;
+
 const EXTENSAO_DE_ARQUIVO = /\.(musx|mus|sib|mscz|mscx|mus|enc|ly|doc|docx|pdf|xml|musicxml|mxl)$/i;
 
 function lerTituloInterno(bruto) {
     const texto = (bruto ?? '').trim();
-    if (!temLetras(texto) || /untitled|sem título/i.test(texto)) return { titulo: null, compositor: null };
+    if (!temLetras(texto) || NOME_GENERICO.test(texto)) return { titulo: null, compositor: null };
     if (!EXTENSAO_DE_ARQUIVO.test(texto)) return { titulo: texto, compositor: null };
     const semExtensao = texto.replace(EXTENSAO_DE_ARQUIVO, '').replace(/_+/g, ' ').trim();
     const [titulo, ...resto] = semExtensao.split(/\s+[-–—]\s+/);
@@ -93,6 +95,7 @@ async function lerTextoDoPdf(buffer) {
         const autorMeta = temLetras(info.Author ?? '') ? limparNome(info.Author) : meta.compositor;
 
         return {
+            texto: linhas.map((l) => l.texto).join(' '),
             letras,
             bpm: acharBpm(conteudo.items.map((i) => i.str).join(' ')),
             titulo: titulo ?? meta.titulo,

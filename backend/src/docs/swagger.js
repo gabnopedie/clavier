@@ -162,6 +162,16 @@ const swagger = {
                 responses: { 200: resposta('análise atualizada', { $ref: '#/components/schemas/Analise' }), 400: resposta('título vazio', erro), 404: resposta('não encontrada', erro) },
             },
         },
+        '/analises/{id}/biografia': {
+            patch: {
+                tags: ['análises'],
+                summary: 'professor escreve a história da peça ou do compositor quando nada foi achado',
+                security: comToken,
+                parameters: [id],
+                requestBody: { required: true, content: json({ type: 'object', properties: { texto: { type: 'string', maxLength: 1500 } } }) },
+                responses: { 200: resposta('biografia salva', { $ref: '#/components/schemas/Analise' }), 404: resposta('não encontrada', erro) },
+            },
+        },
         '/repertorio': {
             get: { tags: ['repertório'], summary: 'peças enviadas (professor) ou recebidas (aluno)', security: comToken, responses: { 200: resposta('repertório', { type: 'array', items: { $ref: '#/components/schemas/Repertorio' } }) } },
             post: {

@@ -14,6 +14,7 @@ const { descreverCarater } = require('../analise/carater');
 const { lerTextoDoPdf } = require('../analise/textoPdf');
 const { lerTopoDaPagina } = require('../analise/ocr');
 const { imagemDaPrimeiraPagina } = require('../analise/imagemPdf');
+const { acharColetanea, ehColetanea, fichaDaColetanea } = require('../analise/coletanea');
 
 const LETRAS_DE_DOCUMENTO = 2000;
 const MINIMO_DE_NOTAS = 8;
@@ -68,8 +69,9 @@ class AnaliseService {
         const recebeu = !dono && usuario.perfil === 'aluno' && (await RepertorioRepository.alunoTemAnalise(usuario.id, analise.id));
         if (!dono && !recebeu) throw new ErroApp('análise não encontrada.', 404);
 
-        const completa = analise.obra ? analise : await this.completarObra(analise);
-        const compositor = completa.obra?.compositor ?? identificarCompositor(completa.compositor);
+        let completa = analise.obra ? analise : await this.completarObra(analise);
+        if (!completa.obra?.coletanea && ehColetanea(completa.compositor)) completa = await this.trocarPorColetanea(completa);
+        const compositor = completa.obra?.coletanea ? null : (completa.obra?.compositor ?? identificarCompositor(completa.compositor));
         const carater = descreverCarater(completa);
         return {
             ...completa,
@@ -93,8 +95,19 @@ class AnaliseService {
         });
     }
 
+    async obraDeColetanea(titulo, textos) {
+        const coletanea = acharColetanea(textos);
+        if (!coletanea) return null;
+        return { titulo: titulo ?? null, ano: null, historia: null, link: null, compositor: null, coletanea: await fichaDaColetanea(coletanea) };
+    }
+
+    async trocarPorColetanea(analise) {
+        const obra = await this.obraDeColetanea(analise.titulo, [analise.compositor]);
+        return AnaliseRepository.updateIdentificacao(analise.id, { titulo: analise.titulo, compositor: null, arquivo: analise.arquivo, obra });
+    }
+
     async identificarComCandidatos({ candidatos = [], ...pistas }) {
-        const nomes = [...new Set(candidatos.flatMap((c) => [c, ...separarAutores(c)]))];
+        const nomes = [...new Set(candidatos.filter((c) => !ehColetanea(c)).flatMap((c) => [c, ...separarAutores(c)]))];
         const achadas = [];
         for (const compositor of nomes) {
             const obra = await identificarObra({ ...pistas, compositor }).catch(() => null);
@@ -121,13 +134,16 @@ class AnaliseService {
         }
         const temTextoImpresso = Boolean(impresso?.titulo || impresso?.compositor);
         const obraPeloTexto = temTextoImpresso
-            ? identificarObra({ titulo: impresso.titulo ?? null, compositor: impresso.compositor ?? null, arquivo: nomeDoArquivo }).catch(() => null)
+            ? (await this.obraDeColetanea(impresso.titulo, [impresso.texto, impresso.compositor])) ??
+              identificarObra({ titulo: impresso.titulo ?? null, compositor: impresso.compositor ?? null, arquivo: nomeDoArquivo }).catch(() => null)
             : null;
         const imagem = ehPdf && !temTextoImpresso ? await imagemDaPrimeiraPagina(arquivo.buffer).catch(() => null) : null;
         const obraPelaImagem = imagem
             ? lerTopoDaPagina(imagem, { tratar: true })
                   .then(async (lido) => ({
-                      obra: await this.identificarComCandidatos({ titulo: lido.titulo ?? null, compositor: null, arquivo: nomeDoArquivo, candidatos: lido.candidatos ?? [] }),
+                      obra:
+                          (await this.obraDeColetanea(lido.titulo, [lido.texto])) ??
+                          await this.identificarComCandidatos({ titulo: lido.titulo ?? null, compositor: null, arquivo: nomeDoArquivo, candidatos: lido.candidatos ?? [] }),
                       bpm: lido.bpm,
                   }))
                   .catch(() => null)
@@ -152,10 +168,11 @@ class AnaliseService {
         let pistas = { titulo: dados.titulo, compositor: dados.compositor, arquivo: nomeDoArquivo };
         if (ehPdf && !temTextoImpresso && !obraDaImagem?.titulo) {
             const lido = convertido?.pagina ? await lerTopoDaPagina(convertido.pagina).catch(() => ({})) : {};
-            pistas = { titulo: lido.titulo ?? null, compositor: null, arquivo: nomeDoArquivo, candidatos: lido.candidatos ?? [] };
+            pistas = { titulo: lido.titulo ?? null, compositor: null, arquivo: nomeDoArquivo, candidatos: lido.candidatos ?? [], texto: lido.texto };
             bpmImpresso ??= lido.bpm ?? null;
         }
-        const obra = obraPeloTexto ? await obraPeloTexto : obraDaImagem?.titulo ? obraDaImagem : await this.identificarComCandidatos(pistas);
+        const obraDeHinario = pistas.texto ? await this.obraDeColetanea(pistas.titulo, [pistas.texto]) : null;
+        const obra = obraDeHinario ?? obraPeloTexto ? await obraPeloTexto : obraDaImagem?.titulo ? obraDaImagem : await this.identificarComCandidatos(pistas);
 
         const tonalidade = identificarTonalidade(dados.armadura, dados.notas);
         const compasso = descreverCompasso(dados.compasso);
@@ -164,7 +181,7 @@ class AnaliseService {
         const dificuldade = classificarDificuldade(metricas, tonalidade);
         const dicas = gerarDicas({ metricas, tonalidade, compasso, andamento });
         const titulo = obra?.titulo ?? tituloLegivel(!ehPdf && dados.titulo, nomeDoArquivo);
-        const compositor = obra?.compositor?.nome ?? (ehPdf ? impresso?.compositor : identificarCompositor(dados.compositor)?.nome) ?? null;
+        const compositor = obra?.coletanea ? null : (obra?.compositor?.nome ?? (ehPdf ? impresso?.compositor : identificarCompositor(dados.compositor)?.nome) ?? null);
 
         return AnaliseRepository.create(usuario.id, {
             arquivo: nomeDoArquivo,
@@ -181,12 +198,24 @@ class AnaliseService {
         });
     }
 
+    async salvarBiografia(id, usuario, { texto }) {
+        const analise = await AnaliseRepository.findById(id);
+        if (!analise || analise.usuarioId !== usuario.id) throw new ErroApp('análise não encontrada.', 404);
+        await AnaliseRepository.updateBiografia(id, texto);
+        return this.buscarPorId(id, usuario);
+    }
+
     async atualizarIdentificacao(id, usuario, { titulo, compositor }) {
         const analise = await AnaliseRepository.findById(id);
         if (!analise || analise.usuarioId !== usuario.id) throw new ErroApp('análise não encontrada.', 404);
 
         const novoTitulo = titulo ?? analise.titulo;
         const nomeDado = compositor;
+        const daColetanea = await this.obraDeColetanea(novoTitulo, [nomeDado]);
+        if (daColetanea) {
+            await AnaliseRepository.updateIdentificacao(id, { titulo: novoTitulo.slice(0, 200), compositor: null, arquivo: analise.arquivo, obra: daColetanea });
+            return this.buscarPorId(id, usuario);
+        }
         const obra = await identificarObra({ titulo: novoTitulo, compositor: nomeDado, arquivo: analise.arquivo }).catch(() => null);
 
         await AnaliseRepository.updateIdentificacao(id, {

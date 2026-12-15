@@ -21,3 +21,8 @@ export async function atualizarAnalise(id, dados) {
   const resposta = await api.patch(`/analises/${id}`, dados);
   return resposta.data;
 }
+
+export async function salvarBiografia(id, texto) {
+  const resposta = await api.patch(`/analises/${id}/biografia`, { texto });
+  return resposta.data;
+}

@@ -50,6 +50,14 @@ class AnaliseRepository {
         await analise.update({ titulo, compositor, dados: { ...dados, arquivo, obra: obra ?? null } });
         return this.findById(id);
     }
+
+    async updateBiografia(id, biografia) {
+        const analise = await Analise.findByPk(id);
+        if (!analise) return undefined;
+        const dados = typeof analise.dados === 'string' ? JSON.parse(analise.dados) : analise.dados;
+        await analise.update({ dados: { ...dados, biografia } });
+        return this.findById(id);
+    }
 }
 
 module.exports = new AnaliseRepository();

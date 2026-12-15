@@ -13,6 +13,8 @@ import { SeloRelacao } from "@/components/SeloRelacao";
 import { useAnalise } from "@/dados/useAnalise";
 import { useAutenticacao } from "@/contexts/AutenticacaoContext";
 import { RetratoCompositor } from "@/components/RetratoCompositor";
+import { RetratoHinario } from "@/components/RetratoHinario";
+import { BiografiaDoProfessor } from "@/components/BiografiaDoProfessor";
 
 function resumir(texto, limite = 650) {
   if (texto.length <= limite) return texto;
@@ -42,6 +44,12 @@ export function ResultadoAnalise() {
 
   const { tonalidade, compasso, andamento, dificuldade, metricas, dicas, expressao, paraVoce } = analise;
   const ehProfessor = usuario.perfil === "professor";
+  const coletanea = analise.obra?.coletanea;
+  const historia = analise.obra?.historia || analise.compositorInfo?.resumo || coletanea?.historia;
+  const link = analise.obra?.link || analise.compositorInfo?.link || coletanea?.link;
+  const rotulo = coletanea
+    ? [coletanea.nome, coletanea.numero && `nº ${coletanea.numero}`].filter(Boolean).join(" · ")
+    : [analise.compositorInfo?.nome, analise.obra?.ano].filter(Boolean).join(" · ");
 
   return (
     <motion.article initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-8 lg:space-y-10">
@@ -51,22 +59,21 @@ export function ResultadoAnalise() {
 
       <header className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-x-14 lg:gap-y-5">
         <div className="min-w-0 space-y-4">
-          <p className="rotulo text-ouro">{[analise.compositorInfo?.nome, analise.obra?.ano].filter(Boolean).join(" · ").toLowerCase() || "a peça"}</p>
+          <p className="rotulo text-ouro">{rotulo.toLowerCase() || "a peça"}</p>
           <h1 className="font-heading text-5xl leading-[1.05] text-balance text-ebano italic lg:text-7xl">{analise.titulo.toLowerCase()}</h1>
         </div>
-        {analise.compositorInfo && (
+        {(coletanea || analise.compositorInfo) && (
           <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <RetratoCompositor compositor={analise.compositorInfo} />
+            {coletanea ? <RetratoHinario coletanea={coletanea} /> : <RetratoCompositor compositor={analise.compositorInfo} />}
           </div>
         )}
         <div className="min-w-0 space-y-5">
-          {(analise.obra?.historia || analise.compositorInfo?.resumo) && (
-            <p className="max-w-2xl leading-relaxed text-ebano">{resumir(analise.obra?.historia || analise.compositorInfo.resumo)}</p>
-          )}
+          {historia && <p className="max-w-2xl leading-relaxed text-ebano">{resumir(historia)}</p>}
+          {(!historia || analise.biografia) && <BiografiaDoProfessor key={analise.biografia ?? ""} analise={analise} onSalvo={setAnalise} />}
           <p className="max-w-2xl border-l-2 border-ouro pl-4 font-heading text-xl leading-snug text-ebano italic">{analise.carater.texto}</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            {(analise.obra?.link || analise.compositorInfo?.link) && (
-              <a href={analise.obra?.link || analise.compositorInfo.link} target="_blank" rel="noreferrer" className="text-xs text-muted-foreground underline underline-offset-2 hover:text-ebano">
+            {link && (
+              <a href={link} target="_blank" rel="noreferrer" className="text-xs text-muted-foreground underline underline-offset-2 hover:text-ebano">
                 ler mais na wikipédia
               </a>
             )}

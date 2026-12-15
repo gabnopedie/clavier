@@ -21,6 +21,7 @@ router.get('/analises', autenticar, (req, res) => AnaliseController.getAll(req, 
 router.get('/analises/:id', autenticar, (req, res) => AnaliseController.getById(req, res));
 router.post('/analises', autenticar, uploadMiddleware, (req, res) => AnaliseController.create(req, res));
 router.patch('/analises/:id', autenticar, (req, res) => AnaliseController.update(req, res));
+router.patch('/analises/:id/biografia', autenticar, (req, res) => AnaliseController.updateBiografia(req, res));
 
 router.get('/repertorio', autenticar, (req, res) => RepertorioController.getAll(req, res));
 router.post('/repertorio', autenticar, exigirPerfil('professor'), (req, res) => RepertorioController.create(req, res));

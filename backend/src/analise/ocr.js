@@ -109,7 +109,7 @@ async function lerTopoDaPagina(png, { tratar = false } = {}) {
             .filter((w) => w.confidence >= CONFIANCA_MINIMA && /\p{L}/u.test(w.text))
             .map((w) => ({ texto: w.text.trim(), ...w.bbox }));
         const linhas = montarLinhas(palavras, topo.largura, topo.altura).filter((l) => (l.texto.match(/\p{L}/gu)?.length ?? 0) >= 3);
-        return { ...escolherTituloECompositor(linhas), bpm: acharBpm(data.text ?? '') };
+        return { ...escolherTituloECompositor(linhas), bpm: acharBpm(data.text ?? ''), texto: data.text ?? '' };
     } finally {
         await trabalhador.terminate();
     }

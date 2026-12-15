@@ -1,6 +1,7 @@
 const AnaliseService = require('../services/AnaliseService');
 const { responderErro } = require('../utils/ErroApp');
 const { IdentificacaoDTO } = require('../dtos/IdentificacaoDTO');
+const { BiografiaDTO } = require('../dtos/BiografiaDTO');
 
 class AnaliseController {
     async getAll(req, res) {
@@ -30,6 +31,14 @@ class AnaliseController {
     async update(req, res) {
         try {
             res.status(200).json(await AnaliseService.atualizarIdentificacao(Number(req.params.id), req.usuario, IdentificacaoDTO.validar(req.body)));
+        } catch (erro) {
+            responderErro(res, erro);
+        }
+    }
+
+    async updateBiografia(req, res) {
+        try {
+            res.status(200).json(await AnaliseService.salvarBiografia(Number(req.params.id), req.usuario, BiografiaDTO.validar(req.body)));
         } catch (erro) {
             responderErro(res, erro);
         }

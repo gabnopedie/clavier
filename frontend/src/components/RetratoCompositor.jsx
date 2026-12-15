@@ -1,3 +1,5 @@
+import { ClaveDeSol } from "@/components/ClaveDeSol";
+
 export function RetratoCompositor({ compositor }) {
   const vida = compositor.nascimento ? `${compositor.nascimento} – ${compositor.falecimento ?? ""}`.trim() : null;
 
@@ -7,8 +9,8 @@ export function RetratoCompositor({ compositor }) {
         {compositor.foto ? (
           <img src={compositor.foto} alt={compositor.nome} loading="lazy" className="retrato aspect-[4/5] w-full rounded-t-full object-cover object-top" />
         ) : (
-          <div className="flex aspect-[4/5] w-full items-center justify-center rounded-t-full bg-ebano font-heading text-7xl text-marfim italic">
-            {compositor.nome[0].toLowerCase()}
+          <div className="flex aspect-[4/5] w-full items-center justify-center rounded-t-full bg-ebano text-ouro">
+            <ClaveDeSol className="h-3/5" />
           </div>
         )}
       </div>
