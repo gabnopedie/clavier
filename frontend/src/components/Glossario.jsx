@@ -1,13 +1,21 @@
 import { useState } from "react";
+import { DesenhoSinal } from "@/components/DesenhoMusical";
 
 function Termo({ item }) {
   return (
-    <li className="superficie rounded-xl px-4 py-3 text-sm">
-      <p className="flex items-baseline justify-between gap-3">
-        <span className="font-heading text-lg text-ebano">{item.termo}</span>
-        {item.vezes && <span className="shrink-0 text-xs text-muted-foreground">{item.vezes}×</span>}
-      </p>
-      <p className="text-ebano/80">{item.significado}</p>
+    <li className="superficie flex items-center gap-4 rounded-xl px-3 py-3 text-sm">
+      {item.chave && (
+        <div className="w-24 shrink-0 rounded-lg bg-ebano p-1.5 text-marfim">
+          <DesenhoSinal item={item} className="h-auto w-full" />
+        </div>
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="flex items-baseline justify-between gap-3">
+          <span className="font-heading text-lg text-ebano">{item.termo}</span>
+          {item.vezes && <span className="shrink-0 text-xs text-muted-foreground">{item.vezes}×</span>}
+        </p>
+        <p className="text-ebano/80">{item.significado}</p>
+      </div>
     </li>
   );
 }

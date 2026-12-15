@@ -53,12 +53,12 @@ export function BoasVindas() {
             <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.2, duration: 1 }} className="mt-5 max-w-xl text-ebano sm:text-lg">
               a partitura explicada, para quem ensina e para quem aprende.
             </motion.p>
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.6, duration: 1 }} className="mt-8 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap gap-4">
-                <Link to="/entrar/professor" className="tecla rounded-xl bg-ebano px-6 py-3 font-heading text-xl text-marfim italic">
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.6, duration: 1 }} className="mt-8 flex items-center justify-between gap-2 sm:gap-4">
+              <div className="flex gap-2 sm:gap-4">
+                <Link to="/entrar/professor" className="tecla bg-ebano text-marfim rounded-xl px-2.5 py-2.5 font-heading text-xs whitespace-nowrap italic min-[400px]:text-sm sm:px-6 sm:py-3 sm:text-xl">
                   sou professor
                 </Link>
-                <Link to="/entrar/aluno" className="tecla-clara rounded-xl border border-border bg-papel px-6 py-3 font-heading text-xl text-ebano italic">
+                <Link to="/entrar/aluno" className="tecla-clara border border-border bg-papel text-ebano rounded-xl px-2.5 py-2.5 font-heading text-xs whitespace-nowrap italic min-[400px]:text-sm sm:px-6 sm:py-3 sm:text-xl">
                   sou aluno
                 </Link>
               </div>

@@ -1,3 +1,5 @@
+import { DesenhoFigura } from "@/components/DesenhoMusical";
+
 const FIGURAS = [
   ["whole", "semibreve", "vale 4 semínimas"],
   ["half", "mínima", "vale 2 semínimas"],
@@ -21,7 +23,10 @@ export function FigurasRitmicas({ figuras, pausas }) {
       </p>
       <ul className="space-y-2">
         {linhas.map(([chave, nome, valor]) => (
-          <li key={chave} className="grid grid-cols-[7.5rem_1fr_2.5rem] items-center gap-3 text-sm">
+          <li key={chave} className="grid grid-cols-[3.5rem_7rem_1fr_2.5rem] items-center gap-3 text-sm">
+            <span className="rounded-lg bg-ebano p-1 text-marfim">
+              <DesenhoFigura figura={chave} className="h-auto w-full" />
+            </span>
             <span className="text-ebano">
               {nome} <span className="block text-[11px] text-muted-foreground">{valor}</span>
             </span>

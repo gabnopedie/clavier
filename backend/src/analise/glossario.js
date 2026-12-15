@@ -91,18 +91,18 @@ function montarGlossario({ palavras, simbolos, dinamicas, andamento }) {
     const itens = [];
 
     for (const [chave, vezes] of Object.entries(simbolos ?? {}).sort((a, b) => b[1] - a[1])) {
-        if (SIMBOLOS[chave]) itens.push({ tipo: 'símbolo', termo: SIMBOLOS[chave][0], significado: SIMBOLOS[chave][1], vezes });
+        if (SIMBOLOS[chave]) itens.push({ tipo: 'símbolo', chave, termo: SIMBOLOS[chave][0], significado: SIMBOLOS[chave][1], vezes });
     }
 
     for (const sinal of Object.keys(DINAMICAS)) {
         const vezes = dinamicas?.[sinal];
-        if (vezes) itens.push({ tipo: 'dinâmica', termo: `${sinal} · ${DINAMICAS[sinal][0]}`, significado: DINAMICAS[sinal][1], vezes });
+        if (vezes) itens.push({ tipo: 'dinâmica', chave: 'dinamica', sinal, termo: `${sinal} · ${DINAMICAS[sinal][0]}`, significado: DINAMICAS[sinal][1], vezes });
     }
 
     const textos = [...(palavras ?? []), andamento?.indicacao].filter(Boolean).map(normalizar);
     for (const [tipo, termo, padrao, significado] of TERMOS) {
         const jaTem = itens.some((item) => item.termo === termo);
-        if (!jaTem && textos.some((t) => padrao.test(t))) itens.push({ tipo, termo, significado });
+        if (!jaTem && textos.some((t) => padrao.test(t))) itens.push({ tipo, chave: 'palavra', termo, significado });
     }
 
     return itens;
