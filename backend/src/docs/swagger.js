@@ -82,7 +82,7 @@ const swagger = {
                 tags: ['autenticação'],
                 summary: 'cria uma conta de professor ou de aluno',
                 requestBody: { required: true, content: json({ $ref: '#/components/schemas/Cadastro' }) },
-                responses: { 201: resposta('conta criada', { $ref: '#/components/schemas/Sessao' }), 400: resposta('dados inválidos', erro), 409: resposta('e-mail já cadastrado', erro) },
+                responses: { 201: resposta('conta criada; com a verificação ligada devolve { pendente, email }', { $ref: '#/components/schemas/Sessao' }), 400: resposta('dados inválidos', erro), 409: resposta('e-mail já cadastrado', erro) },
             },
         },
         '/autenticacao/entrar': {
@@ -91,6 +91,38 @@ const swagger = {
                 summary: 'entra com e-mail e senha',
                 requestBody: { required: true, content: json({ $ref: '#/components/schemas/Entrada' }) },
                 responses: { 200: resposta('sessão aberta', { $ref: '#/components/schemas/Sessao' }), 401: resposta('e-mail ou senha incorretos', erro) },
+            },
+        },
+        '/autenticacao/confirmar': {
+            post: {
+                tags: ['autenticação'],
+                summary: 'confirma o código enviado por e-mail (cadastro ou entrada do professor)',
+                requestBody: { required: true, content: json({ type: 'object', required: ['email', 'tipo', 'codigo'], properties: { email: { type: 'string' }, tipo: { type: 'string', enum: ['cadastro', 'entrada'] }, codigo: { type: 'string', example: '123456' } } }) },
+                responses: { 200: resposta('sessão aberta', { $ref: '#/components/schemas/Sessao' }), 400: resposta('código incorreto ou expirado', erro), 429: resposta('tentativas demais', erro) },
+            },
+        },
+        '/autenticacao/reenviar': {
+            post: {
+                tags: ['autenticação'],
+                summary: 'envia um código novo (no máximo um por minuto)',
+                requestBody: { required: true, content: json({ type: 'object', properties: { email: { type: 'string' }, tipo: { type: 'string', enum: ['cadastro', 'entrada'] } } }) },
+                responses: { 200: resposta('código enviado'), 429: resposta('espere um minuto', erro) },
+            },
+        },
+        '/autenticacao/esqueci-senha': {
+            post: {
+                tags: ['autenticação'],
+                summary: 'envia um código para criar uma senha nova',
+                requestBody: { required: true, content: json({ type: 'object', properties: { email: { type: 'string' } } }) },
+                responses: { 200: resposta('se o e-mail existir, o código foi enviado'), 503: resposta('envio de e-mail desligado', erro) },
+            },
+        },
+        '/autenticacao/nova-senha': {
+            post: {
+                tags: ['autenticação'],
+                summary: 'troca a senha com o código recebido',
+                requestBody: { required: true, content: json({ type: 'object', properties: { email: { type: 'string' }, codigo: { type: 'string' }, senha: { type: 'string', minLength: 6 } } }) },
+                responses: { 200: resposta('senha trocada e sessão aberta', { $ref: '#/components/schemas/Sessao' }), 400: resposta('código incorreto', erro) },
             },
         },
         '/autenticacao/eu': {

@@ -3,6 +3,10 @@ const { responderErro } = require('../utils/ErroApp');
 const { CadastroDTO } = require('../dtos/CadastroDTO');
 const { EntradaDTO } = require('../dtos/EntradaDTO');
 const { FotoDTO } = require('../dtos/FotoDTO');
+const { ConfirmacaoDTO } = require('../dtos/ConfirmacaoDTO');
+const { ReenvioDTO } = require('../dtos/ReenvioDTO');
+const { RecuperacaoDTO } = require('../dtos/RecuperacaoDTO');
+const { NovaSenhaDTO } = require('../dtos/NovaSenhaDTO');
 
 class AutenticacaoController {
     async cadastrar(req, res) {
@@ -16,6 +20,38 @@ class AutenticacaoController {
     async entrar(req, res) {
         try {
             res.status(200).json(await AutenticacaoService.entrar(EntradaDTO.validar(req.body)));
+        } catch (erro) {
+            responderErro(res, erro);
+        }
+    }
+
+    async confirmar(req, res) {
+        try {
+            res.status(200).json(await AutenticacaoService.confirmar(ConfirmacaoDTO.validar(req.body)));
+        } catch (erro) {
+            responderErro(res, erro);
+        }
+    }
+
+    async reenviar(req, res) {
+        try {
+            res.status(200).json(await AutenticacaoService.reenviar(ReenvioDTO.validar(req.body)));
+        } catch (erro) {
+            responderErro(res, erro);
+        }
+    }
+
+    async esqueciSenha(req, res) {
+        try {
+            res.status(200).json(await AutenticacaoService.esqueciSenha(RecuperacaoDTO.validar(req.body)));
+        } catch (erro) {
+            responderErro(res, erro);
+        }
+    }
+
+    async trocarSenha(req, res) {
+        try {
+            res.status(200).json(await AutenticacaoService.trocarSenha(NovaSenhaDTO.validar(req.body)));
         } catch (erro) {
             responderErro(res, erro);
         }

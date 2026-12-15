@@ -14,6 +14,7 @@ Usuario.init(
         codigo_turma: { type: DataTypes.CHAR(6), allowNull: true, unique: true },
         professor_id: { type: DataTypes.INTEGER, allowNull: true },
         foto: { type: DataTypes.TEXT('medium'), allowNull: true },
+        email_verificado: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
         criado_em: { type: DataTypes.DATE },
     },
     {

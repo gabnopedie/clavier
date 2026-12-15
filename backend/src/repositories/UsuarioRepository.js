@@ -35,7 +35,7 @@ class UsuarioRepository {
         return linhas.map((l) => ({ ...l, pecas: Number(l.pecas), concluidas: Number(l.concluidas) }));
     }
 
-    async create({ nome, email, senhaHash, perfil, nivel, codigoTurma, professorId }) {
+    async create({ nome, email, senhaHash, perfil, nivel, codigoTurma, professorId, emailVerificado }) {
         const usuario = await Usuario.create({
             nome,
             email,
@@ -44,8 +44,17 @@ class UsuarioRepository {
             nivel,
             codigo_turma: codigoTurma,
             professor_id: professorId,
+            email_verificado: emailVerificado,
         });
         return this.findById(usuario.id);
+    }
+
+    async confirmarEmail(id) {
+        await Usuario.update({ email_verificado: true }, { where: { id } });
+    }
+
+    async updateSenha(id, senhaHash) {
+        await Usuario.update({ senha_hash: senhaHash, email_verificado: true }, { where: { id } });
     }
 
     async updateNivel(id, nivel) {

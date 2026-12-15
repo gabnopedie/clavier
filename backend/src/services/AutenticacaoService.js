@@ -2,6 +2,9 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const UsuarioRepository = require('../repositories/UsuarioRepository');
+const CodigoRepository = require('../repositories/CodigoRepository');
+const EmailService = require('./EmailService');
+const { verificacaoLigada } = require('./EmailService');
 const { ErroApp } = require('../utils/ErroApp');
 const SEGREDO = () => process.env.JWT_SECRET || 'clavier-desenvolvimento';
 
@@ -16,6 +19,10 @@ function publico(usuario) {
         professorId: usuario.professor_id,
         foto: usuario.foto ?? null,
     };
+}
+
+function resumir(codigo) {
+    return crypto.createHash('sha256').update(codigo).digest('hex');
 }
 
 function gerarCodigo() {
@@ -42,8 +49,12 @@ class AutenticacaoService {
             nivel,
             codigoTurma: perfil === 'professor' ? gerarCodigo() : null,
             professorId,
+            emailVerificado: !verificacaoLigada(),
         });
-        return this.sessao(usuario);
+
+        if (!verificacaoLigada()) return this.sessao(usuario);
+        await this.mandarCodigo(usuario, 'cadastro');
+        return { pendente: 'cadastro', email: usuario.email };
     }
 
     async entrar({ email, senha }) {
@@ -51,11 +62,77 @@ class AutenticacaoService {
         if (!usuario || !(await bcrypt.compare(senha, usuario.senha_hash))) {
             throw new ErroApp('e-mail ou senha incorretos.', 401);
         }
+
+        const pedirCodigo = (tipo) =>
+            this.mandarCodigo(usuario, tipo).catch((erro) => {
+                if (erro.status !== 429) throw erro;
+            });
+
+        if (!usuario.email_verificado) {
+            await pedirCodigo('cadastro');
+            return { pendente: 'cadastro', email: usuario.email };
+        }
+        if (usuario.perfil === 'professor' && verificacaoLigada()) {
+            await pedirCodigo('entrada');
+            return { pendente: 'entrada', email: usuario.email };
+        }
+        return this.sessao(usuario);
+    }
+
+    async mandarCodigo(usuario, tipo) {
+        const anterior = await CodigoRepository.findAtual(usuario.id, tipo);
+        if (anterior && Date.now() - new Date(anterior.criado_em).getTime() < 60 * 1000) {
+            throw new ErroApp('acabei de enviar um código. espere um minuto para pedir outro.', 429);
+        }
+        const codigo = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+        await CodigoRepository.create(usuario.id, tipo, resumir(codigo));
+        await EmailService.enviarCodigo(usuario, codigo, tipo);
+    }
+
+    async conferirCodigo(usuario, tipo, codigo) {
+        const salvo = await CodigoRepository.findAtual(usuario.id, tipo);
+        if (!salvo || new Date(salvo.expira_em) < new Date()) throw new ErroApp('este código expirou. peça um novo.');
+        if (salvo.tentativas >= 5) throw new ErroApp('muitas tentativas erradas. peça um código novo.', 429);
+        if (salvo.codigo_hash !== resumir(codigo)) {
+            await CodigoRepository.somarTentativa(salvo.id);
+            throw new ErroApp('código incorreto.');
+        }
+        await CodigoRepository.apagar(salvo.id);
+    }
+
+    async confirmar({ email, tipo, codigo }) {
+        const usuario = await UsuarioRepository.findByEmailComSenha(email);
+        if (!usuario) throw new ErroApp('código incorreto.');
+        await this.conferirCodigo(usuario, tipo, codigo);
+        if (tipo === 'cadastro') await UsuarioRepository.confirmarEmail(usuario.id);
+        return this.sessao(usuario);
+    }
+
+    async reenviar({ email, tipo }) {
+        const usuario = await UsuarioRepository.findByEmailComSenha(email);
+        const anterior = usuario && (await CodigoRepository.findAtual(usuario.id, tipo));
+        if (!anterior) throw new ErroApp('entre de novo com e-mail e senha para receber um código.');
+        await this.mandarCodigo(usuario, tipo);
+        return { enviado: true };
+    }
+
+    async esqueciSenha({ email }) {
+        if (!verificacaoLigada()) throw new ErroApp('a recuperação por e-mail ainda não está ativa. fale com o suporte do clavier.', 503);
+        const usuario = await UsuarioRepository.findByEmailComSenha(email);
+        if (usuario) await this.mandarCodigo(usuario, 'senha');
+        return { enviado: true };
+    }
+
+    async trocarSenha({ email, codigo, senha }) {
+        const usuario = await UsuarioRepository.findByEmailComSenha(email);
+        if (!usuario) throw new ErroApp('código incorreto.');
+        await this.conferirCodigo(usuario, 'senha', codigo);
+        await UsuarioRepository.updateSenha(usuario.id, await bcrypt.hash(senha, 10));
         return this.sessao(usuario);
     }
 
     sessao(usuario) {
-        const token = jwt.sign({ id: usuario.id, perfil: usuario.perfil }, SEGREDO(), { expiresIn: '7d' });
+        const token = jwt.sign({ id: usuario.id, perfil: usuario.perfil }, SEGREDO(), { expiresIn: '12h' });
         return { token, usuario: publico(usuario) };
     }
 

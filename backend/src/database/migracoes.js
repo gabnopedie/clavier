@@ -4,6 +4,7 @@ const { sequelize: db } = require('./sequelize');
 
 const COLUNAS_NOVAS = [
     { tabela: 'usuarios', coluna: 'foto', definicao: 'mediumtext null' },
+    { tabela: 'usuarios', coluna: 'email_verificado', definicao: 'tinyint(1) not null default 1' },
 ];
 
 const NIVEIS_ANTIGOS = "'iniciante', 'preparatorio', 'basico', 'intermediario', 'avancado'";

@@ -38,3 +38,14 @@ create table if not exists repertorio (
     foreign key (aluno_id) references usuarios(id) on delete cascade,
     foreign key (analise_id) references analises(id) on delete cascade
 );
+
+create table if not exists codigos (
+    id int auto_increment primary key,
+    usuario_id int not null,
+    tipo enum('cadastro', 'entrada', 'senha') not null,
+    codigo_hash char(64) not null,
+    tentativas tinyint unsigned not null default 0,
+    expira_em datetime not null,
+    criado_em timestamp not null default current_timestamp,
+    foreign key (usuario_id) references usuarios(id) on delete cascade
+)

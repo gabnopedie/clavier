@@ -10,6 +10,10 @@ const { autenticar, exigirPerfil } = require('../middlewares/autenticacaoMiddlew
 
 router.post('/autenticacao/cadastro', (req, res) => AutenticacaoController.cadastrar(req, res));
 router.post('/autenticacao/entrar', (req, res) => AutenticacaoController.entrar(req, res));
+router.post('/autenticacao/confirmar', (req, res) => AutenticacaoController.confirmar(req, res));
+router.post('/autenticacao/reenviar', (req, res) => AutenticacaoController.reenviar(req, res));
+router.post('/autenticacao/esqueci-senha', (req, res) => AutenticacaoController.esqueciSenha(req, res));
+router.post('/autenticacao/nova-senha', (req, res) => AutenticacaoController.trocarSenha(req, res));
 router.get('/autenticacao/eu', autenticar, (req, res) => AutenticacaoController.eu(req, res));
 router.patch('/autenticacao/eu/foto', autenticar, (req, res) => AutenticacaoController.trocarFoto(req, res));
 
