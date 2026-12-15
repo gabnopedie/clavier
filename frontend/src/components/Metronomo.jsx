@@ -72,8 +72,8 @@ export function Metronomo({ bpmInicial = 80, compassoInicial = "4/4" }) {
             aria-checked={compasso === formula}
             onClick={() => setCompasso(formula)}
             className={cn(
-              "min-w-12 flex-1 rounded-lg border px-2 py-1.5 font-heading text-xl italic transition",
-              compasso === formula ? "tecla border-ebano bg-ebano text-marfim" : "tecla-clara border-border bg-papel text-ebano",
+              "min-w-12 flex-1 rounded-lg px-2 py-1.5 font-heading text-xl italic transition",
+              compasso === formula ? "flutuante bg-ebano text-marfim" : "flutuante bg-papel text-ebano",
             )}
           >
             {formula}
@@ -81,7 +81,7 @@ export function Metronomo({ bpmInicial = 80, compassoInicial = "4/4" }) {
         ))}
       </div>
       <div className="flex items-center gap-3">
-        <button type="button" onClick={() => setBpm((b) => Math.max(30, b - 5))} className="tecla-clara size-10 rounded-full border border-border bg-papel text-lg text-ebano">
+        <button type="button" onClick={() => setBpm((b) => Math.max(30, b - 5))} className="flutuante size-10 rounded-full bg-papel text-lg text-ebano">
           −
         </button>
         <div className="flex-1 text-center">
@@ -103,7 +103,7 @@ export function Metronomo({ bpmInicial = 80, compassoInicial = "4/4" }) {
             </AnimatePresence>
           </div>
         </div>
-        <button type="button" onClick={() => setBpm((b) => Math.min(220, b + 5))} className="tecla-clara size-10 rounded-full border border-border bg-papel text-lg text-ebano">
+        <button type="button" onClick={() => setBpm((b) => Math.min(220, b + 5))} className="flutuante size-10 rounded-full bg-papel text-lg text-ebano">
           +
         </button>
       </div>
@@ -114,7 +114,7 @@ export function Metronomo({ bpmInicial = 80, compassoInicial = "4/4" }) {
           destravarAudio();
           setTocando((t) => !t);
         }}
-        className={cn("h-11 w-full rounded-xl text-sm font-medium transition", tocando ? "tecla bg-ouro text-ebano" : "tecla bg-ebano text-marfim")}
+        className={cn("h-11 w-full rounded-xl text-sm font-medium transition", tocando ? "flutuante bg-ouro text-ebano" : "flutuante bg-ebano text-marfim")}
       >
         {tocando ? "parar" : "tocar"}
       </button>

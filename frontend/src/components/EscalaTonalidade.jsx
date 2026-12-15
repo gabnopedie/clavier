@@ -35,7 +35,7 @@ export function EscalaTonalidade({ tonalidade }) {
           <h2 className="font-heading text-3xl text-ebano">a escala da peça</h2>
           <p className="text-xs text-muted-foreground">{tipo} de {tonalidade.nome.replace(/ (maior|menor)$/, "")}</p>
         </div>
-        <button type="button" onClick={ouvir} className="shrink-0 rounded-full bg-ebano px-4 py-2 text-xs text-marfim">
+        <button type="button" onClick={ouvir} className="flutuante shrink-0 rounded-full bg-ebano px-4 py-2 text-xs text-marfim">
           ouvir
         </button>
       </div>

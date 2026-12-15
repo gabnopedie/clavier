@@ -75,7 +75,7 @@ export function PreviaSemConta() {
                 <>
                   <AreaEnvio arquivo={arquivo} onSelecionar={setArquivo} />
                   {erro && <p className="text-sm text-destructive">{erro}</p>}
-                  <button type="button" disabled={!arquivo || lendo} onClick={decifrar} className="tecla w-full rounded-xl bg-ebano px-6 py-3 font-heading text-xl text-marfim italic disabled:opacity-50">
+                  <button type="button" disabled={!arquivo || lendo} onClick={decifrar} className="flutuante w-full rounded-xl bg-ebano px-6 py-3 font-heading text-xl text-marfim italic disabled:opacity-50">
                     {lendo ? "lendo a partitura…" : "decifrar"}
                   </button>
                   {lendo && <p className="text-center text-xs text-muted-foreground">pdfs podem levar até um minuto.</p>}
@@ -103,8 +103,8 @@ export function PreviaSemConta() {
                     </ul>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
-                    <Link to="/entrar/aluno" className="tecla rounded-xl bg-ebano px-4 py-3 text-center font-heading text-lg text-marfim italic">sou aluno</Link>
-                    <Link to="/entrar/professor" className="tecla-clara rounded-xl border border-border px-4 py-3 text-center font-heading text-lg text-ebano italic">sou professor</Link>
+                    <Link to="/entrar/aluno" className="flutuante rounded-xl bg-ebano px-4 py-3 text-center font-heading text-lg text-marfim italic">sou aluno</Link>
+                    <Link to="/entrar/professor" className="flutuante rounded-xl px-4 py-3 text-center font-heading text-lg text-ebano italic">sou professor</Link>
                   </div>
                   <button type="button" onClick={recomecar} className="block w-full text-center text-xs text-muted-foreground underline underline-offset-4">
                     decifrar outra partitura

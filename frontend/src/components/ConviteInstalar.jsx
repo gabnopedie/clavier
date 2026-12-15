@@ -76,7 +76,7 @@ export function ConviteInstalar() {
 
           <div className="flex gap-3">
             {jeito === "botao" && (
-              <button type="button" onClick={instalar} className="tecla flex-1 rounded-xl bg-ebano px-4 py-2.5 font-heading text-lg text-marfim italic">
+              <button type="button" onClick={instalar} className="flutuante flex-1 rounded-xl bg-ebano px-4 py-2.5 font-heading text-lg text-marfim italic">
                 instalar
               </button>
             )}

@@ -43,7 +43,7 @@ export function PainelProfessor() {
 
       <Surgir>
         <Cartao3D inclinacao={6} className="rounded-2xl">
-          <button type="button" onClick={copiar} className="tecla w-full rounded-2xl bg-ebano p-5 text-left text-marfim lg:p-7">
+          <button type="button" onClick={copiar} className="flutuante w-full rounded-2xl bg-ebano p-5 text-left text-marfim lg:p-7">
             <p className="text-xs text-marfim/85">código da turma · toque para copiar</p>
             <p className="font-heading text-5xl tracking-[0.3em] ouro-sobre-ebano lg:text-6xl" style={{ transform: "translateZ(30px)" }}>
               {turma.codigo}
