@@ -12,6 +12,7 @@ if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
 }
 
 const app = express();
+app.set('trust proxy', 1);
 app.use(cors());
 app.use(express.json({ limit: '1mb' }));
 app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swagger, { customSiteTitle: 'api do clavier' }));

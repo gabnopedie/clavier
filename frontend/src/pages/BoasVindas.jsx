@@ -10,6 +10,7 @@ import { MiniAnalise } from "@/components/MiniAnalise";
 import { MiniRepertorio } from "@/components/MiniRepertorio";
 import { useAutenticacao } from "@/contexts/AutenticacaoContext";
 import { Marca } from "@/components/Marca";
+import { PreviaSemConta } from "@/components/PreviaSemConta";
 
 const PERFIS = [
   { perfil: "professor", titulo: "sou professor", texto: "analise partituras, conheça o nível de cada peça e monte o repertório da sua turma." },
@@ -52,13 +53,16 @@ export function BoasVindas() {
             <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.2, duration: 1 }} className="mt-5 max-w-xl text-ebano sm:text-lg">
               a partitura explicada, para quem ensina e para quem aprende.
             </motion.p>
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.6, duration: 1 }} className="mt-8 flex flex-wrap gap-4">
-              <Link to="/entrar/professor" className="tecla rounded-xl bg-ebano px-6 py-3 font-heading text-xl text-marfim italic">
-                sou professor
-              </Link>
-              <Link to="/entrar/aluno" className="tecla-clara rounded-xl border border-border bg-papel px-6 py-3 font-heading text-xl text-ebano italic">
-                sou aluno
-              </Link>
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.6, duration: 1 }} className="mt-8 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-wrap gap-4">
+                <Link to="/entrar/professor" className="tecla rounded-xl bg-ebano px-6 py-3 font-heading text-xl text-marfim italic">
+                  sou professor
+                </Link>
+                <Link to="/entrar/aluno" className="tecla-clara rounded-xl border border-border bg-papel px-6 py-3 font-heading text-xl text-ebano italic">
+                  sou aluno
+                </Link>
+              </div>
+              <PreviaSemConta />
             </motion.div>
           </div>
         </div>

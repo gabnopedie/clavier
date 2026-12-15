@@ -64,7 +64,34 @@ async function estaDeitada(buffer, pasta) {
     return false;
 }
 
+const AO_MESMO_TEMPO = 2;
+let convertendo = 0;
+const fila = [];
+
+async function esperarVez() {
+    if (convertendo < AO_MESMO_TEMPO) {
+        convertendo += 1;
+        return;
+    }
+    await new Promise((resolve) => fila.push(resolve));
+}
+
+function liberarVez() {
+    const proximo = fila.shift();
+    if (proximo) proximo();
+    else convertendo -= 1;
+}
+
 async function converterPdf(arquivo) {
+    await esperarVez();
+    try {
+        return await converterAgora(arquivo);
+    } finally {
+        liberarVez();
+    }
+}
+
+async function converterAgora(arquivo) {
     const pasta = await fs.mkdtemp(path.join(os.tmpdir(), 'clavier-'));
     try {
         const entrada = path.join(pasta, 'partitura.pdf');

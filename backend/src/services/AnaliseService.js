@@ -123,6 +123,10 @@ class AnaliseService {
     }
 
     async analisar(arquivo, usuario) {
+        return AnaliseRepository.create(usuario.id, await this.montarAnalise(arquivo));
+    }
+
+    async montarAnalise(arquivo) {
         if (!arquivo) {
             throw new ErroApp('envie um arquivo pdf ou musicxml no campo "partitura".');
         }
@@ -161,6 +165,9 @@ class AnaliseService {
         } catch (erro) {
             if (erro.deitada) throw new ErroApp(erro.message, 422, 'partitura-deitada');
             if (erro.naoEPartitura || !ehPdf) throw naoEPartitura(erro.message);
+            if (/cannot|undefined|failed|invalid|parse/i.test(erro.message)) {
+                throw naoEPartitura('não consegui abrir este pdf: ele pode estar corrompido ou protegido.');
+            }
             throw new ErroApp(erro.message);
         }
         if (dados.notas.length < MINIMO_DE_NOTAS) {
@@ -189,7 +196,7 @@ class AnaliseService {
         const titulo = obra?.titulo ?? tituloLegivel(!ehPdf && dados.titulo, nomeDoArquivo);
         const compositor = obra?.coletanea ? null : (obra?.compositor?.nome ?? (ehPdf ? impresso?.compositor : identificarCompositor(dados.compositor)?.nome) ?? null);
 
-        return AnaliseRepository.create(usuario.id, {
+        return {
             arquivo: nomeDoArquivo,
             origem: ehPdf ? 'pdf' : 'musicxml',
             titulo: titulo.slice(0, 200),
@@ -207,7 +214,7 @@ class AnaliseService {
             figuras: dados.figuras,
             pausas: dados.pausas,
             palavras: [...new Set(dados.palavras)].slice(0, 40),
-        });
+        };
     }
 
     async salvarBiografia(id, usuario, { texto }) {

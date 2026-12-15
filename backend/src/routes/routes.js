@@ -5,6 +5,8 @@ const AutenticacaoController = require('../controllers/AutenticacaoController');
 const AnaliseController = require('../controllers/AnaliseController');
 const RepertorioController = require('../controllers/RepertorioController');
 const TurmaController = require('../controllers/TurmaController');
+const PreviaController = require('../controllers/PreviaController');
+const { limitePorIp } = require('../middlewares/limitePorIp');
 const uploadMiddleware = require('../middlewares/uploadMiddleware');
 const { autenticar, exigirPerfil } = require('../middlewares/autenticacaoMiddleware');
 
@@ -22,6 +24,9 @@ router.get('/analises/:id', autenticar, (req, res) => AnaliseController.getById(
 router.post('/analises', autenticar, uploadMiddleware, (req, res) => AnaliseController.create(req, res));
 router.patch('/analises/:id', autenticar, (req, res) => AnaliseController.update(req, res));
 router.patch('/analises/:id/biografia', autenticar, (req, res) => AnaliseController.updateBiografia(req, res));
+
+router.post('/previas', limitePorIp(3), uploadMiddleware, (req, res) => PreviaController.create(req, res));
+router.post('/previas/:chave/salvar', autenticar, (req, res) => PreviaController.salvar(req, res));
 
 router.get('/repertorio', autenticar, (req, res) => RepertorioController.getAll(req, res));
 router.post('/repertorio', autenticar, exigirPerfil('professor'), (req, res) => RepertorioController.create(req, res));

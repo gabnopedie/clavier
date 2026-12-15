@@ -172,6 +172,27 @@ const swagger = {
                 responses: { 200: resposta('biografia salva', { $ref: '#/components/schemas/Analise' }), 404: resposta('não encontrada', erro) },
             },
         },
+        '/previas': {
+            post: {
+                tags: ['prévias'],
+                summary: 'prévia básica de uma partitura sem precisar de conta (até 3 por hora por ip)',
+                requestBody: { required: true, content: { 'multipart/form-data': { schema: { type: 'object', properties: { partitura: { type: 'string', format: 'binary' } } } } } },
+                responses: {
+                    201: resposta('prévia com título, tonalidade, compasso, andamento, nível, instrumento e gênero', { type: 'object' }),
+                    422: resposta('não é partitura', erro),
+                    429: resposta('limite de prévias da hora atingido', erro),
+                },
+            },
+        },
+        '/previas/{chave}/salvar': {
+            post: {
+                tags: ['prévias'],
+                summary: 'depois de entrar, guarda a prévia como análise completa do usuário',
+                security: comToken,
+                parameters: [{ name: 'chave', in: 'path', required: true, schema: { type: 'string' } }],
+                responses: { 201: resposta('análise criada', { type: 'object', properties: { id: { type: 'integer' } } }), 404: resposta('prévia expirada', erro) },
+            },
+        },
         '/repertorio': {
             get: { tags: ['repertório'], summary: 'peças enviadas (professor) ou recebidas (aluno)', security: comToken, responses: { 200: resposta('repertório', { type: 'array', items: { $ref: '#/components/schemas/Repertorio' } }) } },
             post: {

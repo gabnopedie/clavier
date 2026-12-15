@@ -6,6 +6,7 @@ import { Aviso } from "@/components/Aviso";
 import { FundoPartitura } from "@/components/FundoPartitura";
 import { AppRoutes } from "@/routes";
 import { AutenticacaoProvider } from "@/contexts/AutenticacaoContext";
+import { GuardarPrevia } from "@/components/GuardarPrevia";
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
             <AppRoutes />
           </main>
           <Aviso />
+          <GuardarPrevia />
         </BrowserRouter>
       </AutenticacaoProvider>
     </QueryClientProvider>
