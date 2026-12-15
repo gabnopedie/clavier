@@ -3,7 +3,7 @@ import { DesenhoInstrumento } from "@/components/DesenhoInstrumento";
 export function CartaoInstrumento({ instrumento }) {
   return (
     <div className="superficie flex items-center gap-5 rounded-2xl border border-border bg-papel p-5">
-      <div className="flex size-24 shrink-0 items-center justify-center rounded-2xl bg-ebano p-3 text-ouro">
+      <div className="flutuante flex size-24 shrink-0 items-center justify-center rounded-2xl bg-marfim p-4">
         <DesenhoInstrumento chave={instrumento.chave} className="h-full w-full" />
       </div>
       <div className="min-w-0 space-y-1">

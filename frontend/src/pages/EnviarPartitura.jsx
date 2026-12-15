@@ -2,7 +2,6 @@ import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
-import { Teclado } from "@/components/Teclado";
 import { AreaEnvio } from "@/components/AreaEnvio";
 import { ItemAnalise } from "@/components/ItemAnalise";
 import { useAnalises } from "@/dados/useAnalises";
@@ -48,8 +47,6 @@ export function EnviarPartitura() {
     <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
       <AvisoNaoPartitura detalhe={aviso?.detalhe} titulo={aviso?.titulo} onFechar={fecharAviso} />
       <div className="space-y-6">
-        <Teclado />
-
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2, duration: 1.2 }}>
           <h1 className="font-heading text-7xl leading-none text-ebano italic sm:text-8xl lg:text-9xl">
             <Marca />
