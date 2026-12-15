@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
-import { relogioDoAudio, tocarEstalo } from "@/lib/som";
+import { destravarAudio, relogioDoAudio, tocarEstalo } from "@/lib/som";
 import { acentosDoCompasso, opcoesDeCompasso } from "@/lib/compassos";
 import { nomeDoAndamento } from "@/lib/andamentos";
 
@@ -110,7 +110,10 @@ export function Metronomo({ bpmInicial = 80, compassoInicial = "4/4" }) {
       <input type="range" min="30" max="220" value={bpm} onChange={(e) => setBpm(Number(e.target.value))} className="w-full accent-ouro" aria-label="andamento do metrônomo" />
       <button
         type="button"
-        onClick={() => setTocando((t) => !t)}
+        onClick={() => {
+          destravarAudio();
+          setTocando((t) => !t);
+        }}
         className={cn("h-11 w-full rounded-xl text-sm font-medium transition", tocando ? "tecla bg-ouro text-ebano" : "tecla bg-ebano text-marfim")}
       >
         {tocando ? "parar" : "tocar"}

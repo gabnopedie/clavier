@@ -1,6 +1,9 @@
 let contexto = null;
 let saida = null;
 let estalo = null;
+let silencio = null;
+
+const ARQUIVO_MUDO = "data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA";
 
 const INARMONICIDADE = 0.00035;
 const PARCIAIS = 9;
@@ -49,6 +52,20 @@ function prepararAudio() {
   saida.connect(sala);
 }
 
+export function destravarAudio() {
+  if (navigator.audioSession) navigator.audioSession.type = "playback";
+  prepararAudio();
+  if (contexto.state !== "running") contexto.resume();
+
+  const vazio = contexto.createBufferSource();
+  vazio.buffer = contexto.createBuffer(1, 1, contexto.sampleRate);
+  vazio.connect(contexto.destination);
+  vazio.start();
+
+  if (!silencio) silencio = new Audio(ARQUIVO_MUDO);
+  silencio.play().catch(() => {});
+}
+
 function martelo(inicio, frequencia, destino) {
   const tamanho = Math.floor(contexto.sampleRate * 0.03);
   const ruido = contexto.createBuffer(1, tamanho, contexto.sampleRate);
@@ -72,7 +89,7 @@ function martelo(inicio, frequencia, destino) {
 
 export function tocarNota(semitom, atraso = 0, forca = 0.8) {
   prepararAudio();
-  if (contexto.state === "suspended") contexto.resume();
+  if (contexto.state !== "running") contexto.resume();
 
   const inicio = contexto.currentTime + atraso;
   const frequencia = 261.63 * 2 ** (semitom / 12);
@@ -116,7 +133,7 @@ export function tocarNota(semitom, atraso = 0, forca = 0.8) {
 
 export function relogioDoAudio() {
   prepararAudio();
-  if (contexto.state === "suspended") contexto.resume();
+  if (contexto.state !== "running") contexto.resume();
   return contexto.currentTime;
 }
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { montarEscala } from "@/lib/escala";
-import { tocarNota } from "@/lib/som";
+import { destravarAudio, tocarNota } from "@/lib/som";
 
 const BRANCAS = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23];
 const PRETAS = [[1, 0], [3, 1], [6, 3], [8, 4], [10, 5], [13, 7], [15, 8], [18, 10], [20, 11], [22, 12]];
@@ -15,6 +15,7 @@ export function EscalaTonalidade({ tonalidade }) {
   useEffect(() => () => temporizadores.current.forEach(clearTimeout), []);
 
   function ouvir() {
+    destravarAudio();
     temporizadores.current.forEach(clearTimeout);
     const sequencia = [...notas, ...notas.slice(0, -1).reverse()];
     const passo = 0.32;
