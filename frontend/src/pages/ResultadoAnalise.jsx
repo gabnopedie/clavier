@@ -15,6 +15,7 @@ import { useAutenticacao } from "@/contexts/AutenticacaoContext";
 import { RetratoCompositor } from "@/components/RetratoCompositor";
 import { RetratoHinario } from "@/components/RetratoHinario";
 import { BiografiaDoProfessor } from "@/components/BiografiaDoProfessor";
+import { CartaoInstrumento } from "@/components/CartaoInstrumento";
 
 function resumir(texto, limite = 650) {
   if (texto.length <= limite) return texto;
@@ -128,6 +129,12 @@ export function ResultadoAnalise() {
               <CartaoInfo titulo="andamento" valor={andamento.bpm ? `${andamento.bpm} bpm` : "livre"} detalhe={[andamento.indicacao, andamento.descricao].filter(Boolean).join(" · ")} />
             </dl>
           </Surgir>
+
+          {analise.instrumento && (
+            <Surgir atraso={0.15}>
+              <CartaoInstrumento instrumento={analise.instrumento} />
+            </Surgir>
+          )}
 
           {ehProfessor && analise.podeEditar && <EnviarParaAluno analiseId={analise.id} />}
 

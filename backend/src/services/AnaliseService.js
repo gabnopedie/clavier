@@ -15,6 +15,7 @@ const { lerTextoDoPdf } = require('../analise/textoPdf');
 const { lerTopoDaPagina } = require('../analise/ocr');
 const { imagemDaPrimeiraPagina } = require('../analise/imagemPdf');
 const { acharColetanea, ehColetanea, fichaDaColetanea } = require('../analise/coletanea');
+const { identificarInstrumento } = require('../analise/instrumento');
 
 const LETRAS_DE_DOCUMENTO = 2000;
 const MINIMO_DE_NOTAS = 8;
@@ -180,6 +181,7 @@ class AnaliseService {
         const metricas = calcularMetricas(dados, andamento);
         const dificuldade = classificarDificuldade(metricas, tonalidade);
         const dicas = gerarDicas({ metricas, tonalidade, compasso, andamento });
+        const instrumento = identificarInstrumento(dados.partes, ehPdf);
         const titulo = obra?.titulo ?? tituloLegivel(!ehPdf && dados.titulo, nomeDoArquivo);
         const compositor = obra?.coletanea ? null : (obra?.compositor?.nome ?? (ehPdf ? impresso?.compositor : identificarCompositor(dados.compositor)?.nome) ?? null);
 
@@ -195,6 +197,7 @@ class AnaliseService {
             dificuldade,
             metricas,
             dicas,
+            instrumento,
         });
     }
 

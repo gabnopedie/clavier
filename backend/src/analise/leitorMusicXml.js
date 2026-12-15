@@ -1,7 +1,7 @@
 const AdmZip = require('adm-zip');
 const { XMLParser } = require('fast-xml-parser');
 
-const LISTAS = ['part', 'measure', 'note', 'direction', 'direction-type', 'creator', 'attributes', 'words', 'sound'];
+const LISTAS = ['part', 'measure', 'note', 'direction', 'direction-type', 'creator', 'attributes', 'words', 'sound', 'clef', 'score-part', 'score-instrument', 'midi-instrument'];
 
 const parser = new XMLParser({
     ignoreAttributes: false,
@@ -51,16 +51,32 @@ function extrairDados(xml) {
         palavras: [],
         compassos: 0,
         notas: [],
+        partes: [],
     };
+
+    const nomes = {};
+    for (const parte of raiz['part-list']?.['score-part'] ?? []) {
+        nomes[parte['@_id']] = {
+            nome: texto(parte['part-name']),
+            instrumento: texto(parte['score-instrument']?.[0]?.['instrument-name']),
+            programa: Number(parte['midi-instrument']?.[0]?.['midi-program'] ?? 0) || null,
+        };
+    }
 
     raiz.part.forEach((parte, indiceParte) => {
         let divisoes = 1;
         let tempo = 0;
+        const infoDaParte = { ...nomes[parte['@_id']], pautas: 1, claves: [], letra: false, percussao: false, grave: null, agudo: null };
+        dados.partes.push(infoDaParte);
         dados.compassos = Math.max(dados.compassos, parte.measure.length);
 
         parte.measure.forEach((compasso, indiceCompasso) => {
             for (const atributos of compasso.attributes ?? []) {
                 if (atributos.divisions) divisoes = Number(atributos.divisions);
+                if (atributos.staves) infoDaParte.pautas = Number(atributos.staves);
+                for (const clave of atributos.clef ?? []) {
+                    if (clave.sign && !infoDaParte.claves.includes(clave.sign)) infoDaParte.claves.push(clave.sign);
+                }
                 if (atributos.key && !dados.armadura) {
                     const chave = Array.isArray(atributos.key) ? atributos.key[0] : atributos.key;
                     dados.armadura = { quintas: Number(chave.fifths ?? 0), modo: chave.mode ?? null };
@@ -88,9 +104,14 @@ function extrairDados(xml) {
                 if (nota.grace !== undefined) continue;
                 const duracao = Number(nota.duration ?? 0) / divisoes;
                 const acorde = nota.chord !== undefined;
+                if (nota.lyric !== undefined) infoDaParte.letra = true;
+                if (nota.unpitched !== undefined) infoDaParte.percussao = true;
                 if (nota.pitch) {
+                    const midi = paraMidi(nota.pitch);
+                    infoDaParte.grave = Math.min(infoDaParte.grave ?? midi, midi);
+                    infoDaParte.agudo = Math.max(infoDaParte.agudo ?? midi, midi);
                     dados.notas.push({
-                        midi: paraMidi(nota.pitch),
+                        midi,
                         duracao,
                         acorde,
                         acidente: nota.accidental !== undefined,
