@@ -12,6 +12,16 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+api.interceptors.response.use(
+  (resposta) => resposta,
+  (erro) => {
+    if (erro.response?.status === 401 && localStorage.getItem(CHAVE_TOKEN)) {
+      window.dispatchEvent(new Event("clavier:sessao-expirada"));
+    }
+    return Promise.reject(erro);
+  },
+);
+
 export function mensagemDeErro(erro, padrao = "algo deu errado. tente de novo.") {
   return erro.response?.data?.error ?? padrao;
 }

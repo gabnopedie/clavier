@@ -88,6 +88,7 @@ function martelo(inicio, frequencia, destino) {
 }
 
 export function tocarNota(semitom, atraso = 0, forca = 0.8) {
+  window.dispatchEvent(new Event("clavier:atividade"));
   prepararAudio();
   if (contexto.state !== "running") contexto.resume();
 
@@ -193,6 +194,7 @@ function sininho(inicio) {
 }
 
 export function tocarEstalo(quando, acento, tic) {
+  window.dispatchEvent(new Event("clavier:atividade"));
   prepararAudio();
   const frequencia = tic ? 2450 : 2050;
   const volume = acento === "forte" ? 7 : acento === "medio" ? 5 : 3.6;

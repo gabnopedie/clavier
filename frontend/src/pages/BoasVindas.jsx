@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { motion } from "motion/react";
 import { Palco } from "@/components/Palco";
@@ -19,10 +20,22 @@ const SUAVE = [0.22, 1, 0.36, 1];
 
 export function BoasVindas() {
   const { usuario } = useAutenticacao();
+  const [saiuPorInatividade, setSaiuPorInatividade] = useState(() => sessionStorage.getItem("clavier.inatividade") === "sim");
   if (usuario) return <Navigate to="/" replace />;
+
+  function fecharAviso() {
+    sessionStorage.removeItem("clavier.inatividade");
+    setSaiuPorInatividade(false);
+  }
 
   return (
     <>
+      {saiuPorInatividade && (
+        <div className="fixed inset-x-4 top-20 z-50 mx-auto flex max-w-md items-start gap-3 rounded-2xl border border-ouro/40 bg-papel p-4 text-sm text-ebano shadow-lg">
+          <p className="flex-1">por segurança, a sua sessão foi encerrada depois de 10 minutos sem uso. é só entrar de novo.</p>
+          <button type="button" onClick={fecharAviso} className="text-muted-foreground hover:text-ebano" aria-label="fechar aviso">✕</button>
+        </div>
+      )}
       <section className="relative left-1/2 -mt-6 h-[100svh] min-h-[560px] w-screen -translate-x-1/2 overflow-hidden lg:-mt-10">
         <Palco className="absolute inset-x-0 top-0 h-[78%]" />
         <div className="absolute inset-x-0 bottom-0 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:pb-14">
