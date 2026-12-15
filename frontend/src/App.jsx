@@ -7,6 +7,7 @@ import { FundoPartitura } from "@/components/FundoPartitura";
 import { AppRoutes } from "@/routes";
 import { AutenticacaoProvider } from "@/contexts/AutenticacaoContext";
 import { GuardarPrevia } from "@/components/GuardarPrevia";
+import { ConviteInstalar } from "@/components/ConviteInstalar";
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
           </main>
           <Aviso />
           <GuardarPrevia />
+          <ConviteInstalar />
         </BrowserRouter>
       </AutenticacaoProvider>
     </QueryClientProvider>
