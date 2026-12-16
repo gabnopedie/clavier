@@ -50,15 +50,15 @@ export function BoasVindas() {
             >
               <Marca />
             </motion.h1>
-            <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.2, duration: 1 }} className="mt-5 max-w-xl text-ebano sm:text-lg">
+            <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.2, duration: 1 }} className="mt-5 font-heading text-[length:min(1.25rem,calc((100vw-2.5rem)/22.4))] whitespace-nowrap text-ebano italic sm:text-2xl">
               a partitura explicada, para quem ensina e para quem aprende.
             </motion.p>
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.6, duration: 1 }} className="mt-8 flex items-center justify-between gap-2 sm:gap-4">
               <div className="flex gap-2 sm:gap-4">
-                <Link to="/entrar/professor" className="flutuante bg-ebano text-marfim rounded-xl px-2.5 py-2.5 font-heading text-xs whitespace-nowrap italic min-[400px]:text-sm sm:px-6 sm:py-3 sm:text-xl">
+                <Link to="/entrar/professor" className="flutuante bg-ebano text-marfim rounded-xl px-2.5 py-3 font-heading text-[length:min(1.15rem,calc((100vw-8rem)/17.3))] whitespace-nowrap italic sm:px-6 sm:py-3 sm:text-xl">
                   sou professor
                 </Link>
-                <Link to="/entrar/aluno" className="flutuante bg-papel text-ebano dark:bg-[#26231f] rounded-xl px-2.5 py-2.5 font-heading text-xs whitespace-nowrap italic min-[400px]:text-sm sm:px-6 sm:py-3 sm:text-xl">
+                <Link to="/entrar/aluno" className="flutuante bg-papel text-ebano dark:bg-[#26231f] rounded-xl px-2.5 py-3 font-heading text-[length:min(1.15rem,calc((100vw-8rem)/17.3))] whitespace-nowrap italic sm:px-6 sm:py-3 sm:text-xl">
                   sou aluno
                 </Link>
               </div>

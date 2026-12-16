@@ -48,7 +48,7 @@ export function PreviaSemConta() {
       <button
         type="button"
         onClick={() => setAberto(true)}
-        className="luminoso rounded-xl px-2.5 py-2.5 font-heading text-xs whitespace-nowrap italic min-[400px]:text-sm sm:px-6 sm:py-3 sm:text-xl"
+        className="luminoso rounded-xl px-2.5 py-3 font-heading text-[length:min(1.15rem,calc((100vw-8rem)/17.3))] whitespace-nowrap italic sm:px-6 sm:py-3 sm:text-xl"
       >
         decifre sua partitura aqui!
       </button>
