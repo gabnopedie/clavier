@@ -161,6 +161,13 @@ const swagger = {
                 requestBody: { required: true, content: json({ type: 'object', properties: { titulo: { type: 'string' }, compositor: { type: 'string' } } }) },
                 responses: { 200: resposta('análise atualizada', { $ref: '#/components/schemas/Analise' }), 400: resposta('título vazio', erro), 404: resposta('não encontrada', erro) },
             },
+            delete: {
+                tags: ['análises'],
+                summary: 'apaga uma análise do histórico (e tira a peça do repertório dos alunos que a receberam)',
+                security: comToken,
+                parameters: [id],
+                responses: { 204: { description: 'análise apagada' }, 404: resposta('não encontrada', erro) },
+            },
         },
         '/analises/{id}/biografia': {
             patch: {

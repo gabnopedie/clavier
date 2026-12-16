@@ -217,6 +217,12 @@ class AnaliseService {
         };
     }
 
+    async excluir(id, usuario) {
+        const analise = await AnaliseRepository.findById(id);
+        if (!analise || analise.usuarioId !== usuario.id) throw new ErroApp('análise não encontrada.', 404);
+        await AnaliseRepository.delete(id);
+    }
+
     async salvarBiografia(id, usuario, { texto }) {
         const analise = await AnaliseRepository.findById(id);
         if (!analise || analise.usuarioId !== usuario.id) throw new ErroApp('análise não encontrada.', 404);

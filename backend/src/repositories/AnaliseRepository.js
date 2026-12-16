@@ -58,6 +58,10 @@ class AnaliseRepository {
         await analise.update({ dados: { ...dados, biografia } });
         return this.findById(id);
     }
+
+    async delete(id) {
+        return Analise.destroy({ where: { id } });
+    }
 }
 
 module.exports = new AnaliseRepository();

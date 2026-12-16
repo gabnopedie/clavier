@@ -36,6 +36,15 @@ class AnaliseController {
         }
     }
 
+    async delete(req, res) {
+        try {
+            await AnaliseService.excluir(Number(req.params.id), req.usuario);
+            res.status(204).end();
+        } catch (erro) {
+            responderErro(res, erro);
+        }
+    }
+
     async updateBiografia(req, res) {
         try {
             res.status(200).json(await AnaliseService.salvarBiografia(Number(req.params.id), req.usuario, BiografiaDTO.validar(req.body)));

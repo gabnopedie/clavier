@@ -23,6 +23,7 @@ router.get('/analises', autenticar, (req, res) => AnaliseController.getAll(req, 
 router.get('/analises/:id', autenticar, (req, res) => AnaliseController.getById(req, res));
 router.post('/analises', autenticar, uploadMiddleware, (req, res) => AnaliseController.create(req, res));
 router.patch('/analises/:id', autenticar, (req, res) => AnaliseController.update(req, res));
+router.delete('/analises/:id', autenticar, (req, res) => AnaliseController.delete(req, res));
 router.patch('/analises/:id/biografia', autenticar, (req, res) => AnaliseController.updateBiografia(req, res));
 
 router.post('/previas', limitePorIp(3), uploadMiddleware, (req, res) => PreviaController.create(req, res));
