@@ -21,7 +21,7 @@ import panFlute from "@/assets/instrumentos/pan-flute.svg";
 import pipeOrgan from "@/assets/instrumentos/pipe-organ.svg";
 import ringingBell from "@/assets/instrumentos/ringing-bell.svg";
 import saxophone from "@/assets/instrumentos/saxophone.svg";
-import sing from "@/assets/instrumentos/sing.svg";
+import oldMicrophone from "@/assets/instrumentos/old-microphone.svg";
 import tambourine from "@/assets/instrumentos/tambourine.svg";
 import trombone from "@/assets/instrumentos/trombone.svg";
 import trumpet from "@/assets/instrumentos/trumpet.svg";
@@ -63,7 +63,7 @@ const DESENHOS = {
   xilofone: xylophone,
   sinos: ringingBell,
   gongo: gong,
-  voz: sing,
+  voz: oldMicrophone,
 };
 
 export function DesenhoInstrumento({ chave, className }) {
