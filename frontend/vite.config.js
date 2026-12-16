@@ -15,7 +15,7 @@ export default defineConfig({
       manifest: {
         name: 'clavier.',
         short_name: 'clavier.',
-        description: 'partituras para piano, organizadas por nível',
+        description: 'decifre sua partitura: tonalidade, nível e instrumentos na hora.',
         lang: 'pt-BR',
         start_url: '/',
         display: 'standalone',
