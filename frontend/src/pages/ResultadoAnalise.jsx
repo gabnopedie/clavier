@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { motion } from "motion/react";
 import { MedidorNivel } from "@/components/MedidorNivel";
 import { Cartao3D } from "@/components/Cartao3D";
@@ -19,6 +19,7 @@ import { CartaoInstrumento } from "@/components/CartaoInstrumento";
 import { CartaoGenero } from "@/components/CartaoGenero";
 import { FigurasRitmicas } from "@/components/FigurasRitmicas";
 import { Glossario } from "@/components/Glossario";
+import { ExcluirAnalise } from "@/components/ExcluirAnalise";
 
 function resumir(texto, limite = 650) {
   if (texto.length <= limite) return texto;
@@ -41,6 +42,7 @@ function Secao({ titulo, children, atraso = 0 }) {
 export function ResultadoAnalise() {
   const { id } = useParams();
   const { usuario } = useAutenticacao();
+  const navigate = useNavigate();
   const { analise, setAnalise, carregando, erro } = useAnalise(id);
 
   if (carregando) return <p className="text-sm text-muted-foreground">carregando…</p>;
@@ -57,9 +59,12 @@ export function ResultadoAnalise() {
 
   return (
     <motion.article initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-8 lg:space-y-10">
-      <Link to={ehProfessor || analise.podeEditar ? "/" : "/repertorio"} className="inline-block text-sm text-muted-foreground hover:text-ebano">
-        ← {ehProfessor || analise.podeEditar ? "analisar outra partitura" : "meu repertório"}
-      </Link>
+      <div className="flex items-center justify-between gap-4">
+        <Link to={ehProfessor || analise.podeEditar ? "/" : "/repertorio"} className="inline-block text-sm text-muted-foreground hover:text-ebano">
+          ← {ehProfessor || analise.podeEditar ? "analisar outra partitura" : "meu repertório"}
+        </Link>
+        {analise.podeEditar && <ExcluirAnalise analise={analise} depois={() => navigate("/", { replace: true })} />}
+      </div>
 
       <header className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-x-14 lg:gap-y-5">
         <div className="min-w-0 space-y-4">

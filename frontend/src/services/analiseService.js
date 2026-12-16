@@ -26,3 +26,7 @@ export async function salvarBiografia(id, texto) {
   const resposta = await api.patch(`/analises/${id}/biografia`, { texto });
   return resposta.data;
 }
+
+export async function excluirAnalise(id) {
+  await api.delete(`/analises/${id}`);
+}

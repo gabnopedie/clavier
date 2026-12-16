@@ -66,7 +66,7 @@ export function PreviaSemConta() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="font-heading text-3xl text-ebano italic">{previa ? "a sua prévia" : "experimente sem conta"}</p>
-                  <p className="text-sm text-muted-foreground">{previa ? "isto é só o começo da análise." : "envie uma partitura e veja o básico na hora."}</p>
+                  <p className="text-sm text-muted-foreground">{previa ? "isto é só o começo da análise." : "envie uma partitura e veja informações na hora."}</p>
                 </div>
                 <button type="button" onClick={() => setAberto(false)} className="text-muted-foreground hover:text-ebano" aria-label="fechar">✕</button>
               </div>
