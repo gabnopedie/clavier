@@ -1,7 +1,8 @@
 const AnaliseRepository = require('../repositories/AnaliseRepository');
 const RepertorioRepository = require('../repositories/RepertorioRepository');
 const { ErroApp, naoEPartitura } = require('../utils/ErroApp');
-const { lerPartitura } = require('../analise/leitorMusicXml');
+const { lerPartitura, lerPartituras } = require('../analise/leitorMusicXml');
+const { unirPautasSoltas } = require('../analise/juntarPartes');
 const { converterPdf } = require('../analise/conversorPdf');
 const { identificarTonalidade } = require('../analise/tonalidade');
 const { descreverCompasso, identificarAndamento } = require('../analise/ritmo');
@@ -124,11 +125,11 @@ class AnaliseService {
         return achadas[0] ?? identificarObra(pistas).catch(() => null);
     }
 
-    async analisar(arquivo, usuario) {
-        return AnaliseRepository.create(usuario.id, await this.montarAnalise(arquivo));
+    async analisar(arquivo, usuario, avisar) {
+        return AnaliseRepository.create(usuario.id, await this.montarAnalise(arquivo, avisar));
     }
 
-    async montarAnalise(arquivo) {
+    async montarAnalise(arquivo, avisar) {
         if (!arquivo) {
             throw new ErroApp('envie um arquivo pdf ou musicxml no campo "partitura".');
         }
@@ -156,14 +157,15 @@ class AnaliseService {
                           (await this.obraDeColetanea(lido.titulo, [lido.texto])) ??
                           await this.identificarComCandidatos({ titulo: lido.titulo ?? null, compositor: null, arquivo: nomeDoArquivo, candidatos: lido.candidatos ?? [] }),
                       bpm: lido.bpm,
+                      topo: lido.texto,
                   }))
                   .catch(() => null)
             : null;
         let convertido = null;
         let dados;
         try {
-            convertido = ehPdf ? await converterPdf(arquivo) : null;
-            dados = lerPartitura(convertido ?? arquivo);
+            convertido = ehPdf ? await converterPdf(arquivo, avisar) : null;
+            dados = convertido ? unirPautasSoltas(lerPartituras(convertido.partituras)) : lerPartitura(arquivo);
         } catch (erro) {
             if (erro.deitada) throw new ErroApp(erro.message, 422, 'partitura-deitada');
             if (erro.naoEPartitura || !ehPdf) throw naoEPartitura(erro.message);
@@ -179,19 +181,21 @@ class AnaliseService {
         const daImagem = obraPelaImagem ? await obraPelaImagem : null;
         const obraDaImagem = daImagem?.obra ?? null;
         let bpmImpresso = impresso?.bpm ?? daImagem?.bpm ?? null;
+        let topo = impresso?.topo || daImagem?.topo || '';
         let pistas = { titulo: dados.titulo, compositor: dados.compositor, arquivo: nomeDoArquivo };
         if (ehPdf && !temTextoImpresso && !obraDaImagem?.titulo) {
             const lido = convertido?.pagina ? await lerTopoDaPagina(convertido.pagina).catch(() => ({})) : {};
             pistas = { titulo: lido.titulo ?? null, compositor: null, arquivo: nomeDoArquivo, candidatos: lido.candidatos ?? [], texto: lido.texto };
             bpmImpresso ??= lido.bpm ?? null;
+            topo ||= lido.texto ?? '';
         }
         const obraDeHinario = pistas.texto ? await this.obraDeColetanea(pistas.titulo, [pistas.texto]) : null;
         const obra = obraDeHinario ?? obraPeloTexto ? await obraPeloTexto : obraDaImagem?.titulo ? obraDaImagem : await this.identificarComCandidatos(pistas);
 
         const tonalidade = identificarTonalidade(dados.armadura, dados.notas);
         const compasso = descreverCompasso(dados.compasso);
-        const andamento = identificarAndamento(dados.bpm ?? bpmImpresso, dados.palavras);
-        const metricas = calcularMetricas(dados, andamento);
+        const andamento = identificarAndamento(dados.bpm ?? bpmImpresso, [topo, ...dados.palavras]);
+        const metricas = { ...calcularMetricas(dados, andamento), paginas: convertido?.paginas ?? null, paginasSemNotas: convertido?.semNotas ?? 0 };
         const dificuldade = classificarDificuldade(metricas, tonalidade);
         const dicas = gerarDicas({ metricas, tonalidade, compasso, andamento });
         const instrumento = identificarInstrumento(dados.partes, ehPdf);

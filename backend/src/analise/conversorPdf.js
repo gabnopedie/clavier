@@ -6,8 +6,10 @@ const AdmZip = require('adm-zip');
 const { PDFDocument, degrees } = require('pdf-lib');
 
 const AUDIVERIS = process.env.AUDIVERIS_PATH || '/Applications/Audiveris.app/Contents/MacOS/Audiveris';
-const LIMITE_MS = 3 * 60 * 1000;
-const RESOLUCOES = [200, 300];
+const LIMITE_MS = 5 * 60 * 1000;
+const RESOLUCOES = [300, 200];
+const PAGINAS_POR_VEZ = 3;
+const MAXIMO_DE_PAGINAS = 80;
 const GIROS = [90, 270];
 
 function executar(comando, argumentos) {
@@ -21,7 +23,7 @@ async function procurarMxl(pasta) {
     return entradas
         .filter((e) => e.isFile() && e.name.toLowerCase().endsWith('.mxl'))
         .map((e) => path.join(e.parentPath ?? e.path, e.name))
-        .sort();
+        .sort((a, b) => a.localeCompare(b, 'pt', { numeric: true }));
 }
 
 async function imagemDaPrimeiraPagina(pasta) {
@@ -31,21 +33,36 @@ async function imagemDaPrimeiraPagina(pasta) {
     return new AdmZip(path.join(pasta, livro)).getEntry('sheet#1/BINARY.png')?.getData() ?? null;
 }
 
-async function lerComAudiveris(entrada, saida, resolucao) {
+async function contarPaginas(buffer) {
+    const documento = await PDFDocument.load(buffer, { ignoreEncryption: true }).catch(() => null);
+    return documento?.getPageCount() ?? 1;
+}
+
+function dividirEmBlocos(paginas) {
+    const blocos = [];
+    for (let inicio = 1; inicio <= paginas; inicio += PAGINAS_POR_VEZ) {
+        const fim = Math.min(inicio + PAGINAS_POR_VEZ - 1, paginas);
+        blocos.push({ inicio, fim });
+    }
+    return blocos;
+}
+
+async function lerComAudiveris(entrada, saida, resolucao, folhas) {
     try {
         await executar(AUDIVERIS, [
             '-batch',
             '-export',
+            '-swap',
             '-constant',
             `org.audiveris.omr.image.ImageLoading.pdfResolution=${resolucao}`,
             '-output',
             saida,
+            ...(folhas ? ['-sheets', folhas] : []),
             '--',
             entrada,
         ]);
     } catch (erro) {
         if (erro.code === 'ENOENT') throw new Error('o leitor de pdf (audiveris) não está instalado no servidor.');
-        if (erro.killed) throw new Error('a leitura do pdf demorou demais. tente uma partitura menor.');
         return [];
     }
     return procurarMxl(saida).catch(() => []);
@@ -58,7 +75,7 @@ async function estaDeitada(buffer, pasta) {
         for (const pagina of documento.getPages()) pagina.setRotation(degrees((pagina.getRotation().angle + giro) % 360));
         const girado = path.join(pasta, `girado-${giro}.pdf`);
         await fs.writeFile(girado, await documento.save());
-        const achados = await lerComAudiveris(girado, path.join(pasta, `girado-${giro}`), 300);
+        const achados = await lerComAudiveris(girado, path.join(pasta, `girado-${giro}`), 300, '1');
         if (achados.length > 0) return true;
     }
     return false;
@@ -82,47 +99,67 @@ function liberarVez() {
     else convertendo -= 1;
 }
 
-async function converterPdf(arquivo) {
+async function naVez(tarefa) {
     await esperarVez();
     try {
-        return await converterAgora(arquivo);
+        return await tarefa();
     } finally {
         liberarVez();
     }
 }
 
-async function converterAgora(arquivo) {
+async function lerBloco(entrada, pasta, inicio, fim) {
+    const folhas = inicio === fim ? `${inicio}` : `${inicio}-${fim}`;
+    for (const resolucao of RESOLUCOES) {
+        const saida = path.join(pasta, `${folhas}-${resolucao}`);
+        const encontrados = await naVez(() => lerComAudiveris(entrada, saida, resolucao, folhas));
+        if (encontrados.length === 0) continue;
+        const partituras = [];
+        for (const caminho of encontrados) partituras.push({ originalname: path.basename(caminho), buffer: await fs.readFile(caminho) });
+        const pagina = inicio === 1 ? await imagemDaPrimeiraPagina(saida).catch(() => null) : null;
+        await fs.rm(saida, { recursive: true, force: true });
+        return { partituras, pagina };
+    }
+    return null;
+}
+
+async function converterPdf(arquivo, avisar = () => {}) {
     const pasta = await fs.mkdtemp(path.join(os.tmpdir(), 'clavier-'));
     try {
         const entrada = path.join(pasta, 'partitura.pdf');
         await fs.writeFile(entrada, arquivo.buffer);
 
-        let encontrados = [];
-        let saidaUsada = null;
-        for (const resolucao of RESOLUCOES) {
-            const saida = path.join(pasta, String(resolucao));
-            encontrados = await lerComAudiveris(entrada, saida, resolucao);
-            if (encontrados.length > 0) {
-                saidaUsada = saida;
-                break;
+        const paginas = await contarPaginas(arquivo.buffer);
+        if (paginas > MAXIMO_DE_PAGINAS) throw new Error(`este pdf tem ${paginas} páginas. envie uma obra por vez, com até ${MAXIMO_DE_PAGINAS} páginas.`);
+        avisar({ pagina: 0, paginas });
+
+        const partituras = [];
+        let pagina = null;
+        let semNotas = 0;
+        for (const { inicio, fim } of dividirEmBlocos(paginas)) {
+            let lidos = [await lerBloco(entrada, pasta, inicio, fim)];
+            if (!lidos[0] && fim > inicio) {
+                lidos = [];
+                for (let folha = inicio; folha <= fim; folha += 1) lidos.push(await lerBloco(entrada, pasta, folha, folha));
             }
+            for (const lido of lidos) {
+                if (!lido) semNotas += 1;
+                else partituras.push(...lido.partituras);
+                pagina ??= lido?.pagina ?? null;
+            }
+            avisar({ pagina: fim, paginas });
         }
 
-        if (encontrados.length === 0) {
+        if (partituras.length === 0) {
             const erro = new Error('não encontrei pauta nem notas neste pdf.');
             erro.naoEPartitura = true;
-            if (await estaDeitada(arquivo.buffer, pasta)) {
+            if (await naVez(() => estaDeitada(arquivo.buffer, pasta))) {
                 erro.message = 'esta partitura parece estar deitada. gire a página para a posição de leitura e envie de novo.';
                 erro.deitada = true;
             }
             throw erro;
         }
-
-        return {
-            originalname: arquivo.originalname.replace(/\.pdf$/i, '.mxl'),
-            buffer: await fs.readFile(encontrados[0]),
-            pagina: await imagemDaPrimeiraPagina(saidaUsada).catch(() => null),
-        };
+        return { partituras, pagina, paginas, semNotas };
     } finally {
         await fs.rm(pasta, { recursive: true, force: true });
     }

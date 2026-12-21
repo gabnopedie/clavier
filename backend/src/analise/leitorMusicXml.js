@@ -1,5 +1,6 @@
 const AdmZip = require('adm-zip');
 const { XMLParser } = require('fast-xml-parser');
+const { juntarPartes } = require('./juntarPartes');
 
 const LISTAS = ['part', 'measure', 'note', 'direction', 'direction-type', 'creator', 'attributes', 'words', 'sound', 'clef', 'score-part', 'score-instrument', 'midi-instrument'];
 
@@ -63,6 +64,11 @@ function texto(valor) {
     return valor;
 }
 
+function semModelo(valor) {
+    const lido = String(valor ?? '').trim();
+    return /^(music21.*|composer.*|compositor.*|arranger|arranjador|title|t[íi]tulo|untitled.*|sem t[íi]tulo|unknown|desconhecido)$/i.test(lido) ? null : lido || null;
+}
+
 function paraMidi(pitch) {
     const passo = PASSOS[pitch.step];
     const alteracao = Number(pitch.alter ?? 0);
@@ -75,8 +81,8 @@ function extrairDados(xml) {
     if (!raiz || !raiz.part) throw new Error('o arquivo não parece ser um musicxml válido');
 
     const dados = {
-        titulo: texto(raiz.work?.['work-title']) ?? texto(raiz['movement-title']),
-        compositor: texto(raiz.identification?.creator?.find((c) => c['@_type'] === 'composer')) ?? null,
+        titulo: semModelo(texto(raiz.work?.['work-title'])) ?? semModelo(texto(raiz['movement-title'])),
+        compositor: semModelo(texto(raiz.identification?.creator?.find((c) => c['@_type'] === 'composer'))),
         armadura: null,
         compasso: null,
         bpm: null,
@@ -106,6 +112,7 @@ function extrairDados(xml) {
     raiz.part.forEach((parte, indiceParte) => {
         let divisoes = 1;
         let tempo = 0;
+        let quintas = 0;
         const infoDaParte = { ...nomes[parte['@_id']], pautas: 1, claves: [], letra: false, percussao: false, grave: null, agudo: null };
         dados.partes.push(infoDaParte);
         dados.compassos = Math.max(dados.compassos, parte.measure.length);
@@ -117,9 +124,10 @@ function extrairDados(xml) {
                 for (const clave of atributos.clef ?? []) {
                     if (clave.sign && !infoDaParte.claves.includes(clave.sign)) infoDaParte.claves.push(clave.sign);
                 }
-                if (atributos.key && !dados.armadura) {
+                if (atributos.key) {
                     const chave = Array.isArray(atributos.key) ? atributos.key[0] : atributos.key;
-                    dados.armadura = { quintas: Number(chave.fifths ?? 0), modo: chave.mode ?? null };
+                    quintas = Number(chave.fifths ?? 0);
+                    dados.armadura ??= { quintas, modo: chave.mode ?? null };
                 }
                 if (atributos.time && !dados.compasso) {
                     const formula = Array.isArray(atributos.time) ? atributos.time[0] : atributos.time;
@@ -183,6 +191,7 @@ function extrairDados(xml) {
                         grau: 7 * Number(nota.pitch.octave) + LETRAS.indexOf(nota.pitch.step),
                         duracao,
                         acorde,
+                        quintas,
                         acidente: nota.accidental !== undefined,
                         pauta: `${indiceParte}-${nota.staff ?? 1}`,
                         compasso: indiceCompasso,
@@ -202,4 +211,18 @@ function lerPartitura(arquivo) {
     return extrairDados(textoDoArquivo(arquivo));
 }
 
-module.exports = { lerPartitura };
+function lerPartituras(arquivos) {
+    const trechos = [];
+    let ultimoErro = null;
+    for (const arquivo of arquivos) {
+        try {
+            trechos.push(lerPartitura(arquivo));
+        } catch (erro) {
+            ultimoErro = erro;
+        }
+    }
+    if (trechos.length === 0) throw ultimoErro;
+    return juntarPartes(trechos);
+}
+
+module.exports = { lerPartitura, lerPartituras };
