@@ -10,7 +10,7 @@ const sequelize = new Sequelize(
         dialect: 'mysql',
         logging: false,
         pool: { max: 10 },
-        dialectOptions: { allowPublicKeyRetrieval: true },
+        dialectOptions: { allowPublicKeyRetrieval: true, ...(process.env.DB_SSL && { ssl: {} }) },
         define: { timestamps: false, freezeTableName: true },
     }
 );

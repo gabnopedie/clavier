@@ -64,7 +64,7 @@ async function estaDeitada(buffer, pasta) {
     return false;
 }
 
-const AO_MESMO_TEMPO = 2;
+const AO_MESMO_TEMPO = Number(process.env.LEITURAS_AO_MESMO_TEMPO) || 2;
 let convertendo = 0;
 const fila = [];
 
