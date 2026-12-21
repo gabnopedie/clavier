@@ -24,6 +24,7 @@ async function acompanhar(chave, aoAvancar) {
     if (leitura?.situacao === "pronta") return leitura;
     if (leitura?.situacao === "erro") throw { response: { data: leitura } };
     if (leitura) aoAvancar?.(leitura);
+    window.dispatchEvent(new Event("clavier:atividade"));
     await new Promise((continuar) => setTimeout(continuar, INTERVALO));
   }
 }
