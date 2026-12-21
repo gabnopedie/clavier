@@ -135,6 +135,11 @@ export function ResultadoAnalise() {
               </div>
               <CartaoInfo titulo="compasso" valor={compasso.formula} detalhe={compasso.tipo} />
               <CartaoInfo titulo="andamento" valor={andamento.bpm ? `${andamento.bpm} bpm` : "livre"} detalhe={[andamento.indicacao, andamento.descricao].filter(Boolean).join(" · ")} />
+              {analise.tipo && (
+                <div className="col-span-2">
+                  <CartaoInfo titulo="tipo de peça · beta" valor={analise.tipo.nome} detalhe={analise.tipo.motivo} />
+                </div>
+              )}
             </dl>
           </Surgir>
 
