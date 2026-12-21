@@ -18,6 +18,7 @@ router.post('/autenticacao/esqueci-senha', (req, res) => AutenticacaoController.
 router.post('/autenticacao/nova-senha', (req, res) => AutenticacaoController.trocarSenha(req, res));
 router.get('/autenticacao/eu', autenticar, (req, res) => AutenticacaoController.eu(req, res));
 router.patch('/autenticacao/eu/foto', autenticar, (req, res) => AutenticacaoController.trocarFoto(req, res));
+router.patch('/autenticacao/eu/situacao', autenticar, (req, res) => AutenticacaoController.mudarSituacao(req, res));
 
 router.get('/analises', autenticar, (req, res) => AnaliseController.getAll(req, res));
 router.get('/analises/:id', autenticar, (req, res) => AnaliseController.getById(req, res));

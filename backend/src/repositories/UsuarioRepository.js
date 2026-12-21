@@ -1,4 +1,4 @@
-const { fn, col, literal } = require('sequelize');
+const { fn, col, literal, Op } = require('sequelize');
 const { Usuario, Repertorio } = require('../entities');
 
 class UsuarioRepository {
@@ -11,7 +11,7 @@ class UsuarioRepository {
     }
 
     async findProfessorPorCodigo(codigo) {
-        return Usuario.findOne({ where: { codigo_turma: codigo, perfil: 'professor' }, raw: true });
+        return Usuario.findOne({ where: { codigo_turma: codigo, perfil: 'professor', situacao: 'ativa' }, raw: true });
     }
 
     async findAlunosDoProfessor(professorId) {
@@ -27,7 +27,7 @@ class UsuarioRepository {
                 [literal("coalesce(sum(`repertorioDoAluno`.`status` = 'concluida'), 0)"), 'concluidas'],
             ],
             include: [{ model: Repertorio, as: 'repertorioDoAluno', attributes: [] }],
-            where: { professor_id: professorId, perfil: 'aluno' },
+            where: { professor_id: professorId, perfil: 'aluno', situacao: 'ativa' },
             group: ['Usuario.id'],
             order: [['nome', 'ASC']],
             raw: true,
@@ -65,6 +65,15 @@ class UsuarioRepository {
     async updateFoto(id, foto) {
         await Usuario.update({ foto }, { where: { id } });
         return this.findById(id);
+    }
+
+    async updateSituacao(id, situacao) {
+        await Usuario.update({ situacao, situacao_desde: situacao === 'ativa' ? null : new Date() }, { where: { id } });
+        return this.findById(id);
+    }
+
+    async deleteExcluidosAntesDe(limite) {
+        return Usuario.destroy({ where: { situacao: 'excluida', situacao_desde: { [Op.lt]: limite } } });
     }
 
     async updateProfessor(id, professorId) {

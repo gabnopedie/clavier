@@ -137,6 +137,15 @@ const swagger = {
                 responses: { 200: resposta('foto trocada', { $ref: '#/components/schemas/Usuario' }), 400: resposta('imagem inválida', erro) },
             },
         },
+        '/autenticacao/eu/situacao': {
+            patch: {
+                tags: ['autenticação'],
+                summary: 'desativa a conta ou manda para a lixeira por 30 dias',
+                security: comToken,
+                requestBody: { required: true, content: json({ type: 'object', properties: { situacao: { type: 'string', enum: ['desativada', 'excluida'] }, senha: { type: 'string' } } }) },
+                responses: { 200: resposta('situação trocada', { type: 'object' }), 400: resposta('senha incorreta', erro) },
+            },
+        },
         '/analises': {
             get: { tags: ['análises'], summary: 'lista as análises do usuário', security: comToken, responses: { 200: resposta('análises', { type: 'array', items: { $ref: '#/components/schemas/Analise' } }) } },
             post: {

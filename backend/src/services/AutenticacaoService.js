@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const UsuarioRepository = require('../repositories/UsuarioRepository');
 const CodigoRepository = require('../repositories/CodigoRepository');
 const EmailService = require('./EmailService');
+const { dataDeExclusao } = require('./ContaService');
 const { verificacaoLigada } = require('./EmailService');
 const { ErroApp } = require('../utils/ErroApp');
 const SEGREDO = () => process.env.JWT_SECRET || 'clavier-desenvolvimento';
@@ -57,10 +58,15 @@ class AutenticacaoService {
         return { pendente: 'cadastro', email: usuario.email };
     }
 
-    async entrar({ email, senha }) {
+    async entrar({ email, senha, reativar }) {
         const usuario = await UsuarioRepository.findByEmailComSenha(email);
         if (!usuario || !(await bcrypt.compare(senha, usuario.senha_hash))) {
             throw new ErroApp('e-mail ou senha incorretos.', 401);
+        }
+
+        if (usuario.situacao !== 'ativa') {
+            if (!reativar) return { situacao: usuario.situacao, apagadaEm: dataDeExclusao(usuario) };
+            await UsuarioRepository.updateSituacao(usuario.id, 'ativa');
         }
 
         const pedirCodigo = (tipo) =>
@@ -128,6 +134,7 @@ class AutenticacaoService {
         if (!usuario) throw new ErroApp('código incorreto.');
         await this.conferirCodigo(usuario, 'senha', codigo);
         await UsuarioRepository.updateSenha(usuario.id, await bcrypt.hash(senha, 10));
+        if (usuario.situacao !== 'ativa') await UsuarioRepository.updateSituacao(usuario.id, 'ativa');
         return this.sessao(usuario);
     }
 
@@ -144,7 +151,7 @@ class AutenticacaoService {
         try {
             const { id } = jwt.verify(token, SEGREDO());
             const usuario = await UsuarioRepository.findById(id);
-            return usuario ? publico(usuario) : null;
+            return usuario?.situacao === 'ativa' ? publico(usuario) : null;
         } catch {
             return null;
         }

@@ -15,6 +15,8 @@ Usuario.init(
         professor_id: { type: DataTypes.INTEGER, allowNull: true },
         foto: { type: DataTypes.TEXT('medium'), allowNull: true },
         email_verificado: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+        situacao: { type: DataTypes.ENUM('ativa', 'desativada', 'excluida'), allowNull: false, defaultValue: 'ativa' },
+        situacao_desde: { type: DataTypes.DATE, allowNull: true },
         criado_em: { type: DataTypes.DATE },
     },
     {

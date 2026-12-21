@@ -1,9 +1,10 @@
 const { ErroApp } = require('../utils/ErroApp');
 
 class EntradaDTO {
-    constructor({ email, senha } = {}) {
+    constructor({ email, senha, reativar } = {}) {
         this.email = typeof email === 'string' ? email.trim().toLowerCase() : '';
         this.senha = typeof senha === 'string' ? senha : '';
+        this.reativar = reativar === true;
     }
 
     static validar(dados) {

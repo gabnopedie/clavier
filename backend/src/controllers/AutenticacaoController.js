@@ -1,4 +1,5 @@
 const AutenticacaoService = require('../services/AutenticacaoService');
+const ContaService = require('../services/ContaService');
 const { responderErro } = require('../utils/ErroApp');
 const { CadastroDTO } = require('../dtos/CadastroDTO');
 const { EntradaDTO } = require('../dtos/EntradaDTO');
@@ -7,6 +8,7 @@ const { ConfirmacaoDTO } = require('../dtos/ConfirmacaoDTO');
 const { ReenvioDTO } = require('../dtos/ReenvioDTO');
 const { RecuperacaoDTO } = require('../dtos/RecuperacaoDTO');
 const { NovaSenhaDTO } = require('../dtos/NovaSenhaDTO');
+const { SituacaoDTO } = require('../dtos/SituacaoDTO');
 
 class AutenticacaoController {
     async cadastrar(req, res) {
@@ -60,6 +62,14 @@ class AutenticacaoController {
     async trocarFoto(req, res) {
         try {
             res.status(200).json(await AutenticacaoService.trocarFoto(req.usuario, FotoDTO.validar(req.body)));
+        } catch (erro) {
+            responderErro(res, erro);
+        }
+    }
+
+    async mudarSituacao(req, res) {
+        try {
+            res.status(200).json(await ContaService.mudarSituacao(req.usuario, SituacaoDTO.validar(req.body)));
         } catch (erro) {
             responderErro(res, erro);
         }
