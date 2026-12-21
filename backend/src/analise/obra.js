@@ -1,4 +1,5 @@
 const { identificarCompositor, PERIODOS } = require('./compositores');
+const { soGenerico } = require('./catalogo');
 
 const CABECALHOS = { 'user-agent': 'clavier/1.0 (https://clavier.com.br)' };
 const cache = new Map();
@@ -22,7 +23,7 @@ function limparNomeDoArquivo(nome) {
 
 function semOCompositor(texto, nome) {
     if (!nome) return texto;
-    const partes = nome.toLowerCase().split(/\s+/);
+    const partes = nome.toLowerCase().split(/\s+/).filter((p) => p.length > 3);
     const limpo = texto
         .split(' ')
         .filter((palavra) => !partes.includes(palavra.toLowerCase()))
@@ -31,8 +32,13 @@ function semOCompositor(texto, nome) {
     return limpo || texto;
 }
 
-async function pedir(url) {
+async function pedir(url, tentarDeNovo = true) {
     const resposta = await fetch(url, { headers: CABECALHOS, signal: AbortSignal.timeout(6000) });
+    if (resposta.status === 429 && tentarDeNovo) {
+        const espera = Math.min(Number(resposta.headers.get('retry-after')) || 2, 5);
+        await new Promise((resolve) => setTimeout(resolve, espera * 1000));
+        return pedir(url, false);
+    }
     if (!resposta.ok) throw new Error(`wikimedia respondeu ${resposta.status}`);
     return resposta.json();
 }
@@ -128,12 +134,37 @@ function nomesDe(entidade, extra) {
     return normalizar([extra, ...Object.values(entidade?.labels ?? {}).map((l) => l.value), ...valores(entidade, 'P1476').map((v) => v.text)].join(' '));
 }
 
+function numeros(texto) {
+    return normalizar(texto).match(/\d+/g) ?? [];
+}
+
 function combina(entidade, extra, titulo) {
-    const buscadas = palavras(titulo);
+    const buscadas = palavras(titulo).filter((p) => !/\d/.test(p));
     if (buscadas.length === 0) return false;
+    if (soGenerico(titulo) && !/\d|\b(in|em|en) \p{L}/iu.test(titulo)) return false;
     const nomes = nomesDe(entidade, extra);
     const achadas = new Set(palavras(nomes));
-    return buscadas.some((p) => achadas.has(p) || (SEM_ESPACOS.test(p) && nomes.includes(p)));
+    const numerosDoNome = numeros(nomes);
+    if (!numeros(titulo).every((n) => numerosDoNome.includes(n))) return false;
+    const batem = buscadas.filter((p) => achadas.has(p) || (SEM_ESPACOS.test(p) && nomes.includes(p)));
+    return batem.length / buscadas.length >= 0.6;
+}
+
+function mesmoTitulo(entidade, extra, titulo) {
+    const buscadas = palavras(titulo);
+    if (soGenerico(titulo)) return false;
+    const nomes = [extra, ...Object.values(entidade?.labels ?? {}).map((l) => l.value), ...valores(entidade, 'P1476').map((v) => v.text)];
+    return nomes.some((nome) => {
+        const doNome = palavras(nome);
+        return doNome.length === buscadas.length && buscadas.every((p) => doNome.includes(p));
+    });
+}
+
+async function autorDaObra(entidade, autor) {
+    const ids = valores(entidade, 'P86').map((v) => v.id);
+    if (!autor) return ids[0];
+    const autores = await entidades(ids);
+    return ids.find((id) => mesmoAutor(autor, autores[id]));
 }
 
 async function pesquisarWikidata(termo, limite = 7) {
@@ -145,19 +176,27 @@ async function pesquisarWikidata(termo, limite = 7) {
     return ids.map((id) => achadas[id]).filter(Boolean);
 }
 
-async function acharObra(termos, titulo) {
+async function escolherObra(opcoes, titulo, autor) {
+    for (const { entidade, nome } of opcoes) {
+        if (valores(entidade, 'P86').length === 0) continue;
+        if (!autor && mesmoTitulo(entidade, nome, titulo)) return entidade;
+        if (autor && combina(entidade, nome, titulo) && (await autorDaObra(entidade, autor))) return entidade;
+    }
+    return null;
+}
+
+async function acharObra(termos, titulo, autor) {
     for (const idioma of ['pt', 'en']) {
         const paginas = await pesquisar(idioma, termos[0]);
         const ids = paginas.map((p) => p.pageprops?.wikibase_item).filter(Boolean);
         const achadas = await entidades(ids);
-        const pagina = paginas.find((p) => {
-            const entidade = achadas[p.pageprops?.wikibase_item];
-            return valores(entidade, 'P86').length > 0 && combina(entidade, p.title, titulo);
-        });
-        if (pagina) return { pagina, idioma, entidade: achadas[pagina.pageprops.wikibase_item] };
+        const opcoes = paginas.map((p) => ({ entidade: achadas[p.pageprops?.wikibase_item], nome: p.title }));
+        const entidade = await escolherObra(opcoes, titulo, autor);
+        if (entidade) return { pagina: paginas.find((p) => p.pageprops?.wikibase_item === entidade.id), idioma, entidade };
     }
     for (const termo of termos) {
-        const entidade = (await pesquisarWikidata(termo)).find((e) => valores(e, 'P86').length > 0 && combina(e, null, titulo));
+        const opcoes = (await pesquisarWikidata(termo)).map((e) => ({ entidade: e, nome: null }));
+        const entidade = await escolherObra(opcoes, titulo, autor);
         if (entidade) return { pagina: { title: rotulo(entidade) }, idioma: null, entidade };
     }
     return null;
@@ -185,6 +224,19 @@ function nomeParecido(lido, nome) {
     return batem.length > 0 && batem.length / lidas.length >= 0.7;
 }
 
+function mesmoAutor(lido, pessoa) {
+    const emOrdem = lido.includes(',') ? lido.split(',').reverse().join(' ') : lido;
+    const lidas = normalizar(emOrdem).split(/[^\p{L}]+/u).filter(Boolean);
+    return Object.values(pessoa?.labels ?? {}).some(({ value }) => {
+        if (!nomeParecido(emOrdem, value)) return false;
+        if (lidas.length === 1) return true;
+        const doNome = normalizar(value).split(/[^\p{L}]+/u).filter(Boolean);
+        if (distancia(lidas.at(-1), doNome.at(-1)) > 1) return false;
+        const comecaIgual = doNome[0].startsWith(lidas[0]) || distancia(lidas[0], doNome[0]) <= 1;
+        return comecaIgual || (lidas.length === 2 && doNome.at(-2) === lidas[0]);
+    });
+}
+
 async function acharAutorAproximado(nome) {
     const termos = normalizar(nome)
         .split(/[^\p{L}]+/u)
@@ -195,7 +247,7 @@ async function acharAutorAproximado(nome) {
     const buscas = [...new Set([termos.join(' '), ...termos])].slice(0, 4);
     for (const busca of buscas) {
         const pessoas = await pesquisarWikidata(`${busca} haswbstatement:${oficios}`, 10);
-        const achada = pessoas.find((e) => Object.values(e.labels ?? {}).some((l) => nomeParecido(nome, l.value)));
+        const achada = pessoas.find((e) => mesmoAutor(nome, e));
         if (achada) return achada.id;
     }
     return null;
@@ -212,9 +264,9 @@ function ehPessoa(entidade) {
 }
 
 async function acharCompositor(nome) {
-    const pessoas = (await pesquisarWikidata(nome)).filter((e) => ehPessoa(e) && combina(e, null, nome));
+    const pessoas = (await pesquisarWikidata(nome)).filter((e) => ehPessoa(e) && mesmoAutor(nome, e));
     const musico = pessoas.find((e) => valores(e, 'P106').some((v) => OFICIOS.has(v.id)));
-    return (musico ?? pessoas[0])?.id ?? null;
+    return musico?.id ?? null;
 }
 
 function tituloOriginal(entidade, pagina) {
@@ -241,10 +293,10 @@ async function montarObra({ titulo, compositor, arquivo }) {
     if (!/\p{L}/u.test(termo)) return null;
 
     const termos = [...new Set([termo, tituloBuscado].filter((t) => /\p{L}/u.test(t)))];
-    const achada = await acharObra(termos, tituloBuscado);
+    const achada = await acharObra(termos, tituloBuscado, nomeDoAutor);
     if (achada) {
         const { pagina, idioma, entidade } = achada;
-        const autor = await fichaDoCompositor(valores(entidade, 'P86')[0].id);
+        const autor = await fichaDoCompositor(await autorDaObra(entidade, nomeDoAutor));
         const resumo = idioma === 'pt' && pagina.extract ? { texto: pagina.extract, link: pagina.fullurl } : await resumoDaWikipedia(entidade).catch(() => ({}));
         return {
             titulo: melhorTitulo(titulo, tituloOriginal(entidade, pagina)),
