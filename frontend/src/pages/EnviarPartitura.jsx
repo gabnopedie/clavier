@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { AreaEnvio } from "@/components/AreaEnvio";
 import { ItemAnalise } from "@/components/ItemAnalise";
 import { useAnalises } from "@/dados/useAnalises";
-import { enviarPartitura } from "@/services/analiseService";
+import { enviarPartitura, descreverProgresso } from "@/services/leituraService";
 import { consultas } from "@/lib/consultas";
 import { Marca } from "@/components/Marca";
 import { AvisoNaoPartitura } from "@/components/AvisoNaoPartitura";
@@ -16,6 +16,7 @@ export function EnviarPartitura() {
   const navigate = useNavigate();
   const [arquivo, setArquivo] = useState(null);
   const [enviando, setEnviando] = useState(false);
+  const [progresso, setProgresso] = useState(null);
   const [erro, setErro] = useState("");
   const [aviso, setAviso] = useState(null);
   const fecharAviso = useCallback(() => setAviso(null), []);
@@ -25,9 +26,10 @@ export function EnviarPartitura() {
     e.preventDefault();
     if (!arquivo) return;
     setEnviando(true);
+    setProgresso(null);
     setErro("");
     try {
-      const analise = await enviarPartitura(arquivo);
+      const analise = await enviarPartitura(arquivo, setProgresso);
       consultas.invalidateQueries({ queryKey: ["analises"] });
       navigate(`/analises/${analise.id}`);
     } catch (falha) {
@@ -69,8 +71,9 @@ export function EnviarPartitura() {
           />
           {erro && <p className="text-sm text-destructive">{erro}</p>}
           <Button type="submit" disabled={!arquivo || enviando} className="h-12 w-full rounded-xl text-base">
-            {enviando ? (/\.pdf$/i.test(arquivo.name) ? "lendo o pdf, pode levar um minuto…" : "analisando…") : "analisar partitura"}
+            {enviando ? descreverProgresso(progresso) : "analisar partitura"}
           </Button>
+          {enviando && progresso?.paginas > 3 && <p className="text-center text-xs text-muted-foreground">é uma obra longa: pode levar alguns minutos. deixe esta página aberta.</p>}
         </form>
       </div>
 

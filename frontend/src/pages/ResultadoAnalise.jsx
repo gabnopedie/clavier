@@ -39,6 +39,11 @@ function Secao({ titulo, children, atraso = 0 }) {
   );
 }
 
+function descreverArmadura(tonalidade) {
+  if (tonalidade.foraDaArmadura) return `deduzida pelas notas: a armadura (${tonalidade.armadura}) não indica este tom`;
+  return `armadura: ${tonalidade.armadura}${tonalidade.modoDeduzido ? ", modo deduzido pelas notas da peça" : ""}`;
+}
+
 export function ResultadoAnalise() {
   const { id } = useParams();
   const { usuario } = useAutenticacao();
@@ -131,7 +136,7 @@ export function ResultadoAnalise() {
           <Surgir atraso={0.1}>
             <dl className="grid grid-cols-2 gap-3">
               <div className="col-span-2">
-                <CartaoInfo titulo="tonalidade" valor={tonalidade.nome} detalhe={`armadura: ${tonalidade.armadura}${tonalidade.modoDeduzido ? ", modo deduzido pela nota final do baixo" : ""}`} />
+                <CartaoInfo titulo="tonalidade" valor={tonalidade.nome} detalhe={descreverArmadura(tonalidade)} />
               </div>
               <CartaoInfo titulo="compasso" valor={compasso.formula} detalhe={compasso.tipo} />
               <CartaoInfo titulo="andamento" valor={andamento.bpm ? `${andamento.bpm} bpm` : "livre"} detalhe={[andamento.indicacao, andamento.descricao].filter(Boolean).join(" · ")} />
@@ -204,6 +209,7 @@ export function ResultadoAnalise() {
 
           <Secao titulo={null}>
             <h2 className="rotulo text-muted-foreground">o que a análise mediu</h2>
+            {metricas.paginasSemNotas > 0 && <p className="text-sm text-muted-foreground">não encontrei notas em {metricas.paginasSemNotas} de {metricas.paginas} páginas. se não for capa ou texto, a análise pode estar incompleta.</p>}
             <dl className="grid grid-cols-3 gap-2 text-center">
               <CartaoInfo titulo="notas" valor={metricas.totalNotas} />
               <CartaoInfo titulo="compassos" valor={metricas.compassos} />

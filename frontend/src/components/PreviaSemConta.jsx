@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { AreaEnvio } from "@/components/AreaEnvio";
-import { fazerPrevia } from "@/services/previaService";
+import { fazerPrevia, descreverProgresso } from "@/services/leituraService";
 
 const BLOQUEADOS = ["a escala para ouvir e o metrônomo", "dicas de estudo e de expressão", "figuras rítmicas e glossário ilustrado", "a história da peça e do compositor"];
 
@@ -22,12 +22,14 @@ export function PreviaSemConta() {
   const [previa, setPrevia] = useState(null);
   const [erro, setErro] = useState("");
   const [lendo, setLendo] = useState(false);
+  const [progresso, setProgresso] = useState(null);
 
   async function decifrar() {
     setErro("");
     setLendo(true);
+    setProgresso(null);
     try {
-      const resultado = await fazerPrevia(arquivo);
+      const resultado = await fazerPrevia(arquivo, setProgresso);
       sessionStorage.setItem("clavier.previa", resultado.chave);
       setPrevia(resultado);
     } catch (falha) {
@@ -76,9 +78,9 @@ export function PreviaSemConta() {
                   <AreaEnvio arquivo={arquivo} onSelecionar={setArquivo} />
                   {erro && <p className="text-sm text-destructive">{erro}</p>}
                   <button type="button" disabled={!arquivo || lendo} onClick={decifrar} className="flutuante w-full rounded-xl bg-ebano px-6 py-3 font-heading text-xl text-marfim italic disabled:opacity-50">
-                    {lendo ? "lendo a partitura…" : "decifrar"}
+                    {lendo ? descreverProgresso(progresso) : "decifrar"}
                   </button>
-                  {lendo && <p className="text-center text-xs text-muted-foreground">pdfs podem levar até um minuto.</p>}
+                  {lendo && <p className="text-center text-xs text-muted-foreground">{progresso?.paginas > 3 ? "é uma obra longa: pode levar alguns minutos. deixe esta página aberta." : "pdfs podem levar até um minuto."}</p>}
                 </>
               )}
 
