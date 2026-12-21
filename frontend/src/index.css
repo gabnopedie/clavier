@@ -187,17 +187,24 @@ body {
   --ladrilho: calc(max(100cqw, 720px) * 1244 / 1400);
   width: max(100cqw, 720px);
   height: calc(100cqh + var(--ladrilho));
-  background: url("./assets/fundo-claro.webp") top left / 100% auto repeat-y;
   will-change: transform;
   animation: subir-ladrilho 90s linear infinite;
-
-  @media (prefers-color-scheme: dark) {
-    background-image: url("./assets/fundo-escuro.webp");
-  }
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
+}
+
+@utility fundo-claro {
+  position: absolute;
+  inset: 0;
+  background: url("./assets/fundo-claro.webp") top left / 100% auto repeat-y;
+}
+
+@utility fundo-escuro {
+  position: absolute;
+  inset: 0;
+  background: url("./assets/fundo-escuro.webp") top left / 100% auto repeat-y;
 }
 
 @utility retrato {

@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { useModoEscuro } from "@/lib/modoEscuro";
 import pavaneClara from "@/assets/pavane-clara.webp";
 import pavaneEscura from "@/assets/pavane-escura.webp";
 
 const PROPORCAO = 1400 / 1244;
 const MARGEM = 1.12;
 
-function carregarPapel() {
-  const textura = new THREE.TextureLoader().load(window.matchMedia("(prefers-color-scheme: dark)").matches ? pavaneEscura : pavaneClara);
+function carregarPapel(imagem, gl) {
+  const textura = new THREE.TextureLoader().load(imagem, (pronta) => gl.initTexture(pronta));
   textura.colorSpace = THREE.SRGBColorSpace;
   textura.anisotropy = 8;
   textura.wrapT = THREE.RepeatWrapping;
@@ -17,18 +18,21 @@ function carregarPapel() {
 
 function Folha({ rolagem }) {
   const malha = useRef(null);
-  const { viewport, clock } = useThree();
-  const textura = useMemo(() => carregarPapel(), []);
+  const { viewport, clock, gl } = useThree();
+  const escuro = useModoEscuro();
+  const papeis = useMemo(() => ({ claro: carregarPapel(pavaneClara, gl), escuro: carregarPapel(pavaneEscura, gl) }), [gl]);
+  const textura = escuro ? papeis.escuro : papeis.claro;
   const geometria = useMemo(() => new THREE.PlaneGeometry(1, 1, 40, 40), []);
-  const material = useMemo(() => new THREE.MeshStandardMaterial({ map: textura, roughness: 0.95, transparent: true, opacity: 0 }), [textura]);
+  const material = useMemo(() => new THREE.MeshStandardMaterial({ map: papeis.claro, roughness: 0.95, transparent: true, opacity: 0 }), [papeis]);
 
   useEffect(
     () => () => {
       geometria.dispose();
       material.dispose();
-      textura.dispose();
+      papeis.claro.dispose();
+      papeis.escuro.dispose();
     },
-    [geometria, material, textura],
+    [geometria, material, papeis],
   );
 
   useFrame(({ pointer }, delta) => {
@@ -45,7 +49,10 @@ function Folha({ rolagem }) {
     folha.rotation.x = pointer.y * 0.03;
     folha.rotation.y = pointer.x * 0.04;
     folha.material.opacity = entrada;
-    folha.material.map.offset.y = (folha.material.map.offset.y - delta * 0.008 + 1) % 1;
+    const subida = (papeis.claro.offset.y - delta * 0.008 + 1) % 1;
+    papeis.claro.offset.y = subida;
+    papeis.escuro.offset.y = subida;
+    folha.material.map = textura;
 
     const posicoes = folha.geometry.attributes.position;
     for (let i = 0; i < posicoes.count; i++) {
