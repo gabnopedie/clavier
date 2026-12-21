@@ -18,6 +18,7 @@ const { acharColetanea, ehColetanea, fichaDaColetanea } = require('../analise/co
 const { identificarInstrumento } = require('../analise/instrumento');
 const { montarGlossario } = require('../analise/glossario');
 const { identificarGenero } = require('../analise/genero');
+const { medirPadroes, identificarTipo } = require('../analise/tipoDePeca');
 
 const LETRAS_DE_DOCUMENTO = 2000;
 const MINIMO_DE_NOTAS = 8;
@@ -83,6 +84,7 @@ class AnaliseService {
             carater,
             expressao: gerarExpressao({ ...completa, periodo: compositor?.periodo, carater }),
             genero: identificarGenero({ titulo: completa.titulo, coletanea: completa.obra?.coletanea, palavras: completa.palavras }),
+            tipo: identificarTipo(completa),
             glossario: montarGlossario(completa),
             paraVoce: usuario.perfil === 'aluno' ? relacionarComAluno(analise.dificuldade.pontuacao, usuario.nivel, analise.id) : null,
         };
@@ -207,6 +209,7 @@ class AnaliseService {
             andamento,
             dificuldade,
             metricas,
+            padroes: medirPadroes(dados.notas),
             dicas,
             instrumento,
             simbolos: dados.simbolos,

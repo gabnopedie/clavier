@@ -10,6 +10,7 @@ const parser = new XMLParser({
 });
 
 const PASSOS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const LETRAS = 'CDEFGAB';
 
 function textoDoArquivo(arquivo) {
     if (!arquivo.originalname.toLowerCase().endsWith('.mxl')) {
@@ -179,6 +180,7 @@ function extrairDados(xml) {
                     infoDaParte.agudo = Math.max(infoDaParte.agudo ?? midi, midi);
                     dados.notas.push({
                         midi,
+                        grau: 7 * Number(nota.pitch.octave) + LETRAS.indexOf(nota.pitch.step),
                         duracao,
                         acorde,
                         acidente: nota.accidental !== undefined,
