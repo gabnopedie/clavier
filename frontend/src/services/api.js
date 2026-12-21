@@ -18,10 +18,15 @@ api.interceptors.response.use(
     if (erro.response?.status === 401 && localStorage.getItem(CHAVE_TOKEN)) {
       window.dispatchEvent(new Event("clavier:sessao-expirada"));
     }
+    const { config } = erro;
+    if (!erro.response && config && !config.repetida && (config.method === "get" || config.url === "/autenticacao/entrar")) {
+      return new Promise((resolve) => setTimeout(resolve, 1500)).then(() => api({ ...config, repetida: true }));
+    }
     return Promise.reject(erro);
   },
 );
 
 export function mensagemDeErro(erro, padrao = "algo deu errado. tente de novo.") {
+  if (erro.code === "ERR_NETWORK") return "não consegui falar com o servidor. confira a sua internet e tente de novo.";
   return erro.response?.data?.error ?? padrao;
 }
