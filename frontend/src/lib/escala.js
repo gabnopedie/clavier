@@ -6,7 +6,7 @@ const ACIDENTES = { "-2": "𝄫", "-1": "♭", 0: "", 1: "♯", 2: "𝄪" };
 
 export function montarEscala(tonalidade) {
   const menor = tonalidade.nome.includes("menor");
-  const tonicaMaior = (((tonalidade.quintas * 7) % 12) + 12) % 12;
+  const tonicaMaior = ((((tonalidade.quintasDoTom ?? tonalidade.quintas) * 7) % 12) + 12) % 12;
   const tonica = menor ? (tonicaMaior + 9) % 12 : tonicaMaior;
   const letraInicial = LETRAS.indexOf(tonalidade.nome.split(" ")[0]);
   const intervalos = menor ? MENOR_HARMONICA : MAIOR;

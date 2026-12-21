@@ -11,7 +11,9 @@ function gerarDicas({ metricas, tonalidade, compasso, andamento }) {
         dicas.push('estude cada mão separada antes de juntar as duas.');
     }
 
-    if (tonalidade.quintas !== 0) {
+    if (tonalidade.foraDaArmadura) {
+        dicas.push(`aqueça com a escala de ${tonalidade.nome}: a armadura não mostra este tom, então os acidentes aparecem ao longo da peça.`);
+    } else if (tonalidade.quintas !== 0) {
         dicas.push(`aqueça com a escala de ${tonalidade.nome} para acostumar os dedos com a armadura (${tonalidade.armadura}).`);
     }
 
