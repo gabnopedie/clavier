@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Avatar } from "@/components/Avatar";
+import { SairDoClavier } from "@/components/SairDoClavier";
 import { useAutenticacao } from "@/contexts/AutenticacaoContext";
 import { rotuloNivel } from "@/lib/niveis";
 import { reduzirImagem } from "@/lib/imagem";
@@ -64,6 +65,7 @@ export function Perfil() {
       <button type="button" onClick={sair} className="h-11 w-full rounded-xl border border-border text-sm text-muted-foreground hover:text-ebano">
         sair da conta
       </button>
+      <SairDoClavier />
     </div>
   );
 }

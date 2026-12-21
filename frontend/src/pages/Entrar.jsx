@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { CampoTexto } from "@/components/CampoTexto";
 import { ConfirmarCodigo } from "@/components/ConfirmarCodigo";
+import { ContaGuardada } from "@/components/ContaGuardada";
 import { useAutenticacao } from "@/contexts/AutenticacaoContext";
 import { entrar } from "@/services/autenticacaoService";
 import { mensagemDeErro } from "@/services/api";
@@ -16,17 +17,24 @@ export function Entrar() {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
   const [pendente, setPendente] = useState(null);
+  const [guardada, setGuardada] = useState(null);
 
   if (!["professor", "aluno"].includes(perfil)) return <Navigate to="/" replace />;
   if (usuario) return <Navigate to="/" replace />;
 
-  async function enviar(e) {
+  async function enviar(e, reativar = false) {
     e.preventDefault();
     setEnviando(true);
     setErro("");
     try {
-      const resposta = await entrar({ email, senha });
+      const resposta = await entrar({ email, senha, reativar });
+      if (resposta.situacao) {
+        setGuardada(resposta);
+        setEnviando(false);
+        return;
+      }
       if (resposta.pendente) {
+        setGuardada(null);
         setPendente(resposta);
         setEnviando(false);
         return;
@@ -46,7 +54,15 @@ export function Entrar() {
         <p className="rotulo text-ouro">área do {perfil}</p>
         <h1 className="font-heading text-5xl text-ebano">entrar</h1>
       </div>
-      {pendente ? (
+      {guardada ? (
+        <ContaGuardada
+          conta={guardada}
+          enviando={enviando}
+          erro={erro}
+          onRecuperar={(e) => enviar(e, true)}
+          onVoltar={() => setGuardada(null)}
+        />
+      ) : pendente ? (
         <ConfirmarCodigo
           email={pendente.email}
           tipo={pendente.pendente}

@@ -20,6 +20,11 @@ export async function trocarFoto(foto) {
   return resposta.data;
 }
 
+export async function mudarSituacao(dados) {
+  const resposta = await api.patch("/autenticacao/eu/situacao", dados);
+  return resposta.data;
+}
+
 export async function confirmarCodigo(dados) {
   const resposta = await api.post("/autenticacao/confirmar", dados);
   return resposta.data;
