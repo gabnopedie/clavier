@@ -1,8 +1,9 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { AreaEnvio } from "@/components/AreaEnvio";
+import { ComecoDaLeitura } from "@/components/ComecoDaLeitura";
 import { ItemAnalise } from "@/components/ItemAnalise";
 import { useAnalises } from "@/dados/useAnalises";
 import { enviarPartitura, descreverProgresso } from "@/services/leituraService";
@@ -21,6 +22,14 @@ export function EnviarPartitura() {
   const [aviso, setAviso] = useState(null);
   const fecharAviso = useCallback(() => setAviso(null), []);
   const { analises } = useAnalises();
+  const naTela = useRef(true);
+
+  useEffect(() => {
+    naTela.current = true;
+    return () => {
+      naTela.current = false;
+    };
+  }, []);
 
   async function analisar(e) {
     e.preventDefault();
@@ -31,7 +40,7 @@ export function EnviarPartitura() {
     try {
       const analise = await enviarPartitura(arquivo, setProgresso);
       consultas.invalidateQueries({ queryKey: ["analises"] });
-      navigate(`/analises/${analise.id}`);
+      if (naTela.current) navigate(`/analises/${analise.id}`);
     } catch (falha) {
       const codigo = falha.response?.data?.codigo;
       if (codigo === "nao-e-partitura" || codigo === "partitura-deitada") {
@@ -73,7 +82,7 @@ export function EnviarPartitura() {
           <Button type="submit" disabled={!arquivo || enviando} className="h-12 w-full rounded-xl text-base">
             {enviando ? descreverProgresso(progresso) : "analisar partitura"}
           </Button>
-          {enviando && progresso?.paginas > 3 && <p className="text-center text-xs text-muted-foreground">é uma obra longa: pode levar alguns minutos. deixe esta página aberta.</p>}
+          {enviando && <ComecoDaLeitura progresso={progresso} podeSair />}
         </form>
       </div>
 
