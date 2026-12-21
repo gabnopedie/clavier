@@ -188,6 +188,31 @@ const swagger = {
                 responses: { 200: resposta('biografia salva', { $ref: '#/components/schemas/Analise' }), 404: resposta('não encontrada', erro) },
             },
         },
+        '/leituras': {
+            post: {
+                tags: ['leituras'],
+                summary: 'envia uma partitura e responde na hora com a chave para acompanhar a leitura',
+                security: comToken,
+                requestBody: { required: true, content: { 'multipart/form-data': { schema: { type: 'object', properties: { partitura: { type: 'string', format: 'binary' } } } } } },
+                responses: { 202: resposta('leitura iniciada', { type: 'object', properties: { chave: { type: 'string' } } }), 400: resposta('arquivo ausente', erro) },
+            },
+        },
+        '/leituras/previa': {
+            post: {
+                tags: ['leituras'],
+                summary: 'o mesmo envio para a prévia sem conta (até 3 por hora por ip)',
+                requestBody: { required: true, content: { 'multipart/form-data': { schema: { type: 'object', properties: { partitura: { type: 'string', format: 'binary' } } } } } },
+                responses: { 202: resposta('leitura iniciada', { type: 'object', properties: { chave: { type: 'string' } } }), 429: resposta('limite de prévias da hora atingido', erro) },
+            },
+        },
+        '/leituras/{chave}': {
+            get: {
+                tags: ['leituras'],
+                summary: 'situação da leitura: páginas lidas, resultado ou erro',
+                parameters: [{ name: 'chave', in: 'path', required: true, schema: { type: 'string' } }],
+                responses: { 200: resposta('situação da leitura', { type: 'object' }), 404: resposta('leitura não encontrada', erro) },
+            },
+        },
         '/previas': {
             post: {
                 tags: ['prévias'],

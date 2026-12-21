@@ -5,6 +5,7 @@ const AutenticacaoController = require('../controllers/AutenticacaoController');
 const AnaliseController = require('../controllers/AnaliseController');
 const RepertorioController = require('../controllers/RepertorioController');
 const TurmaController = require('../controllers/TurmaController');
+const LeituraController = require('../controllers/LeituraController');
 const PreviaController = require('../controllers/PreviaController');
 const { limitePorIp } = require('../middlewares/limitePorIp');
 const uploadMiddleware = require('../middlewares/uploadMiddleware');
@@ -27,7 +28,12 @@ router.patch('/analises/:id', autenticar, (req, res) => AnaliseController.update
 router.delete('/analises/:id', autenticar, (req, res) => AnaliseController.delete(req, res));
 router.patch('/analises/:id/biografia', autenticar, (req, res) => AnaliseController.updateBiografia(req, res));
 
-router.post('/previas', limitePorIp(3), uploadMiddleware, (req, res) => PreviaController.create(req, res));
+const limiteDePrevias = limitePorIp(3);
+router.post('/leituras', autenticar, uploadMiddleware, (req, res) => LeituraController.create(req, res));
+router.post('/leituras/previa', limiteDePrevias, uploadMiddleware, (req, res) => LeituraController.createPrevia(req, res));
+router.get('/leituras/:chave', (req, res) => LeituraController.getByChave(req, res));
+
+router.post('/previas', limiteDePrevias, uploadMiddleware, (req, res) => PreviaController.create(req, res));
 router.post('/previas/:chave/salvar', autenticar, (req, res) => PreviaController.salvar(req, res));
 
 router.get('/repertorio', autenticar, (req, res) => RepertorioController.getAll(req, res));
