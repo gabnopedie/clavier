@@ -1,3 +1,5 @@
+const { completarTitulo } = require('./catalogo');
+
 const PREFIXOS = /^(music|musique|musik|música|musica|composed|composição|composicao|composto|comp\.|by|por|de|von|par|attributed to|atribuído a)\b[\s:.-]*/i;
 const IGNORAR = /^(tom\b|key\b|arr\.|arranjo|arranged|transcri|piano|tempo|moderato|allegro|andante|adagio|lento|largo|presto|copyright|©|\d)/i;
 
@@ -98,7 +100,8 @@ async function lerTextoDoPdf(buffer) {
             texto: linhas.map((l) => l.texto).join(' '),
             letras,
             bpm: acharBpm(conteudo.items.map((i) => i.str).join(' ')),
-            titulo: titulo ?? meta.titulo,
+            topo: itens.map((i) => i.texto).join(' '),
+            titulo: completarTitulo(titulo ?? meta.titulo, itens.map((i) => i.texto).join(' ')),
             compositor: compositor ?? autorMeta,
         };
     } finally {

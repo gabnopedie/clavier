@@ -3,6 +3,7 @@ const os = require('os');
 const path = require('path');
 const { PNG } = require('pngjs');
 const { escolherTituloECompositor, acharBpm } = require('./textoPdf');
+const { completarTitulo } = require('./catalogo');
 
 const IDIOMAS = ['eng', 'por', 'fra', 'deu', 'ita'];
 const FAIXA_DO_TOPO = 0.35;
@@ -33,12 +34,41 @@ function cinzaEm(imagem, x, y) {
     return imagem.data[i] * 0.299 + imagem.data[i + 1] * 0.587 + imagem.data[i + 2] * 0.114;
 }
 
+function acharPrimeiraPauta(imagem) {
+    const faixa = Math.max(20, Math.round(imagem.width * 0.05));
+    const limite = Math.round(imagem.height * 0.6);
+    const topos = [];
+    for (const posicao of [0.3, 0.45, 0.6, 0.75]) {
+        const inicio = Math.round(imagem.width * posicao);
+        const linhas = [];
+        let dentro = false;
+        for (let y = 0; y < limite; y += 1) {
+            let escuros = 0;
+            for (let x = inicio; x < inicio + faixa; x += 1) if (cinzaEm(imagem, x, y) < LIMIAR) escuros += 1;
+            const linha = escuros > faixa * 0.85;
+            if (linha && !dentro) linhas.push(y);
+            dentro = linha;
+        }
+        for (let i = 0; i + 4 < linhas.length; i += 1) {
+            const espacos = [1, 2, 3, 4].map((k) => linhas[i + k] - linhas[i + k - 1]);
+            const menor = Math.min(...espacos);
+            if (menor >= 4 && Math.max(...espacos) <= menor * 1.4 + 1) {
+                topos.push(linhas[i] - menor);
+                break;
+            }
+        }
+    }
+    return topos.length ? Math.min(...topos) : null;
+}
+
 function recortarTopo(png, tratar) {
     const imagem = PNG.sync.read(png);
     const escala = tratar ? LARGURA_IDEAL / imagem.width : Math.min(1, LARGURA_IDEAL / imagem.width);
     const largura = Math.round(imagem.width * escala);
     const alturaTotal = Math.round(imagem.height * escala);
-    const altura = Math.round(alturaTotal * FAIXA_DO_TOPO);
+    const pauta = acharPrimeiraPauta(imagem);
+    const cabecalho = pauta && pauta > imagem.height * 0.04 ? pauta : imagem.height * FAIXA_DO_TOPO;
+    const altura = Math.round(cabecalho * escala);
     const recorte = new PNG({ width: largura, height: altura });
     for (let y = 0; y < altura; y += 1) {
         const oy = Math.min(imagem.height - 1.001, y / escala);
@@ -109,7 +139,8 @@ async function lerTopoDaPagina(png, { tratar = false } = {}) {
             .filter((w) => w.confidence >= CONFIANCA_MINIMA && /\p{L}/u.test(w.text))
             .map((w) => ({ texto: w.text.trim(), ...w.bbox }));
         const linhas = montarLinhas(palavras, topo.largura, topo.altura).filter((l) => (l.texto.match(/\p{L}/gu)?.length ?? 0) >= 3);
-        return { ...escolherTituloECompositor(linhas), bpm: acharBpm(data.text ?? ''), texto: data.text ?? '' };
+        const achados = escolherTituloECompositor(linhas);
+        return { ...achados, titulo: completarTitulo(achados.titulo, data.text), bpm: acharBpm(data.text ?? ''), texto: data.text ?? '' };
     } finally {
         await trabalhador.terminate();
     }

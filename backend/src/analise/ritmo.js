@@ -2,7 +2,7 @@ const SIMPLES = { 2: 'binário simples', 3: 'ternário simples', 4: 'quaternári
 const COMPOSTOS = { 6: 'binário composto', 9: 'ternário composto', 12: 'quaternário composto' };
 
 const INDICACOES = [
-    ['grave', 40], ['largo', 50], ['lento', 55], ['adagio', 70], ['andante', 92], ['moderato', 112],
+    ['grave', 40], ['largo', 50], ['lento', 55], ['devagar', 55], ['adagio', 70], ['andante', 92], ['moderato', 112], ['moderado', 112],
     ['allegretto', 116], ['allegro', 132], ['vivace', 160], ['presto', 180],
 ];
 
@@ -25,8 +25,13 @@ function descreverVelocidade(bpm) {
     return 'muito rápido';
 }
 
+function acharIndicacao(texto) {
+    const primeira = texto.toLowerCase().split(/[^\p{L}]+/u).find((p) => INDICACOES.some(([nome]) => nome === p));
+    return INDICACOES.find(([nome]) => nome === primeira);
+}
+
 function identificarAndamento(bpm, palavras) {
-    const indicacao = INDICACOES.find(([nome]) => palavras.some((p) => p.includes(nome)));
+    const indicacao = acharIndicacao(palavras.join(' '));
     const valor = bpm ?? indicacao?.[1] ?? null;
     if (!valor) {
         return { bpm: null, indicacao: null, descricao: 'não indicado na partitura', estimado: true };
