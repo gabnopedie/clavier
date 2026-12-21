@@ -17,7 +17,7 @@ export function Cadastrar() {
   const [destino, setDestino] = useState("/");
   const [pendente, setPendente] = useState(null);
 
-  if (!["professor", "aluno"].includes(perfil)) return <Navigate to="/boas-vindas" replace />;
+  if (!["professor", "aluno"].includes(perfil)) return <Navigate to="/" replace />;
   if (usuario) return <Navigate to={destino} replace />;
 
   const ehAluno = perfil === "aluno";

@@ -89,7 +89,7 @@ export function EsqueciSenha() {
       )}
 
       <p className="text-center text-sm text-muted-foreground">
-        lembrou a senha? <Link to="/boas-vindas" className="text-ebano underline underline-offset-2">voltar para o início</Link>
+        lembrou a senha? <Link to="/" className="text-ebano underline underline-offset-2">voltar para o início</Link>
       </p>
     </div>
   );

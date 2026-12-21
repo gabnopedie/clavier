@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { Palco } from "@/components/Palco";
 import { Capitulo } from "@/components/Capitulo";
@@ -8,7 +8,6 @@ import { Cartao3D } from "@/components/Cartao3D";
 import { FolhaPartitura } from "@/components/FolhaPartitura";
 import { MiniAnalise } from "@/components/MiniAnalise";
 import { MiniRepertorio } from "@/components/MiniRepertorio";
-import { useAutenticacao } from "@/contexts/AutenticacaoContext";
 import { Marca } from "@/components/Marca";
 import { PreviaSemConta } from "@/components/PreviaSemConta";
 
@@ -20,9 +19,7 @@ const PERFIS = [
 const SUAVE = [0.22, 1, 0.36, 1];
 
 export function BoasVindas() {
-  const { usuario } = useAutenticacao();
   const [saiuPorInatividade, setSaiuPorInatividade] = useState(() => sessionStorage.getItem("clavier.inatividade") === "sim");
-  if (usuario) return <Navigate to="/" replace />;
 
   function fecharAviso() {
     sessionStorage.removeItem("clavier.inatividade");

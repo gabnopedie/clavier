@@ -5,7 +5,7 @@ export function RotaProtegida({ perfil, children }) {
   const { usuario, carregando } = useAutenticacao();
 
   if (carregando) return <p className="text-sm text-muted-foreground">carregando…</p>;
-  if (!usuario) return <Navigate to="/boas-vindas" replace />;
+  if (!usuario) return <Navigate to="/" replace />;
   if (perfil && usuario.perfil !== perfil) return <Navigate to="/" replace />;
   return children;
 }

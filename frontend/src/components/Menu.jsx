@@ -9,9 +9,9 @@ const estilo = ({ isActive }) => cn("transition hover:text-ebano", isActive && "
 export function Menu() {
   const { usuario } = useAutenticacao();
   const { pathname } = useLocation();
-  const marcaNaTela = pathname === "/boas-vindas" || (pathname === "/" && usuario);
+  const marcaNaTela = pathname === "/";
 
-  if (pathname === "/boas-vindas" && !usuario) return null;
+  if (pathname === "/" && !usuario) return null;
 
   return (
     <nav className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 sm:px-8 lg:px-12 pt-[max(1.25rem,calc(env(safe-area-inset-top)+0.75rem))] text-sm text-muted-foreground">

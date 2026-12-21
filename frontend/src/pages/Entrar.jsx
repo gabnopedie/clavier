@@ -17,7 +17,7 @@ export function Entrar() {
   const [erro, setErro] = useState("");
   const [pendente, setPendente] = useState(null);
 
-  if (!["professor", "aluno"].includes(perfil)) return <Navigate to="/boas-vindas" replace />;
+  if (!["professor", "aluno"].includes(perfil)) return <Navigate to="/" replace />;
   if (usuario) return <Navigate to="/" replace />;
 
   async function enviar(e) {
@@ -41,7 +41,7 @@ export function Entrar() {
 
   return (
     <div className="mx-auto max-w-md space-y-6 pt-4 lg:pt-10">
-      <Link to="/boas-vindas" className="text-sm text-muted-foreground hover:text-ebano">← voltar</Link>
+      <Link to="/" className="text-sm text-muted-foreground hover:text-ebano">← voltar</Link>
       <div>
         <p className="rotulo text-ouro">área do {perfil}</p>
         <h1 className="font-heading text-5xl text-ebano">entrar</h1>
