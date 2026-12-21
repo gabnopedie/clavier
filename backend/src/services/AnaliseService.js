@@ -129,7 +129,7 @@ class AnaliseService {
         return AnaliseRepository.create(usuario.id, await this.montarAnalise(arquivo, avisar));
     }
 
-    async montarAnalise(arquivo, avisar) {
+    async montarAnalise(arquivo, avisar = () => {}) {
         if (!arquivo) {
             throw new ErroApp('envie um arquivo pdf ou musicxml no campo "partitura".');
         }
@@ -161,10 +161,22 @@ class AnaliseService {
                   }))
                   .catch(() => null)
             : null;
+        const mostrarComeco = async (partituras) => {
+            const comeco = lerPartituras(partituras);
+            const obra = (await obraPeloTexto) ?? (await obraPelaImagem)?.obra;
+            avisar({
+                comeco: {
+                    titulo: obra?.titulo ?? null,
+                    compositor: obra?.compositor?.nome ?? null,
+                    armadura: identificarTonalidade(comeco.armadura, comeco.notas).armadura,
+                    compasso: descreverCompasso(comeco.compasso).formula,
+                },
+            });
+        };
         let convertido = null;
         let dados;
         try {
-            convertido = ehPdf ? await converterPdf(arquivo, avisar) : null;
+            convertido = ehPdf ? await converterPdf(arquivo, avisar, (partituras) => mostrarComeco(partituras).catch(() => null)) : null;
             dados = convertido ? unirPautasSoltas(lerPartituras(convertido.partituras)) : lerPartitura(arquivo);
         } catch (erro) {
             if (erro.deitada) throw new ErroApp(erro.message, 422, 'partitura-deitada');

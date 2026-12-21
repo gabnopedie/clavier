@@ -8,7 +8,7 @@ const { PDFDocument, degrees } = require('pdf-lib');
 const AUDIVERIS = process.env.AUDIVERIS_PATH || '/Applications/Audiveris.app/Contents/MacOS/Audiveris';
 const LIMITE_MS = 5 * 60 * 1000;
 const RESOLUCOES = [300, 200];
-const PAGINAS_POR_VEZ = 3;
+const PAGINAS_POR_VEZ = 4;
 const MAXIMO_DE_PAGINAS = 80;
 const GIROS = [90, 270];
 
@@ -38,9 +38,18 @@ async function contarPaginas(buffer) {
     return documento?.getPageCount() ?? 1;
 }
 
+async function recortarPaginas(entrada, destino, inicio, fim) {
+    const original = await PDFDocument.load(await fs.readFile(entrada));
+    const recorte = await PDFDocument.create();
+    const numeros = Array.from({ length: fim - inicio + 1 }, (_, i) => inicio - 1 + i);
+    for (const pagina of await recorte.copyPages(original, numeros)) recorte.addPage(pagina);
+    await fs.writeFile(destino, await recorte.save());
+}
+
 function dividirEmBlocos(paginas) {
-    const blocos = [];
-    for (let inicio = 1; inicio <= paginas; inicio += PAGINAS_POR_VEZ) {
+    if (paginas <= 3) return [{ inicio: 1, fim: paginas }];
+    const blocos = [{ inicio: 1, fim: 1 }];
+    for (let inicio = 2; inicio <= paginas; inicio += PAGINAS_POR_VEZ) {
         const fim = Math.min(inicio + PAGINAS_POR_VEZ - 1, paginas);
         blocos.push({ inicio, fim });
     }
@@ -110,9 +119,11 @@ async function naVez(tarefa) {
 
 async function lerBloco(entrada, pasta, inicio, fim) {
     const folhas = inicio === fim ? `${inicio}` : `${inicio}-${fim}`;
+    const recorte = path.join(pasta, `paginas-${folhas}.pdf`);
+    const recortou = await recortarPaginas(entrada, recorte, inicio, fim).then(() => true, () => false);
     for (const resolucao of RESOLUCOES) {
         const saida = path.join(pasta, `${folhas}-${resolucao}`);
-        const encontrados = await naVez(() => lerComAudiveris(entrada, saida, resolucao, folhas));
+        const encontrados = await naVez(() => (recortou ? lerComAudiveris(recorte, saida, resolucao) : lerComAudiveris(entrada, saida, resolucao, folhas)));
         if (encontrados.length === 0) continue;
         const partituras = [];
         for (const caminho of encontrados) partituras.push({ originalname: path.basename(caminho), buffer: await fs.readFile(caminho) });
@@ -123,7 +134,7 @@ async function lerBloco(entrada, pasta, inicio, fim) {
     return null;
 }
 
-async function converterPdf(arquivo, avisar = () => {}) {
+async function converterPdf(arquivo, avisar, aoComecar) {
     const pasta = await fs.mkdtemp(path.join(os.tmpdir(), 'clavier-'));
     try {
         const entrada = path.join(pasta, 'partitura.pdf');
@@ -148,6 +159,7 @@ async function converterPdf(arquivo, avisar = () => {}) {
                 pagina ??= lido?.pagina ?? null;
             }
             avisar({ pagina: fim, paginas });
+            if (inicio === 1 && fim < paginas && partituras.length > 0) aoComecar([...partituras]);
         }
 
         if (partituras.length === 0) {
