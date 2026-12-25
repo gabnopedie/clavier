@@ -56,12 +56,15 @@ function baixoFinal(notas) {
 function compararTons(notas) {
     const somas = somarDuracoes(notas);
     const final = baixoFinal(notas);
-    const nota = (tonica, perfil) => semelhanca(somas, tonica, perfil) + (final === tonica ? PESO_DO_FINAL : 0);
+    const avaliar = (tonica, perfil) => {
+        const soNotas = semelhanca(somas, tonica, perfil);
+        return { soNotas, pontos: soNotas + (final === tonica ? PESO_DO_FINAL : 0) };
+    };
     const tons = [];
     for (let quintas = -5; quintas <= 6; quintas++) {
         const tonicaMaior = (((quintas * 7) % 12) + 12) % 12;
-        tons.push({ quintas, modo: 'major', pontos: nota(tonicaMaior, PERFIL_MAIOR) });
-        tons.push({ quintas, modo: 'minor', pontos: nota((tonicaMaior + 9) % 12, PERFIL_MENOR) });
+        tons.push({ quintas, modo: 'major', ...avaliar(tonicaMaior, PERFIL_MAIOR) });
+        tons.push({ quintas, modo: 'minor', ...avaliar((tonicaMaior + 9) % 12, PERFIL_MENOR) });
     }
     return tons.sort((a, b) => b.pontos - a.pontos);
 }
@@ -79,7 +82,7 @@ function identificarTonalidade(armadura, notas) {
         const doTomPrincipal = notas.filter((n) => (n.quintas ?? quintas) === quintas);
         const tons = compararTons(doTomPrincipal.length ? doTomPrincipal : notas);
         const daArmadura = tons.find((t) => mesmaArmadura(t.quintas, quintas));
-        tom = tons[0].pontos - daArmadura.pontos > FOLGA_CONTRA_A_ARMADURA ? tons[0] : { ...daArmadura, quintas };
+        tom = tons[0].soNotas - daArmadura.soNotas > FOLGA_CONTRA_A_ARMADURA ? tons[0] : { ...daArmadura, quintas };
     }
 
     return {
