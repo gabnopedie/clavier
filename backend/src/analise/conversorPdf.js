@@ -4,13 +4,13 @@ const path = require('path');
 const { execFile } = require('child_process');
 const AdmZip = require('adm-zip');
 const { PDFDocument, degrees } = require('pdf-lib');
-const { temLeitorRapido, lerNoLeitorRapido } = require('./leitorRapido');
+const { reservarLeitorRapido, lerNoLeitorRapido } = require('./leitorRapido');
 
 const AUDIVERIS = process.env.AUDIVERIS_PATH || '/Applications/Audiveris.app/Contents/MacOS/Audiveris';
 const LIMITE_MS = 5 * 60 * 1000;
 const RESOLUCOES = [300, 200];
-const PAGINAS_POR_VEZ = temLeitorRapido ? 3 : 4;
-const BLOCOS_AO_MESMO_TEMPO = temLeitorRapido ? 3 : 1;
+const RITMO_NORMAL = { paginasPorVez: 4, blocosAoMesmoTempo: 1 };
+const RITMO_RAPIDO = { paginasPorVez: 2, blocosAoMesmoTempo: 4 };
 const MAXIMO_DE_PAGINAS = 80;
 const GIROS = [90, 270];
 
@@ -48,11 +48,11 @@ async function recortarPaginas(entrada, destino, inicio, fim) {
     await fs.writeFile(destino, await recorte.save());
 }
 
-function dividirEmBlocos(paginas) {
+function dividirEmBlocos(paginas, paginasPorVez) {
     if (paginas <= 3) return [{ inicio: 1, fim: paginas }];
     const blocos = [{ inicio: 1, fim: 1 }];
-    for (let inicio = 2; inicio <= paginas; inicio += PAGINAS_POR_VEZ) {
-        const fim = Math.min(inicio + PAGINAS_POR_VEZ - 1, paginas);
+    for (let inicio = 2; inicio <= paginas; inicio += paginasPorVez) {
+        const fim = Math.min(inicio + paginasPorVez - 1, paginas);
         blocos.push({ inicio, fim });
     }
     return blocos;
@@ -119,11 +119,11 @@ async function naVez(tarefa) {
     }
 }
 
-async function lerBloco(entrada, pasta, inicio, fim) {
+async function lerBloco(entrada, pasta, inicio, fim, rapido = false) {
     const folhas = inicio === fim ? `${inicio}` : `${inicio}-${fim}`;
     const recorte = path.join(pasta, `paginas-${folhas}.pdf`);
     const recortou = await recortarPaginas(entrada, recorte, inicio, fim).then(() => true, () => false);
-    if (recortou && temLeitorRapido) {
+    if (recortou && rapido) {
         const lido = await lerNoLeitorRapido(recorte).catch(() => null);
         if (lido) return lido.partituras.length > 0 ? lido : null;
     }
@@ -150,28 +150,33 @@ async function converterPdf(arquivo, avisar, aoComecar) {
         if (paginas > MAXIMO_DE_PAGINAS) throw new Error(`este pdf tem ${paginas} páginas. envie uma obra por vez, com até ${MAXIMO_DE_PAGINAS} páginas.`);
         avisar({ pagina: 0, paginas });
 
-        const blocos = dividirEmBlocos(paginas);
+        const rapido = reservarLeitorRapido();
+        const { paginasPorVez, blocosAoMesmoTempo } = rapido ? RITMO_RAPIDO : RITMO_NORMAL;
+        const blocos = dividirEmBlocos(paginas, paginasPorVez);
         const lidosPorBloco = [];
         let proximo = 0;
         let paginasLidas = 0;
 
-        const lerBlocos = async () => {
-            while (proximo < blocos.length) {
-                const posicao = proximo;
-                proximo += 1;
-                const { inicio, fim } = blocos[posicao];
-                let lidos = [await lerBloco(entrada, pasta, inicio, fim)];
-                if (!lidos[0] && fim > inicio) {
-                    lidos = [];
-                    for (let folha = inicio; folha <= fim; folha += 1) lidos.push(await lerBloco(entrada, pasta, folha, folha));
-                }
-                lidosPorBloco[posicao] = lidos;
-                paginasLidas += fim - inicio + 1;
-                avisar({ pagina: paginasLidas, paginas });
-                if (posicao === 0 && blocos.length > 1 && lidos[0]) aoComecar(lidos[0].partituras);
+        const lerProximo = async () => {
+            const posicao = proximo;
+            proximo += 1;
+            const { inicio, fim } = blocos[posicao];
+            let lidos = [await lerBloco(entrada, pasta, inicio, fim, rapido)];
+            if (!lidos[0] && fim > inicio) {
+                lidos = [];
+                for (let folha = inicio; folha <= fim; folha += 1) lidos.push(await lerBloco(entrada, pasta, folha, folha, rapido));
             }
+            lidosPorBloco[posicao] = lidos;
+            paginasLidas += fim - inicio + 1;
+            avisar({ pagina: paginasLidas, paginas });
         };
-        await Promise.all(Array.from({ length: BLOCOS_AO_MESMO_TEMPO }, lerBlocos));
+        const lerOResto = async () => {
+            while (proximo < blocos.length) await lerProximo();
+        };
+
+        await lerProximo();
+        if (blocos.length > 1 && lidosPorBloco[0][0]) aoComecar(lidosPorBloco[0][0].partituras);
+        await Promise.all(Array.from({ length: blocosAoMesmoTempo }, lerOResto));
 
         const todos = lidosPorBloco.flat();
         const lidas = todos.filter(Boolean);

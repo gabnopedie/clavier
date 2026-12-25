@@ -3,8 +3,21 @@ const fs = require('fs/promises');
 const ENDERECO = process.env.LEITOR_URL;
 const CHAVE = process.env.LEITOR_CHAVE;
 const LIMITE_MS = 200 * 1000;
+const LEITURAS_POR_MES = Number(process.env.LEITOR_LEITURAS_POR_MES) || 120;
 
-const temLeitorRapido = Boolean(ENDERECO && CHAVE);
+let mesAtual = '';
+let leiturasDoMes = 0;
+
+function reservarLeitorRapido() {
+    if (!ENDERECO || !CHAVE) return false;
+    const mes = new Date().toISOString().slice(0, 7);
+    if (mes !== mesAtual) {
+        mesAtual = mes;
+        leiturasDoMes = 0;
+    }
+    leiturasDoMes += 1;
+    return leiturasDoMes <= LEITURAS_POR_MES;
+}
 
 async function lerNoLeitorRapido(caminho) {
     const resposta = await fetch(`${ENDERECO}/ler`, {
@@ -21,8 +34,4 @@ async function lerNoLeitorRapido(caminho) {
     };
 }
 
-function acordarLeitorRapido() {
-    if (temLeitorRapido) fetch(`${ENDERECO}/acordar`, { signal: AbortSignal.timeout(LIMITE_MS) }).catch(() => null);
-}
-
-module.exports = { temLeitorRapido, lerNoLeitorRapido, acordarLeitorRapido };
+module.exports = { reservarLeitorRapido, lerNoLeitorRapido };
