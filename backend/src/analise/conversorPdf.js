@@ -4,11 +4,13 @@ const path = require('path');
 const { execFile } = require('child_process');
 const AdmZip = require('adm-zip');
 const { PDFDocument, degrees } = require('pdf-lib');
+const { temLeitorRapido, lerNoLeitorRapido } = require('./leitorRapido');
 
 const AUDIVERIS = process.env.AUDIVERIS_PATH || '/Applications/Audiveris.app/Contents/MacOS/Audiveris';
 const LIMITE_MS = 5 * 60 * 1000;
 const RESOLUCOES = [300, 200];
-const PAGINAS_POR_VEZ = 4;
+const PAGINAS_POR_VEZ = temLeitorRapido ? 3 : 4;
+const BLOCOS_AO_MESMO_TEMPO = temLeitorRapido ? 3 : 1;
 const MAXIMO_DE_PAGINAS = 80;
 const GIROS = [90, 270];
 
@@ -121,6 +123,10 @@ async function lerBloco(entrada, pasta, inicio, fim) {
     const folhas = inicio === fim ? `${inicio}` : `${inicio}-${fim}`;
     const recorte = path.join(pasta, `paginas-${folhas}.pdf`);
     const recortou = await recortarPaginas(entrada, recorte, inicio, fim).then(() => true, () => false);
+    if (recortou && temLeitorRapido) {
+        const lido = await lerNoLeitorRapido(recorte).catch(() => null);
+        if (lido) return lido.partituras.length > 0 ? lido : null;
+    }
     for (const resolucao of RESOLUCOES) {
         const saida = path.join(pasta, `${folhas}-${resolucao}`);
         const encontrados = await naVez(() => (recortou ? lerComAudiveris(recorte, saida, resolucao) : lerComAudiveris(entrada, saida, resolucao, folhas)));
@@ -144,23 +150,34 @@ async function converterPdf(arquivo, avisar, aoComecar) {
         if (paginas > MAXIMO_DE_PAGINAS) throw new Error(`este pdf tem ${paginas} páginas. envie uma obra por vez, com até ${MAXIMO_DE_PAGINAS} páginas.`);
         avisar({ pagina: 0, paginas });
 
-        const partituras = [];
-        let pagina = null;
-        let semNotas = 0;
-        for (const { inicio, fim } of dividirEmBlocos(paginas)) {
-            let lidos = [await lerBloco(entrada, pasta, inicio, fim)];
-            if (!lidos[0] && fim > inicio) {
-                lidos = [];
-                for (let folha = inicio; folha <= fim; folha += 1) lidos.push(await lerBloco(entrada, pasta, folha, folha));
+        const blocos = dividirEmBlocos(paginas);
+        const lidosPorBloco = [];
+        let proximo = 0;
+        let paginasLidas = 0;
+
+        const lerBlocos = async () => {
+            while (proximo < blocos.length) {
+                const posicao = proximo;
+                proximo += 1;
+                const { inicio, fim } = blocos[posicao];
+                let lidos = [await lerBloco(entrada, pasta, inicio, fim)];
+                if (!lidos[0] && fim > inicio) {
+                    lidos = [];
+                    for (let folha = inicio; folha <= fim; folha += 1) lidos.push(await lerBloco(entrada, pasta, folha, folha));
+                }
+                lidosPorBloco[posicao] = lidos;
+                paginasLidas += fim - inicio + 1;
+                avisar({ pagina: paginasLidas, paginas });
+                if (posicao === 0 && blocos.length > 1 && lidos[0]) aoComecar(lidos[0].partituras);
             }
-            for (const lido of lidos) {
-                if (!lido) semNotas += 1;
-                else partituras.push(...lido.partituras);
-                pagina ??= lido?.pagina ?? null;
-            }
-            avisar({ pagina: fim, paginas });
-            if (inicio === 1 && fim < paginas && partituras.length > 0) aoComecar([...partituras]);
-        }
+        };
+        await Promise.all(Array.from({ length: BLOCOS_AO_MESMO_TEMPO }, lerBlocos));
+
+        const todos = lidosPorBloco.flat();
+        const lidas = todos.filter(Boolean);
+        const partituras = lidas.flatMap((lido) => lido.partituras);
+        const pagina = lidas.find((lido) => lido.pagina)?.pagina ?? null;
+        const semNotas = todos.length - lidas.length;
 
         if (partituras.length === 0) {
             const erro = new Error('não encontrei pauta nem notas neste pdf.');
@@ -177,4 +194,4 @@ async function converterPdf(arquivo, avisar, aoComecar) {
     }
 }
 
-module.exports = { converterPdf };
+module.exports = { converterPdf, contarPaginas, lerBloco };
