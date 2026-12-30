@@ -1,5 +1,5 @@
 const { identificarCompositor, PERIODOS } = require('./compositores');
-const { soGenerico } = require('./catalogo');
+const { soGenerico, palavraGenerica } = require('./catalogo');
 
 const CABECALHOS = { 'user-agent': 'clavier/1.0 (https://clavier.com.br)' };
 const cache = new Map();
@@ -138,9 +138,16 @@ function numeros(texto) {
     return normalizar(texto).match(/\d+/g) ?? [];
 }
 
+function temNomeProprioAMais(entidade, extra, titulo) {
+    const doTitulo = palavras(titulo);
+    const nomes = [extra, ...Object.values(entidade?.labels ?? {}).map((l) => l.value)].filter(Boolean);
+    return nomes.every((nome) => palavras(nome).some((p) => !/\d/.test(p) && !palavraGenerica(p) && !doTitulo.includes(p)));
+}
+
 function combina(entidade, extra, titulo) {
     const buscadas = palavras(titulo).filter((p) => !/\d/.test(p));
     if (buscadas.length === 0) return false;
+    if (soGenerico(titulo) && !/\d/.test(titulo) && temNomeProprioAMais(entidade, extra, titulo)) return false;
     if (soGenerico(titulo) && !/\d|\b(in|em|en) \p{L}/iu.test(titulo)) return false;
     const nomes = nomesDe(entidade, extra);
     const achadas = new Set(palavras(nomes));
@@ -229,8 +236,8 @@ function mesmoAutor(lido, pessoa) {
     const lidas = normalizar(emOrdem).split(/[^\p{L}]+/u).filter(Boolean);
     return Object.values(pessoa?.labels ?? {}).some(({ value }) => {
         if (!nomeParecido(emOrdem, value)) return false;
-        if (lidas.length === 1) return true;
         const doNome = normalizar(value).split(/[^\p{L}]+/u).filter(Boolean);
+        if (lidas.length === 1) return doNome.at(-1) === lidas[0] || (lidas[0].length >= 5 && distancia(lidas[0], doNome.at(-1)) <= 1);
         if (distancia(lidas.at(-1), doNome.at(-1)) > 1) return false;
         const comecaIgual = doNome[0].startsWith(lidas[0]) || distancia(lidas[0], doNome[0]) <= 1;
         return comecaIgual || (lidas.length === 2 && doNome.at(-2) === lidas[0]);
@@ -283,11 +290,15 @@ function melhorTitulo(impresso, daObra) {
     return cobre && new Set(completas).size > doImpresso.size ? daObra : impresso.trim();
 }
 
+function escolherAutor(lido, titulo, arquivo) {
+    const conhecido = [lido, titulo, arquivo].map(identificarCompositor).find((c) => c?.periodo);
+    if (!conhecido) return lido;
+    return identificarCompositor(lido)?.periodo ? lido : conhecido.nome;
+}
+
 async function montarObra({ titulo, compositor, arquivo }) {
     const nomeLimpo = limparNomeDoArquivo(titulo ?? arquivo);
-    const conhecido = identificarCompositor(compositor ?? nomeLimpo);
-    const conhecidoDeVerdade = conhecido?.periodo ? conhecido : null;
-    const nomeDoAutor = compositor ?? conhecidoDeVerdade?.nome;
+    const nomeDoAutor = escolherAutor(compositor, nomeLimpo, limparNomeDoArquivo(arquivo));
     const tituloBuscado = semOCompositor(nomeLimpo, nomeDoAutor);
     const termo = [nomeDoAutor, tituloBuscado].filter(Boolean).join(' ').trim();
     if (!/\p{L}/u.test(termo)) return null;

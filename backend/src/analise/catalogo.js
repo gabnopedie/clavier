@@ -5,11 +5,15 @@ const GENERICAS = new Set(
         'arabesque arabesco noturno nocturne marcha march marche polonaise polonesa mazurka mazurca rondo scherzo fuga fugue invencao invention inventio ' +
         'sinfonia sinfonie gavota gavotte bourree sarabanda sarabande giga gigue musette berceuse barcarola barcarolle bagatela bagatelle ' +
         'romance romanza melodia melody cancao song tema theme hino hymn ave maria tocata toccata impromptu improviso suite danca dance dansa ' +
-        'major minor maior menor bemol sustenido piano solo score scan partitura musica music'
+        'major minor maior menor majeur mineur mayor dur moll flat sharp bemol sustenido sostenido diese piano solo score scan partitura musica music'
     ).split(' ')
 );
 const CATALOGO =
     /\b(Hob\.?\s*[IVXL]+\s*[:/]\s*\d+|BWV\.?\s*(?:Anh\.?\s*)?\d+|KV?\.?\s*\d{1,3}|WoO\.?\s*\d+|HWV\.?\s*\d+|RV\.?\s*\d+|D\.\s*\d{1,3}|[Oo][Pp]\.?\s*\d+(?:\s*,?\s*[Nn][ro.º°]*\s*\d+)?)\b/;
+
+function palavraGenerica(palavra) {
+    return GENERICAS.has(palavra);
+}
 
 function soGenerico(titulo) {
     const palavras = (titulo ?? '')
@@ -39,4 +43,4 @@ function completarTitulo(titulo, texto) {
     return `${semCaixaAlta(titulo)}, ${numero}`;
 }
 
-module.exports = { soGenerico, completarTitulo };
+module.exports = { soGenerico, palavraGenerica, completarTitulo };
