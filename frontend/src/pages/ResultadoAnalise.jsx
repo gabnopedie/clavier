@@ -82,6 +82,11 @@ export function ResultadoAnalise() {
           </div>
         )}
         <div className="min-w-0 space-y-5">
+          {analise.obra?.aConfirmar && (
+            <p className="max-w-2xl rounded-xl border border-dashed border-ouro/60 px-4 py-3 text-sm text-ebano">
+              o nome do compositor não aparece na partitura. ele foi deduzido pelo título, então vale conferir.
+            </p>
+          )}
           {historia && <p className="max-w-2xl leading-relaxed text-ebano">{resumir(historia)}</p>}
           {(!historia || analise.biografia) && <BiografiaDoProfessor key={analise.biografia ?? ""} analise={analise} onSalvo={setAnalise} />}
           <p className="max-w-2xl border-l-2 border-ouro pl-4 font-heading text-xl leading-snug text-ebano italic">{analise.carater.texto}</p>

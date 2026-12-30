@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { AreaEnvio } from "@/components/AreaEnvio";
+import { CampoPeca } from "@/components/CampoPeca";
 import { ComecoDaLeitura } from "@/components/ComecoDaLeitura";
 import { fazerPrevia, descreverProgresso } from "@/services/leituraService";
 
@@ -20,6 +21,7 @@ function Linha({ titulo, valor }) {
 export function PreviaSemConta() {
   const [aberto, setAberto] = useState(false);
   const [arquivo, setArquivo] = useState(null);
+  const [peca, setPeca] = useState("");
   const [previa, setPrevia] = useState(null);
   const [erro, setErro] = useState("");
   const [lendo, setLendo] = useState(false);
@@ -30,7 +32,7 @@ export function PreviaSemConta() {
     setLendo(true);
     setProgresso(null);
     try {
-      const resultado = await fazerPrevia(arquivo, setProgresso);
+      const resultado = await fazerPrevia(arquivo, setProgresso, peca);
       sessionStorage.setItem("clavier.previa", resultado.chave);
       setPrevia(resultado);
     } catch (falha) {
@@ -42,6 +44,7 @@ export function PreviaSemConta() {
 
   function recomecar() {
     setArquivo(null);
+    setPeca("");
     setPrevia(null);
     setErro("");
   }
@@ -77,6 +80,7 @@ export function PreviaSemConta() {
               {!previa && (
                 <>
                   <AreaEnvio arquivo={arquivo} onSelecionar={setArquivo} />
+                  {arquivo && <CampoPeca valor={peca} onMudar={setPeca} desativado={lendo} />}
                   {erro && <p className="text-sm text-destructive">{erro}</p>}
                   <button type="button" disabled={!arquivo || lendo} onClick={decifrar} className="flutuante w-full rounded-xl bg-ebano px-6 py-3 font-heading text-xl text-marfim italic disabled:opacity-50">
                     {lendo ? descreverProgresso(progresso) : "decifrar"}

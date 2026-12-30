@@ -3,8 +3,9 @@ import { api } from "./api";
 const INTERVALO = 2000;
 const FALHAS_SEGUIDAS = 5;
 
-async function iniciar(endereco, arquivo) {
+async function iniciar(endereco, arquivo, peca) {
   const formulario = new FormData();
+  if (peca?.trim()) formulario.append("peca", peca.trim());
   formulario.append("partitura", arquivo);
   const resposta = await api.post(endereco, formulario);
   return resposta.data.chave;
@@ -29,13 +30,13 @@ async function acompanhar(chave, aoAvancar) {
   }
 }
 
-export async function enviarPartitura(arquivo, aoAvancar) {
-  const leitura = await acompanhar(await iniciar("/leituras", arquivo), aoAvancar);
+export async function enviarPartitura(arquivo, aoAvancar, peca) {
+  const leitura = await acompanhar(await iniciar("/leituras", arquivo, peca), aoAvancar);
   return { id: leitura.analiseId };
 }
 
-export async function fazerPrevia(arquivo, aoAvancar) {
-  const leitura = await acompanhar(await iniciar("/leituras/previa", arquivo), aoAvancar);
+export async function fazerPrevia(arquivo, aoAvancar, peca) {
+  const leitura = await acompanhar(await iniciar("/leituras/previa", arquivo, peca), aoAvancar);
   return leitura.previa;
 }
 

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { AreaEnvio } from "@/components/AreaEnvio";
+import { CampoPeca } from "@/components/CampoPeca";
 import { ComecoDaLeitura } from "@/components/ComecoDaLeitura";
 import { ItemAnalise } from "@/components/ItemAnalise";
 import { useAnalises } from "@/dados/useAnalises";
@@ -16,6 +17,7 @@ const FORMATOS_ACEITOS = /\.(pdf|musicxml|xml|mxl)$/i;
 export function EnviarPartitura() {
   const navigate = useNavigate();
   const [arquivo, setArquivo] = useState(null);
+  const [peca, setPeca] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [progresso, setProgresso] = useState(null);
   const [erro, setErro] = useState("");
@@ -38,7 +40,7 @@ export function EnviarPartitura() {
     setProgresso(null);
     setErro("");
     try {
-      const analise = await enviarPartitura(arquivo, setProgresso);
+      const analise = await enviarPartitura(arquivo, setProgresso, peca);
       consultas.invalidateQueries({ queryKey: ["analises"] });
       if (naTela.current) navigate(`/analises/${analise.id}`);
     } catch (falha) {
@@ -78,6 +80,7 @@ export function EnviarPartitura() {
               setArquivo(novo);
             }}
           />
+          {arquivo && <CampoPeca valor={peca} onMudar={setPeca} desativado={enviando} />}
           {erro && <p className="text-sm text-destructive">{erro}</p>}
           <Button type="submit" disabled={!arquivo || enviando} className="h-12 w-full rounded-xl text-base">
             {enviando ? descreverProgresso(progresso) : "analisar partitura"}
