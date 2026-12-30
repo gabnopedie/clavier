@@ -75,8 +75,12 @@ function paraMidi(pitch) {
     return 12 * (Number(pitch.octave) + 1) + passo + alteracao;
 }
 
+function manterOrdemDoTempo(xml) {
+    return xml.replace(/<(backup|forward)>/g, '<note><$1/>').replace(/<\/(backup|forward)>/g, '</note>');
+}
+
 function extrairDados(xml) {
-    const doc = parser.parse(xml);
+    const doc = parser.parse(manterOrdemDoTempo(xml));
     const raiz = doc['score-partwise'];
     if (!raiz || !raiz.part) throw new Error('o arquivo não parece ser um musicxml válido');
 
@@ -172,6 +176,14 @@ function extrairDados(xml) {
             for (const nota of compasso.note ?? []) {
                 if (nota.grace !== undefined) continue;
                 const duracao = Number(nota.duration ?? 0) / divisoes;
+                if (nota.backup !== undefined) {
+                    tempo -= duracao;
+                    continue;
+                }
+                if (nota.forward !== undefined) {
+                    tempo += duracao;
+                    continue;
+                }
                 const acorde = nota.chord !== undefined;
                 if (nota.lyric !== undefined) infoDaParte.letra = true;
                 if (nota.unpitched !== undefined) infoDaParte.percussao = true;
@@ -194,6 +206,7 @@ function extrairDados(xml) {
                         quintas,
                         acidente: nota.accidental !== undefined,
                         pauta: `${indiceParte}-${nota.staff ?? 1}`,
+                        voz: `${indiceParte}-${nota.voice ?? nota.staff ?? 1}`,
                         compasso: indiceCompasso,
                         inicio: acorde ? tempo - duracao : tempo,
                     });
