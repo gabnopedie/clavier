@@ -12,12 +12,15 @@ const parser = new XMLParser({
 
 const PASSOS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const LETRAS = 'CDEFGAB';
+const TAMANHO_ABERTO = 60 * 1024 * 1024;
 
 function textoDoArquivo(arquivo) {
     if (!arquivo.originalname.toLowerCase().endsWith('.mxl')) {
         return arquivo.buffer.toString('utf8');
     }
     const zip = new AdmZip(arquivo.buffer);
+    const tamanho = zip.getEntries().reduce((total, entrada) => total + entrada.header.size, 0);
+    if (tamanho > TAMANHO_ABERTO) throw new Error('o conteúdo deste arquivo .mxl é grande demais.');
     const container = zip.readAsText('META-INF/container.xml');
     const caminho = container.match(/full-path="([^"]+)"/);
     const entrada = caminho
