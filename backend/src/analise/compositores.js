@@ -1,3 +1,5 @@
+const { acharNaLista } = require('./autores');
+
 const COMPOSITORES = [
     ['bach', 'Johann Sebastian Bach', 'barroco'],
     ['handel', 'Georg Friedrich Händel', 'barroco'],
@@ -46,12 +48,14 @@ const PERIODOS = {
     contemporaneo: 'contemporâneo (séc. xxi)',
 };
 
+const conhecidos = new Map(COMPOSITORES.map(([, nome, periodo]) => [acharNaLista(nome)?.id, { nome, periodo, periodoNome: PERIODOS[periodo] }]));
+
 function identificarCompositor(nomeLivre) {
     if (!nomeLivre) return null;
-    const texto = nomeLivre.toLowerCase();
-    const achado = COMPOSITORES.find(([chave]) => texto.includes(chave));
-    if (!achado) return { nome: nomeLivre, periodo: null, periodoNome: null };
-    return { nome: achado[1], periodo: achado[2], periodoNome: PERIODOS[achado[2]] };
+    const achado = acharNaLista(nomeLivre);
+    if (achado) return conhecidos.get(achado.id) ?? { nome: achado.nome, periodo: null, periodoNome: null };
+    const sobrenome = COMPOSITORES.find(([chave]) => chave === nomeLivre.trim().toLowerCase());
+    return sobrenome ? identificarCompositor(sobrenome[1]) : { nome: nomeLivre, periodo: null, periodoNome: null };
 }
 
 module.exports = { identificarCompositor, PERIODOS };

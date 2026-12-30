@@ -11,6 +11,19 @@ const GENERICAS = new Set(
 const CATALOGO =
     /\b(Hob\.?\s*[IVXL]+\s*[:/]\s*\d+|BWV\.?\s*(?:Anh\.?\s*)?\d+|KV?\.?\s*\d{1,3}|WoO\.?\s*\d+|HWV\.?\s*\d+|RV\.?\s*\d+|D\.\s*\d{1,3}|[Oo][Pp]\.?\s*\d+(?:\s*,?\s*[Nn][ro.º°]*\s*\d+)?)\b/;
 
+const DONO_DO_CATALOGO = {
+    bwv: 'Johann Sebastian Bach',
+    kv: 'Wolfgang Amadeus Mozart',
+    hob: 'Joseph Haydn',
+    hwv: 'Georg Friedrich Händel',
+    rv: 'Antonio Vivaldi',
+};
+
+function donoDoCatalogo(texto) {
+    const sigla = (texto ?? '').match(/\b(bwv|kv|hob|hwv|rv)\b[.\s-]*(?:[ivxl]+[a-z]?\s*[:/]\s*)?\d/i)?.[1];
+    return sigla ? DONO_DO_CATALOGO[sigla.toLowerCase()] : null;
+}
+
 function palavraGenerica(palavra) {
     return GENERICAS.has(palavra);
 }
@@ -43,4 +56,4 @@ function completarTitulo(titulo, texto) {
     return `${semCaixaAlta(titulo)}, ${numero}`;
 }
 
-module.exports = { soGenerico, palavraGenerica, completarTitulo };
+module.exports = { donoDoCatalogo, soGenerico, palavraGenerica, completarTitulo };
