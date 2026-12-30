@@ -12,6 +12,7 @@ const parser = new XMLParser({
 
 const PASSOS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const LETRAS = 'CDEFGAB';
+const TEMPOS_COMUNS = [2, 3, 4, 6, 9, 12];
 const TAMANHO_ABERTO = 60 * 1024 * 1024;
 
 function textoDoArquivo(arquivo) {
@@ -82,6 +83,16 @@ function manterOrdemDoTempo(xml) {
     return xml.replace(/<(backup|forward)>/g, '<note><$1/>').replace(/<\/(backup|forward)>/g, '</note>');
 }
 
+function conferirCompasso(compasso, tamanhos) {
+    if (!compasso) return compasso;
+    const escrito = compasso.tempos * (4 / compasso.unidade);
+    const maiores = tamanhos.filter((tamanho) => tamanho > escrito + 0.1);
+    if (maiores.length < tamanhos.length * 0.7) return compasso;
+    const frequentes = maiores.filter((tamanho) => maiores.filter((outro) => outro === tamanho).length >= tamanhos.length * 0.2);
+    const tempos = (Math.max(...frequentes) * compasso.unidade) / 4;
+    return TEMPOS_COMUNS.includes(tempos) ? { ...compasso, tempos } : compasso;
+}
+
 function extrairDados(xml) {
     const doc = parser.parse(manterOrdemDoTempo(xml));
     const raiz = doc['score-partwise'];
@@ -116,6 +127,7 @@ function extrairDados(xml) {
         };
     }
 
+    const tamanhos = [];
     raiz.part.forEach((parte, indiceParte) => {
         let divisoes = 1;
         let tempo = 0;
@@ -125,6 +137,8 @@ function extrairDados(xml) {
         dados.compassos = Math.max(dados.compassos, parte.measure.length);
 
         parte.measure.forEach((compasso, indiceCompasso) => {
+            const inicioDoCompasso = tempo;
+            let fimDoCompasso = tempo;
             for (const atributos of compasso.attributes ?? []) {
                 if (atributos.divisions) divisoes = Number(atributos.divisions);
                 if (atributos.staves) infoDaParte.pautas = Number(atributos.staves);
@@ -185,6 +199,7 @@ function extrairDados(xml) {
                 }
                 if (nota.forward !== undefined) {
                     tempo += duracao;
+                    fimDoCompasso = Math.max(fimDoCompasso, tempo);
                     continue;
                 }
                 const acorde = nota.chord !== undefined;
@@ -215,11 +230,15 @@ function extrairDados(xml) {
                     });
                 }
                 if (!acorde) tempo += duracao;
+                fimDoCompasso = Math.max(fimDoCompasso, tempo);
             }
+            tempo = fimDoCompasso;
+            if (indiceParte === 0) tamanhos.push(fimDoCompasso - inicioDoCompasso);
         });
     });
 
     if (dados.notas.length === 0) throw new Error('a partitura não tem nenhuma nota para analisar');
+    dados.compasso = conferirCompasso(dados.compasso, tamanhos);
     return dados;
 }
 
