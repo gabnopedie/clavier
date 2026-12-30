@@ -1,7 +1,8 @@
 const { completarTitulo } = require('./catalogo');
+const { autorNaLinha } = require('./autores');
 
 const PREFIXOS = /^(music|musique|musik|música|musica|composed|composição|composicao|composto|comp\.|by|por|de|von|par|attributed to|atribuído a)\b[\s:.-]*/i;
-const IGNORAR = /^(tom\b|key\b|arr\.|arranjo|arranged|transcri|piano|tempo|moderato|allegro|andante|adagio|lento|largo|presto|copyright|©|\d)/i;
+const IGNORAR = /^(?:\P{L}*)(tom\b|key\b|arr[.:]|arranjo|arranged|transcri|piano|tempo|moderato|allegr|andant|adagio|lento|largo|presto|vivace|intro\b|copyright|©)|^\d+\P{L}*$/iu;
 
 const NOTA_OU_CIFRA = /^[(]?(d[oó]|r[eé]|mi|f[aá]|sol|l[aá]|si|[a-g])[#♯b♭]?(m|maj|dim|sus|add|°|ø|\d|[()/+#♯b♭-])*[)]?[,.]?$/i;
 
@@ -42,18 +43,38 @@ function juntarLinhas(itens) {
     });
 }
 
+function acharAutores(linhas) {
+    const primeira = Math.min(...linhas.map((l) => l.y));
+    return linhas
+        .map((l) => ({ linha: l, nome: autorNaLinha(limparNome(l.texto)) }))
+        .filter(({ linha, nome }) => nome && (linha.y > primeira || /\s/.test(nome)))
+        .sort((a, b) => (Math.abs(a.linha.y - b.linha.y) < 0.015 ? b.linha.x - a.linha.x : a.linha.y - b.linha.y));
+}
+
+function maiorLinha(linhas) {
+    return [...linhas].sort((a, b) => b.tamanho - a.tamanho || a.y - b.y)[0] ?? null;
+}
+
+function escolherTitulo(linhas, autores) {
+    if (autores.length === 0) return maiorLinha(linhas);
+    const autor = autores[0].linha;
+    const semAutores = linhas.filter((l) => !autores.some((a) => a.linha === l));
+    const acima = maiorLinha(semAutores.filter((l) => l.y < autor.y));
+    return acima ?? maiorLinha(semAutores.filter((l) => l.tamanho > autor.tamanho * 1.2));
+}
+
 function escolherTituloECompositor(linhas) {
     const uteis = linhas.filter((l) => temLetras(l.texto) && !IGNORAR.test(l.texto) && !soNotasOuCifras(l.texto) && l.y < 0.4);
-    const ordenadas = [...uteis].sort((a, b) => b.tamanho - a.tamanho || a.y - b.y);
-    const principal = ordenadas[0];
-    const titulo = principal?.texto ?? null;
-    const candidatos = uteis
+    if (uteis.length === 0) return { titulo: null, compositor: null, candidatos: [] };
+    const autores = acharAutores(uteis);
+    const principal = escolherTitulo(uteis, autores);
+    const outros = uteis
         .filter((l) => principal && l !== principal && l.y > principal.y && l.y < 0.3 && (l.x > 0.45 || l.x > principal.x + 0.05))
         .sort((a, b) => a.y - b.y)
         .map((l) => limparNome(l.texto))
-        .filter(temLetras)
-        .slice(0, 3);
-    return { titulo, compositor: candidatos[0] ?? null, candidatos };
+        .filter(temLetras);
+    const candidatos = [...new Set([...autores.map((a) => a.nome), ...outros])].slice(0, 4);
+    return { titulo: principal?.texto ?? null, compositor: candidatos[0] ?? null, candidatos };
 }
 
 function acharBpm(texto) {
