@@ -73,6 +73,7 @@ export function AutenticacaoProvider({ children }) {
 
   function sair() {
     localStorage.removeItem(CHAVE_TOKEN);
+    window.caches?.delete("api-partituras");
     consultas.clear();
     setUsuario(null);
   }
