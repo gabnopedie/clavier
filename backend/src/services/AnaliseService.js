@@ -10,6 +10,7 @@ const { calcularMetricas, classificarDificuldade } = require('../analise/dificul
 const { gerarDicas } = require('../analise/dicas');
 const { gerarExpressao } = require('../analise/expressao');
 const { identificarCompositor } = require('../analise/compositores');
+const { autorNoTexto, pareceNome } = require('../analise/autores');
 const { identificarObra, consertarAcentos, limparNomeDoArquivo } = require('../analise/obra');
 const { descreverCarater } = require('../analise/carater');
 const { lerTextoDoPdf } = require('../analise/textoPdf');
@@ -39,17 +40,15 @@ function tituloLegivel(...opcoes) {
 }
 const { relacionarComAluno } = require('../analise/perfil');
 
+function tirarAutor(texto, autor) {
+    const resto = texto.replace(/[()]/g, ' ').replace(/\s+/g, ' ').replace(autor, ' ');
+    const limpo = resto.replace(/\s+(de|do|da|by|von|para)\s*$/i, '').replace(/^[\s,:–—-]+|[\s,:–—-]+$/g, '').replace(/\s+(de|do|da|by|von)$/i, '').replace(/\s+/g, ' ');
+    return /\p{L}/u.test(limpo) ? limpo : texto;
+}
+
 function separarAutores(nome) {
     const partes = nome.split(/\s+(?:e|&|x|feat\.?|ft\.?)\s+|\s*[,/]\s*/i).map((p) => p.trim()).filter(Boolean);
     return partes.length > 1 ? partes : [];
-}
-
-function nomeConfiavel(lido, achado) {
-    const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    const doAchado = semAcento(achado).split(/[^\p{L}]+/u).filter(Boolean);
-    const lidas = semAcento(lido).split(/[^\p{L}]+/u).filter(Boolean);
-    if (lidas.join('').length < 6) return false;
-    return lidas.every((p) => doAchado.includes(p));
 }
 
 class AnaliseService {
@@ -116,20 +115,29 @@ class AnaliseService {
 
     async identificarComCandidatos({ candidatos = [], ...pistas }) {
         const nomes = [...new Set(candidatos.filter((c) => !ehColetanea(c)).flatMap((c) => [c, ...separarAutores(c)]))];
-        const achadas = [];
         for (const compositor of nomes) {
             const obra = await identificarObra({ ...pistas, compositor }).catch(() => null);
-            if (obra?.compositor && (obra.ano || obra.historia)) return obra;
-            if (obra?.compositor && nomeConfiavel(compositor, obra.compositor.nome)) achadas.push(obra);
+            if (obra?.compositor) return obra;
         }
-        return achadas[0] ?? identificarObra(pistas).catch(() => null);
+        const impresso = nomes.find(pareceNome);
+        const obra = await identificarObra({ ...pistas, compositor: impresso ?? pistas.compositor }).catch(() => null);
+        return obra && impresso ? { ...obra, compositorImpresso: impresso } : obra;
     }
 
-    async analisar(arquivo, usuario, avisar) {
-        return AnaliseRepository.create(usuario.id, await this.montarAnalise(arquivo, avisar));
+    async identificarPeloNome(digitado) {
+        const nome = String(digitado ?? '').trim().slice(0, 150);
+        if (!/\p{L}{2}/u.test(nome)) return null;
+        const compositor = autorNoTexto(nome);
+        const titulo = compositor ? tirarAutor(nome, compositor) : nome;
+        const obra = await identificarObra({ titulo, compositor, arquivo: null }).catch(() => null);
+        return obra ?? { titulo, ano: null, historia: null, link: null, compositor: null };
     }
 
-    async montarAnalise(arquivo, avisar = () => {}) {
+    async analisar(arquivo, usuario, avisar, peca) {
+        return AnaliseRepository.create(usuario.id, await this.montarAnalise(arquivo, avisar, peca));
+    }
+
+    async montarAnalise(arquivo, avisar = () => {}, peca = '') {
         if (!arquivo) {
             throw new ErroApp('envie um arquivo pdf ou musicxml no campo "partitura".');
         }
@@ -138,6 +146,7 @@ class AnaliseService {
             throw naoEPartitura('o conteúdo deste arquivo não é de uma partitura em pdf ou musicxml.');
         }
 
+        const obraPeloNome = this.identificarPeloNome(peca);
         const ehPdf = /\.pdf$/i.test(arquivo.originalname);
         const nomeDoArquivo = consertarAcentos(arquivo.originalname);
         const impresso = ehPdf ? await lerTextoDoPdf(arquivo.buffer).catch(() => ({})) : null;
@@ -147,7 +156,7 @@ class AnaliseService {
         const temTextoImpresso = Boolean(impresso?.titulo || impresso?.compositor);
         const obraPeloTexto = temTextoImpresso
             ? (await this.obraDeColetanea(impresso.titulo, [impresso.texto, impresso.compositor])) ??
-              identificarObra({ titulo: impresso.titulo ?? null, compositor: impresso.compositor ?? null, arquivo: nomeDoArquivo }).catch(() => null)
+              identificarObra({ titulo: impresso.titulo ?? null, compositor: impresso.compositor ?? null, arquivo: nomeDoArquivo, texto: impresso.topo }).catch(() => null)
             : null;
         const imagem = ehPdf && !temTextoImpresso ? await imagemDaPrimeiraPagina(arquivo.buffer).catch(() => null) : null;
         const obraPelaImagem = imagem
@@ -155,7 +164,7 @@ class AnaliseService {
                   .then(async (lido) => ({
                       obra:
                           (await this.obraDeColetanea(lido.titulo, [lido.texto])) ??
-                          await this.identificarComCandidatos({ titulo: lido.titulo ?? null, compositor: null, arquivo: nomeDoArquivo, candidatos: lido.candidatos ?? [] }),
+                          await this.identificarComCandidatos({ titulo: lido.titulo ?? null, compositor: null, arquivo: nomeDoArquivo, candidatos: lido.candidatos ?? [], texto: lido.texto }),
                       bpm: lido.bpm,
                       topo: lido.texto,
                   }))
@@ -163,7 +172,7 @@ class AnaliseService {
             : null;
         const mostrarComeco = async (partituras) => {
             const comeco = lerPartituras(partituras);
-            const obra = (await obraPeloTexto) ?? (await obraPelaImagem)?.obra;
+            const obra = (await obraPeloNome) ?? (await obraPeloTexto) ?? (await obraPelaImagem)?.obra;
             avisar({
                 comeco: {
                     titulo: obra?.titulo ?? null,
@@ -192,17 +201,19 @@ class AnaliseService {
 
         const daImagem = obraPelaImagem ? await obraPelaImagem : null;
         const obraDaImagem = daImagem?.obra ?? null;
+        const leuNaImagem = Boolean(obraDaImagem?.titulo || obraDaImagem?.compositor);
         let bpmImpresso = impresso?.bpm ?? daImagem?.bpm ?? null;
         let topo = impresso?.topo || daImagem?.topo || '';
         let pistas = { titulo: dados.titulo, compositor: dados.compositor, arquivo: nomeDoArquivo };
-        if (ehPdf && !temTextoImpresso && !obraDaImagem?.titulo) {
+        if (ehPdf && !temTextoImpresso && !leuNaImagem) {
             const lido = convertido?.pagina ? await lerTopoDaPagina(convertido.pagina).catch(() => ({})) : {};
             pistas = { titulo: lido.titulo ?? null, compositor: null, arquivo: nomeDoArquivo, candidatos: lido.candidatos ?? [], texto: lido.texto };
             bpmImpresso ??= lido.bpm ?? null;
             topo ||= lido.texto ?? '';
         }
         const obraDeHinario = pistas.texto ? await this.obraDeColetanea(pistas.titulo, [pistas.texto]) : null;
-        const obra = obraDeHinario ?? obraPeloTexto ? await obraPeloTexto : obraDaImagem?.titulo ? obraDaImagem : await this.identificarComCandidatos(pistas);
+        const obraImpressa = obraDeHinario ?? (await obraPeloTexto) ?? (leuNaImagem ? obraDaImagem : await this.identificarComCandidatos(pistas));
+        const obra = (await obraPeloNome) ?? obraImpressa;
 
         const tonalidade = identificarTonalidade(dados.armadura, dados.notas);
         const compasso = descreverCompasso(dados.compasso);
@@ -212,7 +223,7 @@ class AnaliseService {
         const dicas = gerarDicas({ metricas, tonalidade, compasso, andamento });
         const instrumento = identificarInstrumento(dados.partes, ehPdf);
         const titulo = obra?.titulo ?? tituloLegivel(!ehPdf && dados.titulo, nomeDoArquivo);
-        const compositor = obra?.coletanea ? null : (obra?.compositor?.nome ?? (ehPdf ? impresso?.compositor : identificarCompositor(dados.compositor)?.nome) ?? null);
+        const compositor = obra?.coletanea ? null : (obra?.compositor?.nome ?? obra?.compositorImpresso ?? (ehPdf ? impresso?.compositor : identificarCompositor(dados.compositor)?.nome) ?? null);
 
         return {
             arquivo: nomeDoArquivo,

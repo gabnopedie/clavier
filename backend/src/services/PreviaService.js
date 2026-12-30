@@ -29,13 +29,13 @@ function resumir(chave, analise) {
 }
 
 class PreviaService {
-    async fazer(arquivo, avisar) {
+    async fazer(arquivo, avisar, peca = '') {
         limparVencidas();
-        const impressao = arquivo?.buffer ? crypto.createHash('sha256').update(arquivo.buffer).digest('hex') : null;
+        const impressao = arquivo?.buffer ? crypto.createHash('sha256').update(arquivo.buffer).update(String(peca)).digest('hex') : null;
         const repetida = [...previas.entries()].find(([, previa]) => previa.impressao === impressao);
         if (repetida) return resumir(repetida[0], repetida[1].analise);
 
-        const analise = await AnaliseService.montarAnalise(arquivo, avisar);
+        const analise = await AnaliseService.montarAnalise(arquivo, avisar, peca);
         const chave = crypto.randomUUID();
         previas.set(chave, { analise, impressao, criadaEm: Date.now(), salvas: {} });
         return resumir(chave, analise);

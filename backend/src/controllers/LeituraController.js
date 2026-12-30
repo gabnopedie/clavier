@@ -4,7 +4,7 @@ const { responderErro } = require('../utils/ErroApp');
 class LeituraController {
     create(req, res) {
         try {
-            res.status(202).json(LeituraService.iniciarAnalise(req.file, req.usuario));
+            res.status(202).json(LeituraService.iniciarAnalise(req.file, req.usuario, req.body?.peca));
         } catch (erro) {
             responderErro(res, erro);
         }
@@ -12,7 +12,7 @@ class LeituraController {
 
     createPrevia(req, res) {
         try {
-            res.status(202).json(LeituraService.iniciarPrevia(req.file));
+            res.status(202).json(LeituraService.iniciarPrevia(req.file, req.body?.peca));
         } catch (erro) {
             responderErro(res, erro);
         }

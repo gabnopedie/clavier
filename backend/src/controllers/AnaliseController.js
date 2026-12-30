@@ -22,7 +22,7 @@ class AnaliseController {
 
     async create(req, res) {
         try {
-            res.status(201).json(await AnaliseService.analisar(req.file, req.usuario));
+            res.status(201).json(await AnaliseService.analisar(req.file, req.usuario, undefined, req.body?.peca));
         } catch (erro) {
             responderErro(res, erro);
         }

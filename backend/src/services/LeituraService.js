@@ -14,12 +14,12 @@ function limparVencidas() {
 }
 
 class LeituraService {
-    iniciarAnalise(arquivo, usuario) {
-        return this.iniciar(arquivo, async (avisar) => ({ analiseId: (await AnaliseService.analisar(arquivo, usuario, avisar)).id }));
+    iniciarAnalise(arquivo, usuario, peca) {
+        return this.iniciar(arquivo, async (avisar) => ({ analiseId: (await AnaliseService.analisar(arquivo, usuario, avisar, peca)).id }));
     }
 
-    iniciarPrevia(arquivo) {
-        return this.iniciar(arquivo, async (avisar) => ({ previa: await PreviaService.fazer(arquivo, avisar) }));
+    iniciarPrevia(arquivo, peca) {
+        return this.iniciar(arquivo, async (avisar) => ({ previa: await PreviaService.fazer(arquivo, avisar, peca) }));
     }
 
     iniciar(arquivo, ler) {

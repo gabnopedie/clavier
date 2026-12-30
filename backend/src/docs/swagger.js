@@ -4,6 +4,11 @@ const resposta = (descricao, schema) => ({ description: descricao, ...(schema &&
 const comToken = [{ bearer: [] }];
 const id = { name: 'id', in: 'path', required: true, schema: { type: 'integer' } };
 
+const arquivoDaPartitura = {
+    partitura: { type: 'string', format: 'binary' },
+    peca: { type: 'string', description: 'nome da peça e do compositor, se quem envia souber', example: 'prelúdio op. 28 nº 4, chopin' },
+};
+
 const swagger = {
     openapi: '3.0.3',
     info: {
@@ -152,7 +157,7 @@ const swagger = {
                 tags: ['análises'],
                 summary: 'envia uma partitura (pdf, musicxml, xml ou mxl) para análise',
                 security: comToken,
-                requestBody: { required: true, content: { 'multipart/form-data': { schema: { type: 'object', properties: { partitura: { type: 'string', format: 'binary' } } } } } },
+                requestBody: { required: true, content: { 'multipart/form-data': { schema: { type: 'object', properties: arquivoDaPartitura } } } },
                 responses: {
                     201: resposta('análise criada', { $ref: '#/components/schemas/Analise' }),
                     400: resposta('arquivo ausente', erro),
@@ -193,7 +198,7 @@ const swagger = {
                 tags: ['leituras'],
                 summary: 'envia uma partitura e responde na hora com a chave para acompanhar a leitura',
                 security: comToken,
-                requestBody: { required: true, content: { 'multipart/form-data': { schema: { type: 'object', properties: { partitura: { type: 'string', format: 'binary' } } } } } },
+                requestBody: { required: true, content: { 'multipart/form-data': { schema: { type: 'object', properties: arquivoDaPartitura } } } },
                 responses: { 202: resposta('leitura iniciada', { type: 'object', properties: { chave: { type: 'string' } } }), 400: resposta('arquivo ausente', erro) },
             },
         },
@@ -201,7 +206,7 @@ const swagger = {
             post: {
                 tags: ['leituras'],
                 summary: 'o mesmo envio para a prévia sem conta (até 3 por hora por ip)',
-                requestBody: { required: true, content: { 'multipart/form-data': { schema: { type: 'object', properties: { partitura: { type: 'string', format: 'binary' } } } } } },
+                requestBody: { required: true, content: { 'multipart/form-data': { schema: { type: 'object', properties: arquivoDaPartitura } } } },
                 responses: { 202: resposta('leitura iniciada', { type: 'object', properties: { chave: { type: 'string' } } }), 429: resposta('limite de prévias da hora atingido', erro) },
             },
         },
@@ -217,7 +222,7 @@ const swagger = {
             post: {
                 tags: ['prévias'],
                 summary: 'prévia básica de uma partitura sem precisar de conta (até 3 por hora por ip)',
-                requestBody: { required: true, content: { 'multipart/form-data': { schema: { type: 'object', properties: { partitura: { type: 'string', format: 'binary' } } } } } },
+                requestBody: { required: true, content: { 'multipart/form-data': { schema: { type: 'object', properties: arquivoDaPartitura } } } },
                 responses: {
                     201: resposta('prévia com título, tonalidade, compasso, andamento, nível, instrumento e gênero', { type: 'object' }),
                     422: resposta('não é partitura', erro),
