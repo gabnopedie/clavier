@@ -20,6 +20,8 @@ import { CartaoGenero } from "@/components/CartaoGenero";
 import { FigurasRitmicas } from "@/components/FigurasRitmicas";
 import { Glossario } from "@/components/Glossario";
 import { ExcluirAnalise } from "@/components/ExcluirAnalise";
+import { Fonte } from "@/components/Fonte";
+import { PorQueEsteNivel } from "@/components/PorQueEsteNivel";
 
 function resumir(texto, limite = 650) {
   if (texto.length <= limite) return texto;
@@ -89,7 +91,10 @@ export function ResultadoAnalise() {
           )}
           {historia && <p className="max-w-2xl leading-relaxed text-ebano">{resumir(historia)}</p>}
           {(!historia || analise.biografia) && <BiografiaDoProfessor key={analise.biografia ?? ""} analise={analise} onSalvo={setAnalise} />}
-          <p className="max-w-2xl border-l-2 border-ouro pl-4 font-heading text-xl leading-snug text-ebano italic">{analise.carater.texto}</p>
+          <p className="max-w-2xl border-l-2 border-ouro pl-4 font-heading text-xl leading-snug text-ebano italic">
+            {analise.carater.texto}
+            <Fonte>{analise.carater.fonte}</Fonte>
+          </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             {link && (
               <a href={link} target="_blank" rel="noreferrer" className="text-xs text-muted-foreground underline underline-offset-2 hover:text-ebano">
@@ -134,9 +139,12 @@ export function ResultadoAnalise() {
               transition={{ delay: 0.5, duration: 0.6 }}
               className="rounded-2xl border border-ouro/40 bg-ouro/10 px-5 py-4 font-heading text-2xl leading-snug text-ebano italic"
             >
-              “{paraVoce.motivacao}”
+              “{paraVoce.motivacao.texto}”
+              <Fonte>{paraVoce.motivacao.fonte}</Fonte>
             </motion.p>
           )}
+
+          <PorQueEsteNivel justificativas={analise.justificativas} bpmSuposto={metricas.bpmSuposto} />
 
           <Surgir atraso={0.1}>
             <dl className="grid grid-cols-2 gap-3">
@@ -179,8 +187,9 @@ export function ResultadoAnalise() {
           <Secao titulo="como sentir a música">
             <ul className="space-y-2">
               {expressao.map((dica) => (
-                <li key={dica} className="superficie rounded-xl border-l-2 border-l-ouro px-4 py-3 text-sm text-ebano">
-                  {dica}
+                <li key={dica.texto} className="superficie rounded-xl border-l-2 border-l-ouro px-4 py-3 text-sm text-ebano">
+                  {dica.texto}
+                  <Fonte>{dica.fonte}</Fonte>
                 </li>
               ))}
             </ul>
@@ -189,8 +198,9 @@ export function ResultadoAnalise() {
           <Secao titulo="como estudar">
             <ul className="space-y-2">
               {dicas.map((dica) => (
-                <li key={dica} className="superficie rounded-xl px-4 py-3 text-sm text-ebano">
-                  {dica}
+                <li key={dica.texto} className="superficie rounded-xl px-4 py-3 text-sm text-ebano">
+                  {dica.texto}
+                  <Fonte>{dica.fonte}</Fonte>
                 </li>
               ))}
             </ul>
