@@ -11,7 +11,7 @@ class NovaSenhaDTO {
         const dto = new NovaSenhaDTO(dados);
         if (!dto.email) throw new ErroApp('informe o e-mail.');
         if (!/^\d{6}$/.test(dto.codigo)) throw new ErroApp('o código tem 6 números.');
-        if (dto.senha.length < 6) throw new ErroApp('a senha precisa ter pelo menos 6 caracteres.');
+        if (dto.senha.length < 8) throw new ErroApp('a senha precisa ter pelo menos 8 caracteres.');
         return dto;
     }
 }

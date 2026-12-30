@@ -6,6 +6,10 @@ class UsuarioRepository {
         return Usuario.findByPk(id, { raw: true });
     }
 
+    async findByIdComSenha(id) {
+        return Usuario.scope('comSenha').findByPk(id, { raw: true });
+    }
+
     async findByEmailComSenha(email) {
         return Usuario.scope('comSenha').findOne({ where: { email }, raw: true });
     }

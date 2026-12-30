@@ -1,6 +1,8 @@
+const { literal, Op } = require('sequelize');
 const { Codigo } = require('../entities');
 
 const VALIDADE_EM_MINUTOS = 15;
+const MAXIMO_DE_TENTATIVAS = 5;
 
 class CodigoRepository {
     async findAtual(usuarioId, tipo) {
@@ -18,12 +20,13 @@ class CodigoRepository {
         });
     }
 
-    async somarTentativa(id) {
-        await Codigo.increment('tentativas', { where: { id } });
+    async usarTentativa(id) {
+        const [mudou] = await Codigo.update({ tentativas: literal('tentativas + 1') }, { where: { id, tentativas: { [Op.lt]: MAXIMO_DE_TENTATIVAS } } });
+        return mudou > 0;
     }
 
     async apagar(id) {
-        await Codigo.destroy({ where: { id } });
+        return (await Codigo.destroy({ where: { id } })) > 0;
     }
 }
 

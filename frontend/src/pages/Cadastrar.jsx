@@ -55,7 +55,7 @@ export function Cadastrar() {
         <form onSubmit={enviar} className="space-y-3">
           <CampoTexto rotulo="nome" autoComplete="name" value={dados.nome} onChange={mudar("nome")} required />
           <CampoTexto rotulo="e-mail" type="email" autoComplete="email" value={dados.email} onChange={mudar("email")} required />
-          <CampoTexto rotulo="senha (mínimo 6 caracteres)" type="password" autoComplete="new-password" minLength={6} value={dados.senha} onChange={mudar("senha")} required />
+          <CampoTexto rotulo="senha (mínimo 8 caracteres)" type="password" autoComplete="new-password" minLength={8} value={dados.senha} onChange={mudar("senha")} required />
           {ehAluno && (
             <>
               <div className="space-y-1.5 pt-1">

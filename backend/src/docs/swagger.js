@@ -33,7 +33,7 @@ const swagger = {
                 properties: {
                     nome: { type: 'string', example: 'Ana Souza' },
                     email: { type: 'string', example: 'ana@exemplo.com' },
-                    senha: { type: 'string', minLength: 6, example: '123456' },
+                    senha: { type: 'string', minLength: 8, example: 'piano123' },
                     perfil: { type: 'string', enum: ['professor', 'aluno'] },
                     nivel: { type: 'string', enum: ['preparatorio', 'basico', 'intermediario', 'avancado'] },
                     codigoTurma: { type: 'string', example: 'ab12cd' },

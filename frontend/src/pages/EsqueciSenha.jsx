@@ -77,7 +77,7 @@ export function EsqueciSenha() {
             className="h-14 rounded-xl bg-papel text-center text-2xl tracking-[0.5em]"
             required
           />
-          <CampoTexto rotulo="senha nova (mínimo 6 caracteres)" type="password" autoComplete="new-password" minLength={6} value={senha} onChange={(e) => setSenha(e.target.value)} required />
+          <CampoTexto rotulo="senha nova (mínimo 8 caracteres)" type="password" autoComplete="new-password" minLength={8} value={senha} onChange={(e) => setSenha(e.target.value)} required />
           {erro && <p className="text-sm text-destructive">{erro}</p>}
           <Button type="submit" disabled={enviando || codigo.length !== 6} className="h-12 w-full rounded-xl text-base">
             {enviando ? "salvando…" : "salvar senha nova"}
