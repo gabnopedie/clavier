@@ -9,6 +9,7 @@ const { descreverCompasso, identificarAndamento } = require('../analise/ritmo');
 const { calcularMetricas, classificarDificuldade } = require('../analise/dificuldade');
 const { gerarDicas } = require('../analise/dicas');
 const { gerarExpressao } = require('../analise/expressao');
+const { justificarNivel } = require('../analise/justificativas');
 const { identificarCompositor } = require('../analise/compositores');
 const { autorNoTexto, pareceNome } = require('../analise/autores');
 const { identificarObra, consertarAcentos, limparNomeDoArquivo } = require('../analise/obra');
@@ -82,6 +83,8 @@ class AnaliseService {
             podeEditar: dono,
             compositorInfo: compositor,
             carater,
+            dicas: gerarDicas(completa),
+            justificativas: justificarNivel(completa),
             expressao: gerarExpressao({ ...completa, periodo: compositor?.periodo, carater }),
             genero: identificarGenero({ titulo: completa.titulo, coletanea: completa.obra?.coletanea, palavras: completa.palavras }),
             tipo: identificarTipo(completa),
@@ -220,7 +223,6 @@ class AnaliseService {
         const andamento = identificarAndamento(dados.bpm ?? bpmImpresso, [topo, ...dados.palavras]);
         const metricas = { ...calcularMetricas(dados, andamento), paginas: convertido?.paginas ?? null, paginasSemNotas: convertido?.semNotas ?? 0 };
         const dificuldade = classificarDificuldade(metricas, tonalidade);
-        const dicas = gerarDicas({ metricas, tonalidade, compasso, andamento });
         const instrumento = identificarInstrumento(dados.partes, ehPdf);
         const titulo = obra?.titulo ?? tituloLegivel(!ehPdf && dados.titulo, nomeDoArquivo);
         const compositor = obra?.coletanea ? null : (obra?.compositor?.nome ?? obra?.compositorImpresso ?? (ehPdf ? impresso?.compositor : identificarCompositor(dados.compositor)?.nome) ?? null);
@@ -237,7 +239,6 @@ class AnaliseService {
             dificuldade,
             metricas,
             padroes: medirPadroes(dados.notas),
-            dicas,
             instrumento,
             simbolos: dados.simbolos,
             dinamicas: dados.dinamicas,

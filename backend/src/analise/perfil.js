@@ -1,30 +1,34 @@
+const { comFonte } = require('./fontes');
+
 const CENTROS = { preparatorio: 10, basico: 30, intermediario: 52, avancado: 80 };
+
+const CONSTANCIA = comFonte('com dedicação e constância você vai chegar cada vez mais longe.', 'schumann', 'p. 4');
 
 const MOTIVACOES = {
     tranquila: [
-        'peça leve é peça para tocar com alegria. aproveite para caprichar no som!',
-        'ótima para ler à primeira vista e ganhar repertório sem medo.',
+        comFonte('é melhor tocar peças fáceis com beleza do que peças difíceis mais ou menos.', 'schumann', 'p. 1'),
+        comFonte('toque sempre como se um mestre estivesse ouvindo.', 'schumann', 'p. 1'),
     ],
     adequada: [
-        'você está pronto para esta peça. um pouquinho por dia vale mais do que horas num dia só.',
-        'todo grande pianista já tocou a primeira página devagar. comece hoje.',
-        'esta peça foi feita para o seu momento. confie no seu estudo.',
+        CONSTANCIA,
+        comFonte('os dedos devem fazer o que a cabeça quer, e não o contrário.', 'schumann', 'p. 4'),
+        comFonte('sem entusiasmo, nada de verdadeiro se faz na arte.', 'schumann', 'p. 4'),
     ],
     desafiadora: [
-        'desafios fazem a gente crescer. divida a peça em trechos de quatro compassos e conquiste um por vez.',
-        'devagar e certo chega mais longe do que rápido e errado. paciência é técnica também.',
+        comFonte('dominar bem as partes pequenas é o que leva a frase inteira à perfeição.', 'leimer', 'p. 48'),
+        CONSTANCIA,
     ],
     acima: [
-        'guarde esta peça como um objetivo. cada estudo de hoje te aproxima dela.',
-        'sonhar alto faz parte. converse com seu professor sobre o caminho até aqui.',
+        comFonte('na escolha das peças de estudo, pergunte a quem tem mais experiência: você poupa muito tempo.', 'schumann', 'p. 2'),
+        comFonte('aprender não tem fim.', 'schumann', 'p. 4'),
     ],
 };
 
 const RELACOES = [
-    { chave: 'tranquila', limite: -20, rotulo: 'tranquila para você', descricao: 'abaixo do seu nível: boa para leitura e para tocar por prazer.' },
-    { chave: 'adequada', limite: 15, rotulo: 'no seu nível', descricao: 'no ponto certo para o que você já sabe.' },
-    { chave: 'desafiadora', limite: 30, rotulo: 'um bom desafio', descricao: 'um degrau acima: dá para encarar com paciência e estudo por partes.' },
-    { chave: 'acima', limite: Infinity, rotulo: 'acima do seu nível', descricao: 'bem acima por enquanto: vale conversar com seu professor antes de começar.' },
+    { chave: 'tranquila', limite: -20, rotulo: 'tranquila para você', descricao: 'a peça está abaixo do nível do seu perfil.' },
+    { chave: 'adequada', limite: 15, rotulo: 'no seu nível', descricao: 'a peça está no nível do seu perfil.' },
+    { chave: 'desafiadora', limite: 30, rotulo: 'um bom desafio', descricao: 'a peça está um degrau acima do nível do seu perfil.' },
+    { chave: 'acima', limite: Infinity, rotulo: 'acima do seu nível', descricao: 'a peça está bem acima do nível do seu perfil. converse com seu professor antes de começar.' },
 ];
 
 function relacionarComAluno(pontuacao, nivelAluno, semente = 0) {

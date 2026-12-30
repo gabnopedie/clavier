@@ -54,6 +54,7 @@ const swagger = {
                 },
             },
             Sessao: { type: 'object', properties: { token: { type: 'string' }, usuario: { $ref: '#/components/schemas/Usuario' } } },
+            TextoComFonte: { type: 'object', properties: { texto: { type: 'string' }, fonte: { type: 'string', example: 'josef hofmann, piano playing (1920), p. 12' } } },
             Analise: {
                 type: 'object',
                 properties: {
@@ -64,7 +65,9 @@ const swagger = {
                     compasso: { type: 'object' },
                     andamento: { type: 'object' },
                     dificuldade: { type: 'object' },
-                    dicas: { type: 'array', items: { type: 'object' } },
+                    dicas: { type: 'array', items: { $ref: '#/components/schemas/TextoComFonte' } },
+                    expressao: { type: 'array', items: { $ref: '#/components/schemas/TextoComFonte' } },
+                    justificativas: { type: 'array', nullable: true, items: { $ref: '#/components/schemas/TextoComFonte' } },
                     obra: { type: 'object', nullable: true },
                 },
             },
