@@ -28,7 +28,7 @@ function montar(item) {
 
 class RepertorioRepository {
     async findByProfessor(professorId) {
-        const itens = await Repertorio.findAll({ where: { professor_id: professorId }, include: RELACOES, order: MAIS_RECENTES });
+        const itens = await Repertorio.findAll({ where: { professor_id: professorId, '$aluno.professor_id$': professorId, '$aluno.situacao$': 'ativa' }, include: RELACOES, order: MAIS_RECENTES });
         return itens.map(montar);
     }
 
