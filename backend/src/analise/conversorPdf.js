@@ -4,6 +4,7 @@ const path = require('path');
 const { execFile } = require('child_process');
 const AdmZip = require('adm-zip');
 const { PDFDocument, degrees } = require('pdf-lib');
+const { lerPartitura } = require('./leitorMusicXml');
 const { reservarLeitorRapido, lerNoLeitorRapido } = require('./leitorRapido');
 
 const AUDIVERIS = process.env.AUDIVERIS_PATH || '/Applications/Audiveris.app/Contents/MacOS/Audiveris';
@@ -119,15 +120,36 @@ async function naVez(tarefa) {
     }
 }
 
+function resumirLeitura({ partituras }) {
+    const dados = partituras.map((partitura) => {
+        try {
+            return lerPartitura(partitura);
+        } catch {
+            return { notas: [] };
+        }
+    });
+    return { notas: dados.reduce((total, d) => total + d.notas.length, 0), corrigido: dados[0].compassoCorrigido ? dados[0].compasso : null };
+}
+
+function maisCompleta(primeira, segunda, compasso) {
+    if (resumirLeitura(primeira).notas >= resumirLeitura(segunda).notas) return primeira;
+    segunda.partituras[0].compasso = compasso;
+    return segunda;
+}
+
 async function lerBloco(entrada, pasta, inicio, fim, rapido = false) {
     const folhas = inicio === fim ? `${inicio}` : `${inicio}-${fim}`;
     const recorte = path.join(pasta, `paginas-${folhas}.pdf`);
     const recortou = await recortarPaginas(entrada, recorte, inicio, fim).then(() => true, () => false);
+    let reserva = null;
     if (recortou && rapido) {
         const lido = await lerNoLeitorRapido(recorte).catch(() => null);
-        if (lido) return lido.partituras.length > 0 ? lido : null;
+        if (lido && lido.partituras.length === 0) return null;
+        const corrigido = lido && resumirLeitura(lido).corrigido;
+        if (lido && !corrigido) return lido;
+        if (lido) reserva = { lido, compasso: corrigido };
     }
-    for (const resolucao of RESOLUCOES) {
+    for (const resolucao of reserva ? RESOLUCOES.slice(1) : RESOLUCOES) {
         const saida = path.join(pasta, `${folhas}-${resolucao}`);
         const encontrados = await naVez(() => (recortou ? lerComAudiveris(recorte, saida, resolucao) : lerComAudiveris(entrada, saida, resolucao, folhas)));
         if (encontrados.length === 0) continue;
@@ -135,9 +157,13 @@ async function lerBloco(entrada, pasta, inicio, fim, rapido = false) {
         for (const caminho of encontrados) partituras.push({ originalname: path.basename(caminho), buffer: await fs.readFile(caminho) });
         const pagina = inicio === 1 ? await imagemDaPrimeiraPagina(saida).catch(() => null) : null;
         await fs.rm(saida, { recursive: true, force: true });
-        return { partituras, pagina };
+        const lido = { partituras, pagina };
+        if (reserva) return maisCompleta(reserva.lido, lido, reserva.compasso);
+        const { corrigido } = resumirLeitura(lido);
+        if (!corrigido) return lido;
+        reserva = { lido, compasso: corrigido };
     }
-    return null;
+    return reserva?.lido ?? null;
 }
 
 async function converterPdf(arquivo, avisar, aoComecar) {

@@ -18,7 +18,7 @@ app.post('/ler', express.raw({ type: 'application/pdf', limit: '20mb' }), async 
         await fs.writeFile(entrada, req.body);
         const lido = await lerBloco(entrada, pasta, 1, await contarPaginas(req.body));
         return res.json({
-            partituras: (lido?.partituras ?? []).map(({ originalname, buffer }) => ({ nome: originalname, conteudo: buffer.toString('base64') })),
+            partituras: (lido?.partituras ?? []).map(({ originalname, buffer, compasso }) => ({ nome: originalname, conteudo: buffer.toString('base64'), compasso })),
             pagina: lido?.pagina?.toString('base64') ?? null,
         });
     } finally {

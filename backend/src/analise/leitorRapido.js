@@ -29,7 +29,7 @@ async function lerNoLeitorRapido(caminho) {
     if (!resposta.ok) throw new Error(`o leitor rápido respondeu ${resposta.status}`);
     const { partituras, pagina } = await resposta.json();
     return {
-        partituras: partituras.map(({ nome, conteudo }) => ({ originalname: nome, buffer: Buffer.from(conteudo, 'base64') })),
+        partituras: partituras.map(({ nome, conteudo, compasso }) => ({ originalname: nome, buffer: Buffer.from(conteudo, 'base64'), compasso })),
         pagina: pagina ? Buffer.from(pagina, 'base64') : null,
     };
 }

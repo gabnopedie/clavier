@@ -238,12 +238,16 @@ function extrairDados(xml) {
     });
 
     if (dados.notas.length === 0) throw new Error('a partitura não tem nenhuma nota para analisar');
-    dados.compasso = conferirCompasso(dados.compasso, tamanhos);
+    const escrito = dados.compasso;
+    dados.compasso = conferirCompasso(escrito, tamanhos);
+    dados.compassoCorrigido = dados.compasso !== escrito;
     return dados;
 }
 
 function lerPartitura(arquivo) {
-    return extrairDados(textoDoArquivo(arquivo));
+    const dados = extrairDados(textoDoArquivo(arquivo));
+    dados.compasso ??= arquivo.compasso ?? null;
+    return dados;
 }
 
 function lerPartituras(arquivos) {
