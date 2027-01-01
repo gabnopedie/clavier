@@ -21,8 +21,8 @@ export function FolhaPartitura() {
   return (
     <div className="superficie relative aspect-[4/5] w-full rounded-2xl p-6" style={{ transformStyle: "preserve-3d" }}>
       <div style={{ transform: "translateZ(2px)" }}>
-        <p className="text-center font-heading text-xl text-ebano italic">minueto em sol maior</p>
-        <p className="text-center text-[11px] text-muted-foreground">j. s. bach · bwv anh. 114</p>
+        <p className="text-center font-heading text-xl text-ebano italic">minueto e trio</p>
+        <p className="text-center text-[11px] text-muted-foreground">j. haydn · hob. xvi:27</p>
         <div className="mt-6 space-y-7">
           {PAUTAS.map((pauta) => (
             <div key={pauta} className="relative h-12 bg-[repeating-linear-gradient(to_bottom,var(--ebano)_0_1px,transparent_1px_12px)] opacity-80">

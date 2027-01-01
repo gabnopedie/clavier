@@ -1,9 +1,9 @@
 import { Camada } from "@/components/Camada";
 
 const PECAS = [
-  ["prelúdio em dó maior", "bwv 939", "básico"],
-  ["invenção nº 1", "bwv 772", "intermediário"],
-  ["minueto em sol maior", "bwv anh. 114", "básico"],
+  ["minueto e trio", "j. haydn · hob. xvi:27", "básico"],
+  ["allegro con brio", "j. haydn · hob. xvi:27", "intermediário"],
+  ["presto", "j. haydn · hob. xvi:27", "intermediário"],
 ];
 
 export function MiniRepertorio() {
